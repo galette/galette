@@ -14,6 +14,8 @@ use Galette\Core\L10n;
 use Galette\Core\Translation;
 use Galette\Core\Translator;
 use Galette\Tests\GaletteTestCase;
+use Laminas\I18n\Translator\Loader\Gettext;
+use Laminas\I18n\Translator\TextDomain;
 
 /**
  * Translation services tests
@@ -36,6 +38,16 @@ class TranslationTest extends GaletteTestCase
     }
 
     /**
+     * French translations as they are compiled: they may change at any time
+     *
+     * @return TextDomain<string, string|array<int, string>>
+     */
+    private function getFrenchCatalog(): TextDomain
+    {
+        return (new Gettext())->load('fr_FR.utf8', GALETTE_ROOT . 'lang/fr_FR.utf8/LC_MESSAGES/galette.mo');
+    }
+
+    /**
      * Strings follow the language I18n switches to
      */
     public function testFollowsLanguage(): void
@@ -43,10 +55,17 @@ class TranslationTest extends GaletteTestCase
         $this->assertSame('Members', _T('Members'));
 
         $this->i18n->changeLanguage('fr_FR');
-        $this->assertSame('Adhérents', _T('Members'));
-        $this->assertSame('Vérifications', _Tx('installation step', 'Checks'));
-        $this->assertSame('%1$s jours', _Tn('%1$s day', '%1$s days', 2));
-        $this->assertSame('%1$s jour', _Tn('%1$s day', '%1$s days', 1));
+        $catalog = $this->getFrenchCatalog();
+        $this->assertNotSame('Members', $catalog['Members']);
+        $this->assertSame($catalog['Members'], _T('Members'));
+        $this->assertSame($catalog["installation step\x04Checks"], _Tx('installation step', 'Checks'));
+        $days = $catalog['%1$s day'];
+        $this->assertIsArray($days);
+        $this->assertCount(2, $days);
+        [$singular, $plural] = $days;
+        $this->assertNotSame($singular, $plural);
+        $this->assertSame($plural, _Tn('%1$s day', '%1$s days', 2));
+        $this->assertSame($singular, _Tn('%1$s day', '%1$s days', 1));
     }
 
     /**

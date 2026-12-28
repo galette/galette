@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Galette\Tests\Core;
 
 use Galette\Tests\GaletteTestCase;
+use Laminas\I18n\Translator\Loader\Gettext;
 
 use function Safe\preg_match;
 use function Safe\mb_convert_encoding;
@@ -140,9 +141,12 @@ class I18n extends GaletteTestCase
     public function testContextualizedTranslation(): void
     {
         $this->i18n->changeLanguage('fr_FR');
-        $this->assertSame('Vérifications', _Tx('installation step', 'Checks'));
+        $catalog = (new Gettext())->load('fr_FR.utf8', GALETTE_ROOT . 'lang/fr_FR.utf8/LC_MESSAGES/galette.mo');
+        $this->assertNotSame('Checks', $catalog["installation step\x04Checks"]);
+        $this->assertSame($catalog["installation step\x04Checks"], _Tx('installation step', 'Checks'));
         //payment type names are stored in database, they must be found without context
-        $this->assertSame('Chèque', _T('Check'));
+        $this->assertNotSame('Check', $catalog['Check']);
+        $this->assertSame($catalog['Check'], _T('Check'));
         $this->assertSame('Checks', _Tx('unknown context', 'Checks', nt: false));
         $this->i18n->changeLanguage('en_US');
     }

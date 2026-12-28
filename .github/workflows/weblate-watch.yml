@@ -1,7 +1,8 @@
 name: Watch Weblate pull requests
 
 # Mails about pull requests of Weblate "Merge Weblate pull request" said
-# nothing about; kept apart, to still work when that one is broken.
+# nothing about, and when develop fails since one was merged; kept apart, to
+# still work when that one is broken.
 
 on:
   schedule:
@@ -20,6 +21,7 @@ jobs:
   watch:
     if: github.repository == 'galette/galette'
     permissions:
+      actions: read
       contents: read
       pull-requests: write
     uses: galette/.github/.github/workflows/weblate-watch.yml@main

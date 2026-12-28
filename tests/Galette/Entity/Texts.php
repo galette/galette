@@ -84,7 +84,7 @@ class Texts extends GaletteTestCase
         }
 
         $this->assertStringStartsWith('Hello,', $texts->getTexts('pwd', 'en_US')->tbody);
-        $this->assertStringStartsWith('Bonjour,', $texts->getTexts('pwd', 'fr_FR')->tbody);
+        $this->assertNotSame($texts->getTexts('pwd', 'en_US')->tbody, $texts->getTexts('pwd', 'fr_FR')->tbody);
         $this->assertSame([], $this->getStored());
     }
 

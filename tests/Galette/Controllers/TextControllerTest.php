@@ -149,7 +149,9 @@ class TextControllerTest extends GaletteRoutingTestCase
         $reset_url = $this->routeparser->urlFor('confirmResetText', $args);
 
         $body = $this->getPage('editText', $args);
-        $this->assertStringContainsString('Bonjour,', $body);
+        $default = $this->container->get(Texts::class)->getDefault('pwd', 'fr_FR');
+        $this->assertNotNull($default);
+        $this->assertStringContainsString(htmlspecialchars($default['tbody']), $body);
         $this->assertStringNotContainsString($reset_url, $body);
 
         $this->expectStored($this->store('Mon sujet', "Un\r\ndeux"));
