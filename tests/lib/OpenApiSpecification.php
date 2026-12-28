@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Galette\Tests;
 
 use Galette\Api\Actions\Specification;
+use Galette\Api\PluginsSpecification;
 use RuntimeException;
 use stdClass;
 use Symfony\Component\Yaml\Yaml;
@@ -20,6 +21,9 @@ use function Safe\preg_replace;
 
 /**
  * OpenAPI description of the API, to check answers against it
+ *
+ * Plugins that have endpoints describe them too, see PluginsSpecification: answers
+ * of the plugins an application has loaded are checked the same way.
  *
  * Only the part of JSON Schema the description uses is known: type, enum, properties,
  * required, additionalProperties, items, oneOf and local $ref. Anything else is refused,
@@ -35,7 +39,9 @@ final class OpenApiSpecification
         '$ref', 'type', 'enum', 'properties', 'required', 'additionalProperties', 'items', 'oneOf'
     ];
 
-    /** @var array<string, mixed> */
+    /** @var ?array<string, mixed> Description of the core */
+    private static ?array $core = null;
+    /** @var ?array<string, mixed> Description with what plugins add, once an application is built */
     private static ?array $specification = null;
 
     /**
@@ -45,7 +51,27 @@ final class OpenApiSpecification
      */
     public static function get(): array
     {
-        return self::$specification ??= Yaml::parseFile(Specification::FILE);
+        return self::$specification ?? self::getCore();
+    }
+
+    /**
+     * Get the description of the core
+     *
+     * @return array<string, mixed>
+     */
+    private static function getCore(): array
+    {
+        return self::$core ??= Yaml::parseFile(Specification::FILE);
+    }
+
+    /**
+     * Add what plugins of an application describe, or go back to the core description
+     *
+     * @param ?PluginsSpecification $plugins What plugins describe, if any
+     */
+    public static function setPlugins(?PluginsSpecification $plugins): void
+    {
+        self::$specification = $plugins?->addTo(self::getCore());
     }
 
     /**

@@ -10,12 +10,12 @@ declare(strict_types=1);
 
 namespace Galette\Tests\Api;
 
+use Galette\Api\PluginsSpecification;
 use Galette\Core\Routing\RouteLoader;
 use Galette\Tests\GaletteApiTestCase;
 use Galette\Tests\OpenApiSpecification;
 
 use function Safe\json_decode;
-use function Safe\preg_replace;
 
 /**
  * OpenAPI description tests
@@ -43,6 +43,173 @@ class Specification extends GaletteApiTestCase
         //YAML keys are kept as JSON object keys
         $this->assertArrayHasKey('200', $specification['paths']['/me']['get']['responses']);
         $this->assertSame([], $specification['paths']['/openapi.json']['get']['security']);
+
+        //plugins endpoints are described under their group, with schemas named after them
+        $operation = $specification['paths']['/plugins/plugin1/things']['get'];
+        $this->assertSame('plugin1.listThings', $operation['operationId']);
+        $this->assertSame(
+            ['$ref' => '#/components/schemas/plugin1.Thing'],
+            $operation['responses']['200']['content']['application/json']['schema']['properties']['data']['items']
+        );
+        $this->assertSame(['$ref' => '#/components/responses/Unauthorized'], $operation['responses']['401']);
+        $this->assertArrayHasKey('plugin1.Thing', $specification['components']['schemas']);
+        $this->assertContains('things', array_column($specification['tags'], 'name'));
+    }
+
+    /**
+     * Fragments of plugins are merged without clashing with the core description, nor with each other
+     */
+    public function testPluginFragment(): void
+    {
+        $core = [
+            'tags' => [['name' => 'members', 'description' => 'Members']],
+            'paths' => ['/members' => ['get' => ['operationId' => 'listMembers']]],
+            'components' => ['schemas' => ['Member' => ['type' => 'object'], 'Label' => ['type' => 'object']]]
+        ];
+        $fragment = [
+            'openapi' => '3.1.0',
+            'tags' => [['name' => 'members', 'description' => 'Other'], ['name' => 'items', 'description' => 'Items']],
+            'paths' => [
+                '/members/{id}' => [
+                    'parameters' => [['$ref' => '#/components/parameters/id']],
+                    'get' => [
+                        'operationId' => 'getMember',
+                        'security' => [],
+                        'responses' => [
+                            200 => ['content' => ['application/json' => ['schema' => [
+                                'oneOf' => [
+                                    ['$ref' => '#/components/schemas/Member'],
+                                    ['$ref' => '#/components/schemas/Label']
+                                ]
+                            ]]]]
+                        ]
+                    ]
+                ]
+            ],
+            'components' => [
+                'schemas' => [
+                    'Member' => ['type' => 'object', 'properties' => ['item' => ['$ref' => '#/components/schemas/Item']]],
+                    'Item' => ['type' => 'object', 'properties' => ['status' => ['$ref' => '#/components/schemas/Label']]]
+                ],
+                'responses' => ['Ignored' => ['description' => 'Only schemas are read']]
+            ]
+        ];
+
+        $merged = PluginsSpecification::merge($core, 'myplugin', $fragment);
+        $this->assertSame($core['paths']['/members'], $merged['paths']['/members']);
+        $this->assertSame(['/members', '/plugins/myplugin/members/{id}'], array_keys($merged['paths']));
+        $this->assertSame(['members', 'items'], array_column($merged['tags'], 'name'));
+        $this->assertSame('Members', $merged['tags'][0]['description']);
+        $this->assertArrayNotHasKey('openapi', $merged);
+        $this->assertSame(['schemas'], array_keys($merged['components']));
+        $this->assertSame(['Member', 'Label', 'myplugin.Member', 'myplugin.Item'], array_keys($merged['components']['schemas']));
+        $this->assertSame($core['components']['schemas']['Member'], $merged['components']['schemas']['Member']);
+
+        $path = $merged['paths']['/plugins/myplugin/members/{id}'];
+        $this->assertSame([['$ref' => '#/components/parameters/id']], $path['parameters']);
+        $this->assertSame('myplugin.getMember', $path['get']['operationId']);
+        //plugins endpoints all need a token
+        $this->assertArrayNotHasKey('security', $path['get']);
+        //references to schemas the plugin defines follow them, others stay the core ones
+        $this->assertSame(
+            [['$ref' => '#/components/schemas/myplugin.Member'], ['$ref' => '#/components/schemas/Label']],
+            $path['get']['responses'][200]['content']['application/json']['schema']['oneOf']
+        );
+        $this->assertSame(
+            ['$ref' => '#/components/schemas/myplugin.Item'],
+            $merged['components']['schemas']['myplugin.Member']['properties']['item']
+        );
+        $this->assertSame(
+            ['$ref' => '#/components/schemas/Label'],
+            $merged['components']['schemas']['myplugin.Item']['properties']['status']
+        );
+    }
+
+    /**
+     * References to a part of a schema, and the ones of discriminators, follow renamed schemas
+     */
+    public function testPluginReferences(): void
+    {
+        $fragment = [
+            'components' => ['schemas' => [
+                'Cat' => ['type' => 'object', 'properties' => ['id' => ['type' => 'integer']]],
+                'Pet' => [
+                    'oneOf' => [['$ref' => '#/components/schemas/Cat'], ['$ref' => '#/components/schemas/Label']],
+                    'discriminator' => [
+                        'propertyName' => 'kind',
+                        'mapping' => [
+                            'cat' => '#/components/schemas/Cat',
+                            'kitten' => 'Cat',
+                            'label' => '#/components/schemas/Label',
+                            'other' => 'Label'
+                        ]
+                    ]
+                ],
+                'Ids' => ['type' => 'object', 'properties' => [
+                    'cat' => ['$ref' => '#/components/schemas/Cat/properties/id'],
+                    'category' => ['$ref' => '#/components/schemas/Category'],
+                    'label' => ['$ref' => '#/components/schemas/Label/properties/id']
+                ]]
+            ]]
+        ];
+
+        $schemas = PluginsSpecification::merge([], 'myplugin', $fragment)['components']['schemas'];
+        $this->assertSame(
+            [
+                'propertyName' => 'kind',
+                'mapping' => [
+                    'cat' => '#/components/schemas/myplugin.Cat',
+                    'kitten' => 'myplugin.Cat',
+                    'label' => '#/components/schemas/Label',
+                    'other' => 'Label'
+                ]
+            ],
+            $schemas['myplugin.Pet']['discriminator']
+        );
+        $this->assertSame(
+            [
+                'cat' => ['$ref' => '#/components/schemas/myplugin.Cat/properties/id'],
+                //not the schema whose name starts the same
+                'category' => ['$ref' => '#/components/schemas/Category'],
+                'label' => ['$ref' => '#/components/schemas/Label/properties/id']
+            ],
+            $schemas['myplugin.Ids']['properties']
+        );
+    }
+
+    /**
+     * A fragment that cannot be read is left out
+     */
+    public function testInvalidPluginFragment(): void
+    {
+        $core = ['paths' => ['/members' => []]];
+        foreach (['unparsable.yaml', 'scalar.yaml', 'paths.yaml'] as $file) {
+            $plugins = new class ($this->plugins, GALETTE_TESTS_PATH . '/fixtures/openapi/' . $file) extends PluginsSpecification {
+                /**
+                 * Constructor
+                 *
+                 * @param \Galette\Core\Plugins $plugins Plugins
+                 * @param string                $file    Fragment
+                 */
+                public function __construct(\Galette\Core\Plugins $plugins, private readonly string $file)
+                {
+                    parent::__construct($plugins);
+                }
+
+                /**
+                 * Get the fragments of the plugins that have endpoints
+                 *
+                 * @return array<string, string>
+                 */
+                public function getFiles(): array
+                {
+                    return ['broken' => $this->file];
+                }
+            };
+            $this->assertFileExists(GALETTE_TESTS_PATH . '/fixtures/openapi/' . $file);
+            $this->assertSame($core, $plugins->addTo($core), $file);
+            $this->expectLogEntry(\Analog\Analog::WARNING, 'OpenAPI description of plugin "broken" is ignored');
+        }
     }
 
     /**
@@ -61,33 +228,32 @@ class Specification extends GaletteApiTestCase
      */
     public function testRoutesDocumented(): void
     {
-        $routes = [];
-        $loader = new RouteLoader();
-        $entries = [
-            ...$loader->collect(GALETTE_ROOT . 'lib/Galette/Api/Actions', 'Galette\\Api\\Actions'),
-            ...$loader->collect(GALETTE_ROOT . 'lib/Galette/OAuth/Actions', 'Galette\\OAuth\\Actions')
-        ];
-        foreach ($entries as $entry) {
-            if ($entry['route']->name === 'api.explorer') {
-                continue;
-            }
-            //path parameters are documented without their pattern
-            $path = preg_replace('/\{(\w+):(?:[^{}]|\{[^}]*\})+\}/', '{$1}', $entry['route']->pattern);
-            foreach ($entry['route']->getMethods() as $method) {
-                $routes[] = strtolower($method) . ' ' . $path;
-            }
-        }
+        $this->buildApi();
 
-        $documented = [];
-        foreach (OpenApiSpecification::get()['paths'] as $path => $operations) {
-            foreach (array_keys($operations) as $method) {
-                $documented[] = $method . ' ' . $path;
-            }
+        $loader = new RouteLoader();
+        $entries = array_filter(
+            [
+                ...$loader->collect(GALETTE_ROOT . 'lib/Galette/Api/Actions', 'Galette\\Api\\Actions'),
+                ...$loader->collect(GALETTE_ROOT . 'lib/Galette/OAuth/Actions', 'Galette\\OAuth\\Actions')
+            ],
+            static fn(array $entry): bool => $entry['route']->name !== 'api.explorer'
+        );
+        $routes = $this->getRoutesOperations($entries);
+
+        //plugins describe their own endpoints
+        $plugins = $this->getPluginsPaths();
+        $this->assertSame(['plugin-test1' => '/plugins/plugin1'], $plugins);
+        foreach ($plugins as $module_id => $under) {
+            $module = $this->plugins->getModule($module_id);
+            $routes = [
+                ...$routes,
+                ...$this->getRoutesOperations($loader->collectPluginApi($module['root'], (string)$module['route']), $under)
+            ];
+            $this->assertPluginDocumented($module_id);
         }
 
         sort($routes);
-        sort($documented);
-        $this->assertSame($routes, $documented);
+        $this->assertSame($routes, $this->getDocumentedOperations());
     }
 
     /**
@@ -95,8 +261,15 @@ class Specification extends GaletteApiTestCase
      */
     public function testOperations(): void
     {
+        $this->buildApi();
+        $paths = OpenApiSpecification::get()['paths'];
+        $this->assertIsArray($paths);
+        $this->assertArrayHasKey('/plugins/plugin1/things', $paths);
+
         $operation_ids = [];
-        foreach (OpenApiSpecification::get()['paths'] as $path => $operations) {
+        foreach ($paths as $path => $item) {
+            //a path also has what its operations share, such as parameters
+            $operations = array_intersect_key($item, array_flip(PluginsSpecification::METHODS));
             foreach ($operations as $method => $operation) {
                 $operation_ids[] = $operation['operationId'];
                 $this->assertOperation($method . ' ' . $path, $operation);

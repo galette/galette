@@ -10,12 +10,16 @@ declare(strict_types=1);
 
 namespace Galette\Tests;
 
+use Galette\Api\PluginsSpecification;
+use Galette\Core\Plugins\ApiProviderInterface;
 use Galette\Core\Preferences;
+use Galette\Core\Routing\RouteLoader;
 use Galette\Core\SlimApp;
 use Galette\Entity\ApiToken;
 use Psr\Http\Message\ResponseInterface;
 
 use function Safe\json_decode;
+use function Safe\preg_replace;
 
 /**
  * REST API tests case main class
@@ -46,6 +50,17 @@ abstract class GaletteApiTestCase extends GaletteTestCase
         $gapp->configureApi(logger: null);
         $this->api = $gapp->getApp();
         $this->api_container = $gapp->getContainer();
+        //answers of plugins are checked against what they describe
+        OpenApiSpecification::setPlugins($this->api_container->get(PluginsSpecification::class));
+    }
+
+    /**
+     * Set up tests
+     */
+    public function setUp(): void
+    {
+        parent::setUp();
+        OpenApiSpecification::setPlugins(plugins: null);
     }
 
     /**
@@ -158,6 +173,87 @@ abstract class GaletteApiTestCase extends GaletteTestCase
             [],
             OpenApiSpecification::validate($body, $schema),
             sprintf('%d answer of %s %s does not match its description', $status, $method, $path)
+        );
+    }
+
+    /**
+     * Get the operations routes serve, as the description names them
+     *
+     * @param array<array{class: class-string, method: string, route: \Galette\Controllers\Attributes\Route}> $routes Routes
+     * @param string                                                                                          $under  Path they are served under
+     *
+     * @return list<string> Such as "get /members/{id}"
+     */
+    protected function getRoutesOperations(array $routes, string $under = ''): array
+    {
+        $operations = [];
+        foreach ($routes as $entry) {
+            //path parameters are documented without their pattern
+            $path = preg_replace('/\{(\w+):(?:[^{}]|\{[^}]*\})+\}/', '{$1}', $entry['route']->pattern);
+            foreach ($entry['route']->getMethods() as $method) {
+                $operations[] = strtolower($method) . ' ' . $under . $path;
+            }
+        }
+        sort($operations);
+        return $operations;
+    }
+
+    /**
+     * Get the operations the description documents
+     *
+     * @param string $under Only those under this path
+     *
+     * @return list<string> Such as "get /members/{id}"
+     */
+    protected function getDocumentedOperations(string $under = ''): array
+    {
+        $operations = [];
+        foreach (OpenApiSpecification::get()['paths'] as $path => $documented) {
+            if (!str_starts_with((string)$path, $under)) {
+                continue;
+            }
+            //a path also has what its operations share, such as parameters
+            foreach (array_intersect(array_keys($documented), PluginsSpecification::METHODS) as $method) {
+                $operations[] = $method . ' ' . $path;
+            }
+        }
+        sort($operations);
+        return $operations;
+    }
+
+    /**
+     * Get the paths plugins endpoints are served under
+     *
+     * The application must have been built.
+     *
+     * @return array<string, string> Paths, by module identifier
+     */
+    protected function getPluginsPaths(): array
+    {
+        $paths = [];
+        foreach (array_keys($this->plugins->getProviders(ApiProviderInterface::class)) as $module_id) {
+            $paths[$module_id] = '/plugins/' . $this->plugins->getModule($module_id)['route'];
+        }
+        return $paths;
+    }
+
+    /**
+     * Check every endpoint of a plugin is documented, and every operation it documents is an endpoint
+     *
+     * The application must have been built.
+     *
+     * @param string $module_id Module identifier
+     */
+    protected function assertPluginDocumented(string $module_id): void
+    {
+        $module = $this->plugins->getModule($module_id);
+        $under = $this->getPluginsPaths()[$module_id] ?? null;
+        $this->assertNotNull($under, $module_id . ' has no endpoint');
+        $routes = (new RouteLoader())->collectPluginApi($module['root'], (string)$module['route']);
+        $this->assertNotSame([], $routes);
+        $this->assertSame(
+            $this->getRoutesOperations($routes, $under),
+            $this->getDocumentedOperations($under . '/')
         );
     }
 
