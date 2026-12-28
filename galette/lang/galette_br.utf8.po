@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-12-28 13:09+0100\n"
+"POT-Creation-Date: 2026-12-28 14:55+0100\n"
 "PO-Revision-Date: 2026-10-04 07:44+0000\n"
 "Last-Translator: Florent <florent.grouin+osmand@gmail.com>\n"
 "Language-Team: Breton <https://hosted.weblate.org/projects/galette/galette/"
@@ -7075,10 +7075,13 @@ msgstr ""
 msgid "Website:"
 msgstr ""
 
-#, php-format
 msgid ""
-"Enter the base URL to your Galette instance. You should only change this "
-"parameter if the current page URL is not:<br/>%1$s"
+"Used for links in emails. Galette detected the address below: copy it as is, "
+"unless members reach Galette at another one."
+msgstr ""
+
+#, php-format
+msgid "Detected address: %1$s"
 msgstr ""
 
 msgid "Sender name:"

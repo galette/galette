@@ -31,7 +31,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-12-28 13:09+0100\n"
+"POT-Creation-Date: 2026-12-28 14:55+0100\n"
 "PO-Revision-Date: 2026-12-21 19:50+0000\n"
 "Last-Translator: Dmitry Barandov <nebiurg@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Russian <https://hosted.weblate.org/projects/galette/galette/"
@@ -7278,13 +7278,14 @@ msgstr "Сотрудник, чей номер телефона необходи�
 msgid "Website:"
 msgstr "Веб-сайт:"
 
-#, php-format
 msgid ""
-"Enter the base URL to your Galette instance. You should only change this "
-"parameter if the current page URL is not:<br/>%1$s"
+"Used for links in emails. Galette detected the address below: copy it as is, "
+"unless members reach Galette at another one."
 msgstr ""
-"Введите базовый URL вашего экземпляра Galette. Вам следует изменять этот "
-"параметр, только если URL текущей страницы не:<br/>%1$s"
+
+#, php-format
+msgid "Detected address: %1$s"
+msgstr ""
 
 msgid "Sender name:"
 msgstr "Имя отправителя:"
@@ -10955,6 +10956,14 @@ msgstr ""
 
 msgid "Public page content"
 msgstr "Содержание публичной страницы"
+
+#, php-format
+#~ msgid ""
+#~ "Enter the base URL to your Galette instance. You should only change this "
+#~ "parameter if the current page URL is not:<br/>%1$s"
+#~ msgstr ""
+#~ "Введите базовый URL вашего экземпляра Galette. Вам следует изменять этот "
+#~ "параметр, только если URL текущей страницы не:<br/>%1$s"
 
 #~ msgid "Does not contains lowercase letters"
 #~ msgstr "Не содержит строчных букв"

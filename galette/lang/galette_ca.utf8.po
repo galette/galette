@@ -16,7 +16,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-12-28 13:09+0100\n"
+"POT-Creation-Date: 2026-12-28 14:55+0100\n"
 "PO-Revision-Date: 2026-12-20 08:27+0000\n"
 "Last-Translator: Johan Cwiklinski "
 "<trasher@users.noreply.hosted.weblate.org>\n"
@@ -7174,13 +7174,14 @@ msgstr ""
 msgid "Website:"
 msgstr "Lloc web:"
 
-#, php-format
 msgid ""
-"Enter the base URL to your Galette instance. You should only change this "
-"parameter if the current page URL is not:<br/>%1$s"
+"Used for links in emails. Galette detected the address below: copy it as is, "
+"unless members reach Galette at another one."
 msgstr ""
-"Introduïu l'URL base a la vostra instància de Galette. Només haureu de "
-"canviar aquest paràmetre si l'URL de la pàgina actual no és<br>%1$s"
+
+#, php-format
+msgid "Detected address: %1$s"
+msgstr ""
 
 msgid "Sender name:"
 msgstr "Nom del remitent:"
@@ -10841,6 +10842,14 @@ msgstr ""
 
 msgid "Public page content"
 msgstr "Contingut de la pàgina pública"
+
+#, php-format
+#~ msgid ""
+#~ "Enter the base URL to your Galette instance. You should only change this "
+#~ "parameter if the current page URL is not:<br/>%1$s"
+#~ msgstr ""
+#~ "Introduïu l'URL base a la vostra instància de Galette. Només haureu de "
+#~ "canviar aquest paràmetre si l'URL de la pàgina actual no és<br>%1$s"
 
 #~ msgid "Does not contains lowercase letters"
 #~ msgstr "No conté minúscules"

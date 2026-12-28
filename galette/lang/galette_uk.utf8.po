@@ -17,7 +17,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-12-28 13:09+0100\n"
+"POT-Creation-Date: 2026-12-28 14:55+0100\n"
 "PO-Revision-Date: 2026-12-20 08:28+0000\n"
 "Last-Translator: Johan Cwiklinski "
 "<trasher@users.noreply.hosted.weblate.org>\n"
@@ -7268,13 +7268,14 @@ msgstr "Співробітник, номер телефону якого пот�
 msgid "Website:"
 msgstr "Вебсайт:"
 
-#, php-format
 msgid ""
-"Enter the base URL to your Galette instance. You should only change this "
-"parameter if the current page URL is not:<br/>%1$s"
+"Used for links in emails. Galette detected the address below: copy it as is, "
+"unless members reach Galette at another one."
 msgstr ""
-"Уведіть основну URL-адресу до вашого зразка Galette. Ви повинні лише змінити "
-"цей параметр, якщо поточна URL-адреса сторінки не є:<br>%1$s"
+
+#, php-format
+msgid "Detected address: %1$s"
+msgstr ""
 
 msgid "Sender name:"
 msgstr "Ім'я відправника:"
@@ -10934,6 +10935,14 @@ msgstr ""
 
 msgid "Public page content"
 msgstr "Зміст загальнодоступної сторінки"
+
+#, php-format
+#~ msgid ""
+#~ "Enter the base URL to your Galette instance. You should only change this "
+#~ "parameter if the current page URL is not:<br/>%1$s"
+#~ msgstr ""
+#~ "Уведіть основну URL-адресу до вашого зразка Galette. Ви повинні лише "
+#~ "змінити цей параметр, якщо поточна URL-адреса сторінки не є:<br>%1$s"
 
 #~ msgid "Does not contains lowercase letters"
 #~ msgstr "Не містить малих букв"
