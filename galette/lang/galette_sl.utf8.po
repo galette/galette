@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-12-28 13:09+0100\n"
+"POT-Creation-Date: 2026-12-28 14:55+0100\n"
 "PO-Revision-Date: 2026-12-27 19:10+0000\n"
 "Last-Translator: Jože Felicijan "
 "<felicijan@users.noreply.hosted.weblate.org>\n"
@@ -7558,13 +7558,14 @@ msgstr "Zaposleni, čigar telefonsko številko je treba pridobiti"
 msgid "Website:"
 msgstr "Spletna stran:"
 
-#, php-format
 msgid ""
-"Enter the base URL to your Galette instance. You should only change this "
-"parameter if the current page URL is not:<br/>%1$s"
+"Used for links in emails. Galette detected the address below: copy it as is, "
+"unless members reach Galette at another one."
 msgstr ""
-"Vnesite osnovni URL za vaš primerek Galette. Ta parameter spremenite le, če "
-"trenutni URL strani ni:<br/>%1$s"
+
+#, php-format
+msgid "Detected address: %1$s"
+msgstr ""
 
 msgid "Sender name:"
 msgstr "Ime pošiljatelja:"
@@ -11463,6 +11464,14 @@ msgstr "Dostave"
 
 msgid "Public page content"
 msgstr "Vsebina javne strani"
+
+#, php-format
+#~ msgid ""
+#~ "Enter the base URL to your Galette instance. You should only change this "
+#~ "parameter if the current page URL is not:<br/>%1$s"
+#~ msgstr ""
+#~ "Vnesite osnovni URL za vaš primerek Galette. Ta parameter spremenite le, "
+#~ "če trenutni URL strani ni:<br/>%1$s"
 
 #~ msgid "Feature turned on"
 #~ msgid_plural "Features turned on"

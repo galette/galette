@@ -34,7 +34,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-12-28 13:09+0100\n"
+"POT-Creation-Date: 2026-12-28 14:55+0100\n"
 "PO-Revision-Date: 2026-12-20 08:28+0000\n"
 "Last-Translator: Johan Cwiklinski "
 "<trasher@users.noreply.hosted.weblate.org>\n"
@@ -7300,13 +7300,14 @@ msgstr ""
 msgid "Website:"
 msgstr "Sito Web:"
 
-#, php-format
 msgid ""
-"Enter the base URL to your Galette instance. You should only change this "
-"parameter if the current page URL is not:<br/>%1$s"
+"Used for links in emails. Galette detected the address below: copy it as is, "
+"unless members reach Galette at another one."
 msgstr ""
-"Inserire l'URL base per l'istanza Galette. È necessario modificare questo "
-"parametro solo se l'URL della pagina corrente non è:<br>%1$s"
+
+#, php-format
+msgid "Detected address: %1$s"
+msgstr ""
 
 msgid "Sender name:"
 msgstr "Nome mittente:"
@@ -10958,6 +10959,14 @@ msgstr ""
 
 msgid "Public page content"
 msgstr "Contenuti della pagina pubblica"
+
+#, php-format
+#~ msgid ""
+#~ "Enter the base URL to your Galette instance. You should only change this "
+#~ "parameter if the current page URL is not:<br/>%1$s"
+#~ msgstr ""
+#~ "Inserire l'URL base per l'istanza Galette. È necessario modificare questo "
+#~ "parametro solo se l'URL della pagina corrente non è:<br>%1$s"
 
 #~ msgid "Does not contains lowercase letters"
 #~ msgstr "Non contiene lettere minuscole"
