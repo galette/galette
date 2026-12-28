@@ -127,10 +127,13 @@ if (defined('GALETTE_TESTS')) {
     $galette_log_var = null;
 
     if (!$installer || defined('GALETTE_LOGGER_CHECKED')) {
-        //logs everything in galette log file
         $logfile ??= 'galette';
         $log_path = GALETTE_LOGS_PATH . $logfile . '.log';
         $galette_run_log = LevelName::init(Handler\File::init($log_path));
+        if (!$installer) {
+            //level is not applied to the installer, to keep all details of a failed installation
+            $galette_run_log = Handler\Threshold::init([$galette_run_log, 'log'], GALETTE_LOG_LVL);
+        }
     } else {
         $galette_run_log = LevelName::init(Handler\Variable::init($galette_log_var));
     }

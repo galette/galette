@@ -1,6 +1,10 @@
 Changes
 -------
 
+1.3.6 -> 1.3.7
+
+- Logging level (GALETTE_LOG_LVL) was never applied: logs received all messages, debug ones included
+
 1.3.5 -> 1.3.6
 
 - Advanced search with groups criteria logged a warning about the groups logical operator
