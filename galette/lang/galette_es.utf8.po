@@ -44,13 +44,15 @@
 # Brayan Rincon <brayan262@gmail.com>, 2026.
 # Johan Cwiklinski <trasher@users.noreply.hosted.weblate.org>, 2026.
 # bracodev <brayan262@gmail.com>, 2026.
+# Arka Khorchidian <arkakhorchidianbrand@gmail.com>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-12-13 22:00+0100\n"
-"PO-Revision-Date: 2026-12-13 09:51+0000\n"
-"Last-Translator: bracodev <brayan262@gmail.com>\n"
+"POT-Creation-Date: 2026-12-26 21:58+0100\n"
+"PO-Revision-Date: 2026-12-20 08:27+0000\n"
+"Last-Translator: Johan Cwiklinski "
+"<trasher@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Spanish <https://hosted.weblate.org/projects/galette/galette/"
 "es/>\n"
 "Language: es\n"
@@ -190,6 +192,13 @@ msgstr "Acceso"
 msgid "You must provide both login and password."
 msgstr "Debes proporcionar usuario y contraseña."
 
+#, fuzzy
+#| msgid "Galette is currently under maintenance!"
+msgid ""
+"Galette is currently under maintenance, only the super administrator can log "
+"in."
+msgstr "¡Galette está en mantenimiento en este momento!"
+
 msgid "A new Galette release is available."
 msgstr "Está disponible una nueva versión de Galette."
 
@@ -233,6 +242,9 @@ msgstr "Intento de desimpersonación desde una sesión no impersonada"
 msgid "Impersonating ended"
 msgstr "La suplantación terminó"
 
+msgid "Password recovery is not available. Please contact an administrator."
+msgstr ""
+
 msgid "Password recovery"
 msgstr "Contraseña recuperada"
 
@@ -240,6 +252,9 @@ msgid "Email sent is disabled in the preferences. Ask galette admin"
 msgstr ""
 "El envío de correo electrónico está desactivado en las preferencias. "
 "Pregunte al administrador de la sección"
+
+msgid "You do not have permission for requested URL."
+msgstr "No tienes permiso para la URL solicitada."
 
 msgid "Too many requests. Please try again later."
 msgstr ""
@@ -475,9 +490,6 @@ msgstr "Nuevo documento"
 
 msgid "Documents"
 msgstr "Documentos"
-
-msgid "You do not have permission for requested URL."
-msgstr "No tienes permiso para la URL solicitada."
 
 msgid "The file does not exists or cannot be read :("
 msgstr "El archivo no existe o no puede ser leído :("
@@ -742,6 +754,12 @@ msgstr "Remover miembro %1$s"
 msgid "You are about to remove %1$s members."
 msgstr "Está por remover %1$s miembros."
 
+#. TRANS: parameter is the member name
+#, fuzzy, php-format
+#| msgid "You are not allowed to change preference '%1$s'!"
+msgid "You are not allowed to remove %1$s."
+msgstr "No tienes permiso para modificar la preferencia '%1$s'!"
+
 #. TRANS: parameter is the member identifier
 #, php-format
 msgid "No member #%1$s."
@@ -775,6 +793,9 @@ msgstr "Se ha modificado correctamente el tipo de pago '%1$s'."
 #, php-format
 msgid "Remove payment type %1$s"
 msgstr "Quitar tipo de pago %1$s"
+
+msgid "Cannot delete this label: it's still used"
+msgstr "No se puede eliminar esta etiqueta: aún se utiliza"
 
 msgid "This search is already saved."
 msgstr "Esta búsqueda ya está guardada."
@@ -1595,6 +1616,9 @@ msgstr "Noticias de Galette"
 msgid "Association news"
 msgstr "Noticias de la asociación"
 
+msgid "Email cannot be sent. Please contact an administrator."
+msgstr ""
+
 #, php-format
 msgid "Unknown emailing method '%s'."
 msgstr "Método de envío de correo electrónico '%s' desconocido."
@@ -2359,6 +2383,17 @@ msgstr "Espacio de %1$s días (desde %2$s)"
 msgid "No longer member"
 msgstr "Ya no es miembro"
 
+msgid ""
+"- You are not allowed to change the username, the password or the email "
+"address of this member."
+msgstr ""
+
+#. TRANS: parameter is the member name
+#, fuzzy, php-format
+#| msgid "You are not allowed to change preference '%1$s'!"
+msgid "- You are not allowed to activate or deactivate the account of %1$s."
+msgstr "No tienes permiso para modificar la preferencia '%1$s'!"
+
 msgid "You have to select a group you own!"
 msgstr "¡Tiene que seleccionar a un grupo del personal!"
 
@@ -2404,6 +2439,12 @@ msgstr "Contraseña repetida incorrectamente: "
 #, php-format
 msgid "Status #%1$s does not exists in database."
 msgstr "El estado #%1$s no existe en la base de datos."
+
+#. TRANS: parameter is the member name
+#, fuzzy, php-format
+#| msgid "You are not allowed to change preference '%1$s'!"
+msgid "- You are not allowed to change the status of %1$s."
+msgstr "No tienes permiso para modificar la preferencia '%1$s'!"
 
 #. TRANS: parameter is the gender
 #, php-format
@@ -2483,8 +2524,8 @@ msgstr "Extensión de membresía:"
 msgid "- Please select a member from a group you manage."
 msgstr "- Selecciona un miembro de un grupo que administras."
 
-msgid "- The amount must be an integer!"
-msgstr "- ¡El monto debe ser un número entero!"
+msgid "Amount must be a positive number"
+msgstr "La cantidad debe ser un número entero positivo"
 
 msgid "- The duration must be a positive integer!"
 msgstr "- ¡el duracion nesesitan ser un integro positivo!"
@@ -2526,9 +2567,6 @@ msgstr "- Tipo de pago desconocido"
 
 msgid "Label does not exist"
 msgstr "La etiqueta no existe"
-
-msgid "Cannot delete this label: it's still used"
-msgstr "No se puede eliminar esta etiqueta: aún se utiliza"
 
 msgid "Document type"
 msgstr "Tipo de documento"
@@ -2580,7 +2618,7 @@ msgid "Paypal"
 msgstr "PayPal"
 
 msgid "Stripe"
-msgstr "Raya"
+msgstr "Stripe"
 
 msgid "HelloAsso"
 msgstr "HelloAsso"
@@ -2665,9 +2703,6 @@ msgstr "La contribucion es obligatoria"
 
 msgid "Unable to load contribution"
 msgstr "No se pudo cargar la contribución"
-
-msgid "Amount must be a positive number"
-msgstr "La cantidad debe ser un número entero positivo"
 
 msgid "Amount cannot be greater than non allocated amount"
 msgstr "El importe no puede ser mayor que el importe no asignado"
@@ -3632,6 +3667,11 @@ msgstr "meses"
 msgid "years"
 msgstr "años"
 
+#, fuzzy
+#| msgid "Installation mode"
+msgid "Wrong installation code"
+msgstr "Modo de instalación"
+
 msgid "No host"
 msgstr "Sin hospedaje"
 
@@ -4044,6 +4084,35 @@ msgstr ""
 msgid "Retry"
 msgstr "Intentar de nuevo"
 
+#. TRANS: %1$s is the name of the file
+#, php-format
+msgid "Galette is unable to write a code in the %1$s file."
+msgstr ""
+
+#, fuzzy, php-format
+#| msgid ""
+#| "To enable installer, create the empty %1$s file in Galette data "
+#| "directory, then reload this page:"
+msgid ""
+"To go on, enter the code written in the %1$s file of Galette data directory."
+msgstr ""
+"Para habilitar el instalador, crea el archivo vacío %1$s en el directorio de "
+"datos de Galette, luego recarga esta página:"
+
+#, php-format
+msgid ""
+"If you cannot read it, replace it with a code of your own, at least %1$s "
+"characters long."
+msgstr ""
+
+#, fuzzy
+#| msgid "Installation mode"
+msgid "Installation code"
+msgstr "Modo de instalación"
+
+msgid "Homepage"
+msgstr "Inicio"
+
 msgid "If it hadn't been made, create a database and a user for Galette."
 msgstr ""
 "Si no se ha hecho ya, cree una base de datos y un usuario para Galette."
@@ -4244,9 +4313,6 @@ msgstr ""
 msgid "I have created the file, reload"
 msgstr "He creado el archivo, recarga"
 
-msgid "Homepage"
-msgstr "Inicio"
-
 msgid "Galette has been successfully installed!"
 msgstr "¡Galette ha sido instalado correctamente!"
 
@@ -4362,6 +4428,11 @@ msgstr ""
 "trombinoscopio. <br>Tenga en cuenta que los administradores pueden "
 "deshabilitar las páginas públicas, esta configuración no tendrá efecto en "
 "ese caso."
+
+#, fuzzy
+#| msgid "You are not allowed to change preference '%1$s'!"
+msgid "You are not allowed to change it for this member."
+msgstr "No tienes permiso para modificar la preferencia '%1$s'!"
 
 msgid "(numbers only)"
 msgstr "(solo números)"
@@ -5046,6 +5117,24 @@ msgstr "De:"
 msgid "To:"
 msgstr "A:"
 
+#, php-format
+msgid "%1$s member"
+msgid_plural "%1$s members"
+msgstr[0] "%1$s miembro"
+msgstr[1] "%1$s miembros"
+
+#, fuzzy
+#| msgid "Show legend"
+msgid "Show less"
+msgstr "Mostrar leyenda"
+
+#, fuzzy, php-format
+#| msgid "Show '%1$s' card"
+msgid "Show %1$s more"
+msgid_plural "Show %1$s more"
+msgstr[0] "Mostrar tarjeta '%1$s'"
+msgstr[1] "Mostrar tarjeta '%1$s'"
+
 msgid "Subject:"
 msgstr "Asunto:"
 
@@ -5182,8 +5271,31 @@ msgstr "Tus datos de telemetría tienen más de un año de antigüedad."
 msgid "Do you want to send it again?"
 msgstr "¿Quieres enviarlo de nuevo?"
 
+msgid "Attached contributions"
+msgstr "Contribuciones adjuntas"
+
+msgid "no contribution"
+msgstr "ninguna contribución"
+
+msgid "Dispatched amount:"
+msgstr "Importe enviado:"
+
+msgid "Not dispatched amount:"
+msgstr "Importe no enviado:"
+
 msgid "Language menu"
 msgstr "Menú de idiomas"
+
+#, fuzzy
+#| msgid "The installer is disabled."
+msgid "The installer is enabled"
+msgstr "El instalador está deshabilitado."
+
+#, php-format
+msgid ""
+"If you are neither installing nor updating Galette, remove the %1$s file "
+"from its data directory."
+msgstr ""
 
 msgid "Back to top"
 msgstr "Volver arriba"
@@ -5863,9 +5975,6 @@ msgstr "Ver transacción"
 msgid "Related transaction information"
 msgstr "Información relacionada con la transacción"
 
-msgid "Not dispatched amount"
-msgstr "Cantidad no enviada"
-
 msgid "Create a new fee that will be attached to the current transaction"
 msgstr "Crear una nueva tarifa que se adjuntará a la transacción actual"
 
@@ -5884,6 +5993,9 @@ msgstr "Ver pagos planificados"
 
 msgid "Scheduled payments"
 msgstr "Pagos planificados"
+
+msgid "Not dispatched amount"
+msgstr "Cantidad no enviada"
 
 msgid "Create a new scheduled payment"
 msgstr "Crear un nuevo pago planificado"
@@ -5923,6 +6035,9 @@ msgstr "Lo sentimos, todavía no hay ningún miembro en la base de datos,"
 
 msgid "please create a member"
 msgstr "por favor, crea un miembro"
+
+msgid "Transaction details"
+msgstr "Detalles de transacción"
 
 #, php-format
 msgid "Contribution amount should not be greater than %1$s"
@@ -6014,17 +6129,8 @@ msgstr "Editar esta contribución"
 msgid "Delete the contribution"
 msgstr "Eliminar esta contribución"
 
-msgid "no contribution"
-msgstr "ninguna contribución"
-
 msgid "Reading the list"
 msgstr "Leyendo la lista"
-
-msgid "Contribution"
-msgstr "Contribución"
-
-msgid "Gift"
-msgstr "Regalo"
 
 msgid "Deletion"
 msgstr "Borrado"
@@ -6037,6 +6143,17 @@ msgstr "Filtrar en miembro correspondiente"
 
 msgid "New contribution type"
 msgstr "Nuevo tipo de contribución"
+
+#, fuzzy
+#| msgid "Galette base URL"
+msgid "Galette base URL is not set"
+msgstr "Dirección URL base de Galette"
+
+msgid ""
+"Emails triggered from public pages, such as password recovery, online "
+"subscription or online payments, are not sent until the Galette base URL is "
+"set in the preferences."
+msgstr ""
 
 msgid "Help us know about you!"
 msgstr "¡Ayúdanos a conocerte!"
@@ -6401,9 +6518,6 @@ msgstr "Emisor"
 msgid "Subject"
 msgstr "Asunto"
 
-msgid "Att."
-msgstr "Atte."
-
 msgid "Create new mailing"
 msgstr "Crear nueva correspondencia"
 
@@ -6537,12 +6651,6 @@ msgid ""
 msgstr ""
 "Asegúrate de seleccionar al menos un miembro de la lista para llevar a cabo "
 "esta acción."
-
-#, php-format
-msgid "%1$s member"
-msgid_plural "%1$s members"
-msgstr[0] "%1$s miembro"
-msgstr[1] "%1$s miembros"
 
 msgid "among:"
 msgstr "entre:"
@@ -7007,13 +7115,14 @@ msgstr "Parámetros avanzados"
 msgid "Galette base URL"
 msgstr "Dirección URL base de Galette"
 
-#, php-format
 msgid ""
-"Enter the base URL to your Galette instance. You should only change this "
-"parameter if the current page URL is not:<br/>%1$s"
+"Used for links in emails. Galette detected the address below: copy it as is, "
+"unless members reach Galette at another one."
 msgstr ""
-"Introduce la dirección URL base de tu instancia de Galette. Solo deberías "
-"cambiar este parámetro si la dirección URL de tu página actual no es:<br>%1$s"
+
+#, php-format
+msgid "Detected address: %1$s"
+msgstr ""
 
 msgid "Post new contribution script URI"
 msgstr "Publicar nueva URL del script de colaboración"
@@ -7569,18 +7678,6 @@ msgstr "Nuevo estado"
 msgid "Copy system information"
 msgstr "Copiar información del sistema"
 
-msgid "Transaction details"
-msgstr "Detalles de transacción"
-
-msgid "Attached contributions"
-msgstr "Contribuciones adjuntas"
-
-msgid "Dispatched amount:"
-msgstr "Importe enviado:"
-
-msgid "Not dispatched amount:"
-msgstr "Importe no enviado:"
-
 msgid ""
 "Select an existing contribution in the database, and attach it to the "
 "current transaction"
@@ -7771,6 +7868,27 @@ msgstr ""
 
 msgid "Public page content"
 msgstr "Contenido de página pública"
+
+#~ msgid "- The amount must be an integer!"
+#~ msgstr "- ¡El monto debe ser un número entero!"
+
+#~ msgid "Contribution"
+#~ msgstr "Contribución"
+
+#~ msgid "Gift"
+#~ msgstr "Regalo"
+
+#~ msgid "Att."
+#~ msgstr "Atte."
+
+#, php-format
+#~ msgid ""
+#~ "Enter the base URL to your Galette instance. You should only change this "
+#~ "parameter if the current page URL is not:<br/>%1$s"
+#~ msgstr ""
+#~ "Introduce la dirección URL base de tu instancia de Galette. Solo deberías "
+#~ "cambiar este parámetro si la dirección URL de tu página actual no es:"
+#~ "<br>%1$s"
 
 #~ msgid "no member"
 #~ msgstr "sin miembros"

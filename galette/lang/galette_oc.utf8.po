@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-12-13 22:00+0100\n"
+"POT-Creation-Date: 2026-12-26 21:58+0100\n"
 "PO-Revision-Date: 2026-12-01 07:51+0000\n"
 "Last-Translator: Pèire Bréchet <osm-oc@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Occitan <https://hosted.weblate.org/projects/galette/galette/"
@@ -154,6 +154,13 @@ msgstr "Connexion"
 msgid "You must provide both login and password."
 msgstr "Devètz donar l'identificant e lo senhau."
 
+#, fuzzy
+#| msgid "Galette is currently under maintenance!"
+msgid ""
+"Galette is currently under maintenance, only the super administrator can log "
+"in."
+msgstr "Galeta es en mantenença d'aquesta passa !"
+
 msgid "A new Galette release is available."
 msgstr "Una version novèla de Galeta es disponibla."
 
@@ -197,6 +204,9 @@ msgstr ""
 msgid "Impersonating ended"
 msgstr "Semblança acabada"
 
+msgid "Password recovery is not available. Please contact an administrator."
+msgstr ""
+
 msgid "Password recovery"
 msgstr "Recuperacion dau senhau"
 
@@ -204,6 +214,9 @@ msgid "Email sent is disabled in the preferences. Ask galette admin"
 msgstr ""
 "Lo mandadís de corriel es desactivat dins lei preferéncias. Contactatz "
 "vòstre administrator Galeta"
+
+msgid "You do not have permission for requested URL."
+msgstr "Avètz pas la permission per l'URL demandada."
 
 msgid "Too many requests. Please try again later."
 msgstr ""
@@ -456,9 +469,6 @@ msgstr "Ges de document"
 
 msgid "Documents"
 msgstr "Documents"
-
-msgid "You do not have permission for requested URL."
-msgstr "Avètz pas la permission per l'URL demandada."
 
 msgid "The file does not exists or cannot be read :("
 msgstr "Lo fichier existís pas ò se pòt pas legir :("
@@ -748,6 +758,12 @@ msgstr "Escafar lo membre %1$s"
 msgid "You are about to remove %1$s members."
 msgstr "Siatz a mand d'escafar %1$s membres."
 
+#. TRANS: parameter is the member name
+#, fuzzy, php-format
+#| msgid "You are about to remove %1$s members."
+msgid "You are not allowed to remove %1$s."
+msgstr "Siatz a mand d'escafar %1$s membres."
+
 #. TRANS: parameter is the member identifier
 #, php-format
 msgid "No member #%1$s."
@@ -781,6 +797,9 @@ msgstr "Lo mòde de pagament \"%1$s\" es estat modificat."
 #, php-format
 msgid "Remove payment type %1$s"
 msgstr "Suprimir lo mòde de pagament %1$s"
+
+msgid "Cannot delete this label: it's still used"
+msgstr "Impossible de levar aquest intitolat : es encar en usatge"
 
 msgid "This search is already saved."
 msgstr "Aquesta recèrca es ja enregistrada."
@@ -1601,6 +1620,9 @@ msgstr "Administrator Galeta"
 msgid "Association news"
 msgstr "Associacion %s"
 
+msgid "Email cannot be sent. Please contact an administrator."
+msgstr ""
+
 #, fuzzy, php-format
 #| msgid "Emailing method:"
 msgid "Unknown emailing method '%s'."
@@ -2369,6 +2391,16 @@ msgstr "En retard de %1$s jorns (despuei lo %2$s)"
 msgid "No longer member"
 msgstr "Plus membre"
 
+msgid ""
+"- You are not allowed to change the username, the password or the email "
+"address of this member."
+msgstr ""
+
+#. TRANS: parameter is the member name
+#, php-format
+msgid "- You are not allowed to activate or deactivate the account of %1$s."
+msgstr ""
+
 msgid "You have to select a group you own!"
 msgstr "Vos fau chausir lo grope qu'administratz !"
 
@@ -2414,6 +2446,11 @@ msgstr "Lo senhau recopiat es pas parier : "
 #. TRANS: parameter is the status identifier
 #, php-format
 msgid "Status #%1$s does not exists in database."
+msgstr ""
+
+#. TRANS: parameter is the member name
+#, php-format
+msgid "- You are not allowed to change the status of %1$s."
 msgstr ""
 
 #. TRANS: parameter is the gender
@@ -2494,8 +2531,8 @@ msgstr "Extension d'adesion :"
 msgid "- Please select a member from a group you manage."
 msgstr ""
 
-msgid "- The amount must be an integer!"
-msgstr "- La soma deu èstre un nombre entier !"
+msgid "Amount must be a positive number"
+msgstr "- La soma deu èstre un entier positiu"
 
 msgid "- The duration must be a positive integer!"
 msgstr "- La durada deu èstre un entier positiu !"
@@ -2539,9 +2576,6 @@ msgstr "- Mòde de pagament inconegut"
 
 msgid "Label does not exist"
 msgstr "L'intitolat se tròba pas"
-
-msgid "Cannot delete this label: it's still used"
-msgstr "Impossible de levar aquest intitolat : es encar en usatge"
 
 msgid "Document type"
 msgstr "Mena de document"
@@ -2673,9 +2707,6 @@ msgstr "La contribucion es reclamada"
 
 msgid "Unable to load contribution"
 msgstr "Impossible de cargar la contribucion"
-
-msgid "Amount must be a positive number"
-msgstr "- La soma deu èstre un entier positiu"
 
 msgid "Amount cannot be greater than non allocated amount"
 msgstr "La soma pòt pas passar la soma acordada"
@@ -3669,6 +3700,11 @@ msgstr "mes"
 msgid "years"
 msgstr ""
 
+#, fuzzy
+#| msgid "Installation mode"
+msgid "Wrong installation code"
+msgstr "Modalitat de l'installacion"
+
 msgid "No host"
 msgstr "Ges d'òste"
 
@@ -4080,6 +4116,30 @@ msgstr ""
 msgid "Retry"
 msgstr "Tornar assajar"
 
+#. TRANS: %1$s is the name of the file
+#, php-format
+msgid "Galette is unable to write a code in the %1$s file."
+msgstr ""
+
+#, php-format
+msgid ""
+"To go on, enter the code written in the %1$s file of Galette data directory."
+msgstr ""
+
+#, php-format
+msgid ""
+"If you cannot read it, replace it with a code of your own, at least %1$s "
+"characters long."
+msgstr ""
+
+#, fuzzy
+#| msgid "Installation mode"
+msgid "Installation code"
+msgstr "Modalitat de l'installacion"
+
+msgid "Homepage"
+msgstr "Pagina d'acuèlh"
+
 msgid "If it hadn't been made, create a database and a user for Galette."
 msgstr ""
 "Alevat que o aguètz fach, creatz una basa de donadas e un utilizator per "
@@ -4280,9 +4340,6 @@ msgstr ""
 msgid "I have created the file, reload"
 msgstr ""
 
-msgid "Homepage"
-msgstr "Pagina d'acuèlh"
-
 msgid "Galette has been successfully installed!"
 msgstr "L’installacion de Galette a bèn capitat !"
 
@@ -4402,6 +4459,13 @@ msgstr ""
 "mostrarà dins lo trominoscòpi.<br>Remancatz que leis administrators pòdon "
 "desactivar lei paginas publicas; lo cas tombant, aquesta chausida servirà de "
 "ren."
+
+#, fuzzy
+#| msgid "You are about to proceed following changes for selected members:"
+msgid "You are not allowed to change it for this member."
+msgstr ""
+"Siatz a mand de faire lei modificacions seguentas per lei membres "
+"seleccionats :"
 
 msgid "(numbers only)"
 msgstr ""
@@ -5130,6 +5194,24 @@ msgstr "Expedidor :"
 msgid "To:"
 msgstr "A :"
 
+#, php-format
+msgid "%1$s member"
+msgid_plural "%1$s members"
+msgstr[0] "membre de %1$s"
+msgstr[1] "membres de %1$s"
+
+#, fuzzy
+#| msgid "Show legend"
+msgid "Show less"
+msgstr "Mostrar la legenda"
+
+#, fuzzy, php-format
+#| msgid "Show '%1$s' card"
+msgid "Show %1$s more"
+msgid_plural "Show %1$s more"
+msgstr[0] "Veire la ficha de '%1$s'"
+msgstr[1] "Veire la ficha de '%1$s'"
+
 msgid "Subject:"
 msgstr "Subjècte :"
 
@@ -5263,10 +5345,33 @@ msgstr "Vòstreis informacions de telemetria datan de mai d'un an."
 msgid "Do you want to send it again?"
 msgstr "Lei volètz tornar mandar ?"
 
+msgid "Attached contributions"
+msgstr "Contribucions estacadas"
+
+msgid "no contribution"
+msgstr "ges de contribucion"
+
+msgid "Dispatched amount:"
+msgstr "Soma ventilada :"
+
+msgid "Not dispatched amount:"
+msgstr "Soma non ventilada :"
+
 #, fuzzy
 #| msgid "Language:"
 msgid "Language menu"
 msgstr "Lenga :"
+
+#, fuzzy
+#| msgid "Member account has been modified."
+msgid "The installer is enabled"
+msgstr "La modificacion dau còmpte dau membre a ben capitat."
+
+#, php-format
+msgid ""
+"If you are neither installing nor updating Galette, remove the %1$s file "
+"from its data directory."
+msgstr ""
 
 msgid "Back to top"
 msgstr ""
@@ -5973,9 +6078,6 @@ msgstr "Veire la transaccion"
 msgid "Related transaction information"
 msgstr "Informacions sus la transaccion ligada"
 
-msgid "Not dispatched amount"
-msgstr "Soma non ventilada"
-
 msgid "Create a new fee that will be attached to the current transaction"
 msgstr "Crear un cotisacion novèla que se restacarà a la transaccion correnta"
 
@@ -5994,6 +6096,9 @@ msgstr "Veire lei pagaments a escasenças"
 
 msgid "Scheduled payments"
 msgstr "Pagaments a escasenças"
+
+msgid "Not dispatched amount"
+msgstr "Soma non ventilada"
 
 msgid "Create a new scheduled payment"
 msgstr "Crear un pagament a escasenças novèu"
@@ -6026,6 +6131,9 @@ msgstr ""
 
 msgid "please create a member"
 msgstr ""
+
+msgid "Transaction details"
+msgstr "Transaccion per lo menut"
 
 #, php-format
 msgid "Contribution amount should not be greater than %1$s"
@@ -6119,17 +6227,8 @@ msgstr "Modificar la contribucion"
 msgid "Delete the contribution"
 msgstr "Levar la contribucion"
 
-msgid "no contribution"
-msgstr "ges de contribucion"
-
 msgid "Reading the list"
 msgstr "Legir la lista"
-
-msgid "Contribution"
-msgstr "Contribucion"
-
-msgid "Gift"
-msgstr "Dona"
 
 msgid "Deletion"
 msgstr "Supression"
@@ -6144,6 +6243,17 @@ msgstr ""
 
 msgid "New contribution type"
 msgstr "Mena de contribucion nòva"
+
+#, fuzzy
+#| msgid "Galette base URL"
+msgid "Galette base URL is not set"
+msgstr "URL de Galeta"
+
+msgid ""
+"Emails triggered from public pages, such as password recovery, online "
+"subscription or online payments, are not sent until the Galette base URL is "
+"set in the preferences."
+msgstr ""
 
 msgid "Help us know about you!"
 msgstr "Ajudatz-nos de vos conóisser !"
@@ -6506,9 +6616,6 @@ msgstr "Expeditor"
 msgid "Subject"
 msgstr "Subjècte"
 
-msgid "Att."
-msgstr ""
-
 msgid "Create new mailing"
 msgstr "Crear un mandadís novèu"
 
@@ -6643,12 +6750,6 @@ msgid ""
 "action."
 msgstr ""
 "Regardatz de chausir au mens un membre dins la lista avans de començar."
-
-#, php-format
-msgid "%1$s member"
-msgid_plural "%1$s members"
-msgstr[0] "membre de %1$s"
-msgstr[1] "membres de %1$s"
 
 msgid "among:"
 msgstr "entre :"
@@ -7119,10 +7220,13 @@ msgstr "Paramètres administrator"
 msgid "Galette base URL"
 msgstr "URL de Galeta"
 
-#, php-format
 msgid ""
-"Enter the base URL to your Galette instance. You should only change this "
-"parameter if the current page URL is not:<br/>%1$s"
+"Used for links in emails. Galette detected the address below: copy it as is, "
+"unless members reach Galette at another one."
+msgstr ""
+
+#, php-format
+msgid "Detected address: %1$s"
 msgstr ""
 
 msgid "Post new contribution script URI"
@@ -7675,18 +7779,6 @@ msgstr "Estatut novèu"
 msgid "Copy system information"
 msgstr "Informacions dau sistèma"
 
-msgid "Transaction details"
-msgstr "Transaccion per lo menut"
-
-msgid "Attached contributions"
-msgstr "Contribucions estacadas"
-
-msgid "Dispatched amount:"
-msgstr "Soma ventilada :"
-
-msgid "Not dispatched amount:"
-msgstr "Soma non ventilada :"
-
 msgid ""
 "Select an existing contribution in the database, and attach it to the "
 "current transaction"
@@ -7862,6 +7954,15 @@ msgstr ""
 
 msgid "Public page content"
 msgstr ""
+
+#~ msgid "- The amount must be an integer!"
+#~ msgstr "- La soma deu èstre un nombre entier !"
+
+#~ msgid "Contribution"
+#~ msgstr "Contribucion"
+
+#~ msgid "Gift"
+#~ msgstr "Dona"
 
 #~ msgid "no member"
 #~ msgstr "ges de membre"

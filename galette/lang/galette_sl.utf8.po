@@ -9,8 +9,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-12-13 22:00+0100\n"
-"PO-Revision-Date: 2026-12-13 09:51+0000\n"
+"POT-Creation-Date: 2026-12-26 21:58+0100\n"
+"PO-Revision-Date: 2026-12-27 19:10+0000\n"
 "Last-Translator: Jože Felicijan "
 "<felicijan@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Slovenian <https://hosted.weblate.org/projects/galette/"
@@ -153,6 +153,12 @@ msgstr "Prijava"
 msgid "You must provide both login and password."
 msgstr "Navesti morate tako prijavo kot geslo."
 
+msgid ""
+"Galette is currently under maintenance, only the super administrator can log "
+"in."
+msgstr ""
+"Galette je trenutno v vzdrževanju, prijavi se lahko samo glavni skrbnik."
+
 msgid "A new Galette release is available."
 msgstr "Na voljo je nova izdaja Galette."
 
@@ -197,12 +203,18 @@ msgstr "Poskusite se ukiniti poosebljanja iz seje brez poosebljanja"
 msgid "Impersonating ended"
 msgstr "Končano lažno predstavljanje"
 
+msgid "Password recovery is not available. Please contact an administrator."
+msgstr "Obnovitev gesla ni na voljo. Obrnite se na administratorja."
+
 msgid "Password recovery"
 msgstr "Obnovitev gesla"
 
 msgid "Email sent is disabled in the preferences. Ask galette admin"
 msgstr ""
 "Pošiljanje e-pošte je v nastavitvah onemogočeno. Vprašajte skrbnika galete"
+
+msgid "You do not have permission for requested URL."
+msgstr "Nimate dovoljenja za zahtevani URL."
 
 msgid "Too many requests. Please try again later."
 msgstr "Preveč zahtev. Poskusite znova pozneje."
@@ -215,7 +227,7 @@ msgid "Email sent to '%s' for password recovery."
 msgstr "E-pošta za obnovitev gesla je bila poslana na '%s'."
 
 msgid "An email has been sent to the member."
-msgstr "Članu je bilo poslano e-poštno sporočilo."
+msgstr "Uporabniku je bilo poslano e-sporočilo."
 
 #, php-format
 msgid "A problem happened while sending password for account '%s'"
@@ -430,9 +442,6 @@ msgstr "Nov dokument"
 
 msgid "Documents"
 msgstr "Dokumenti"
-
-msgid "You do not have permission for requested URL."
-msgstr "Nimate dovoljenja za zahtevani URL."
 
 msgid "The file does not exists or cannot be read :("
 msgstr "Datoteka ne obstaja ali je ni mogoče prebrati :("
@@ -696,6 +705,11 @@ msgstr "Odstrani člana %1$s"
 msgid "You are about to remove %1$s members."
 msgstr "Odstranili boste %1$s članov."
 
+#. TRANS: parameter is the member name
+#, php-format
+msgid "You are not allowed to remove %1$s."
+msgstr "Ne smete odstraniti %1$s."
+
 #. TRANS: parameter is the member identifier
 #, php-format
 msgid "No member #%1$s."
@@ -729,6 +743,9 @@ msgstr "Vrsta plačila »%1$s« je bila uspešno spremenjena."
 #, php-format
 msgid "Remove payment type %1$s"
 msgstr "Odstrani vrsto plačila %1$s"
+
+msgid "Cannot delete this label: it's still used"
+msgstr "Te oznake ni mogoče izbrisati: še vedno se uporablja"
 
 msgid "This search is already saved."
 msgstr "To iskanje je že shranjeno."
@@ -1523,16 +1540,19 @@ msgid "Generate labels"
 msgstr "Ustvari etikete"
 
 msgid "Generate Member Cards"
-msgstr "Ustvari članske izkaznice"
+msgstr "Ustvari članske izkaznice A4"
 
 msgid "Export as CSV"
-msgstr "Izvozi kot CSV"
+msgstr "Izvozi v CSV"
 
 msgid "Galette news"
 msgstr "Novice iz Galette"
 
 msgid "Association news"
 msgstr "Novice iz društva"
+
+msgid "Email cannot be sent. Please contact an administrator."
+msgstr "E-pošte ni mogoče poslati. Obrnite se na administratorja."
 
 #, php-format
 msgid "Unknown emailing method '%s'."
@@ -1883,7 +1903,7 @@ msgid "Status:"
 msgstr "Stanje:"
 
 msgid "Name:"
-msgstr "Priimek:"
+msgstr "Ime in priimek:"
 
 msgid "First name:"
 msgstr "Ime:"
@@ -1985,7 +2005,7 @@ msgid "Picture:"
 msgstr "Slika:"
 
 msgid "Name"
-msgstr "Ime"
+msgstr "Ime in priimek"
 
 msgid "State of dues"
 msgstr "Stanje dolgov"
@@ -2289,6 +2309,18 @@ msgstr "Zamuja %1$s dni (od %2$s)"
 msgid "No longer member"
 msgstr "Ni več član"
 
+msgid ""
+"- You are not allowed to change the username, the password or the email "
+"address of this member."
+msgstr ""
+"- Ne smete spremeniti uporabniškega imena, gesla ali e-poštnega naslova tega "
+"člana."
+
+#. TRANS: parameter is the member name
+#, php-format
+msgid "- You are not allowed to activate or deactivate the account of %1$s."
+msgstr "- Ne smete aktivirati ali deaktivirati računa uporabnika %1$s."
+
 msgid "You have to select a group you own!"
 msgstr "Izbrati moraš skupino, ki jo imaš v lasti!"
 
@@ -2334,6 +2366,12 @@ msgstr "Geslo napačno ponovljeno: "
 #, php-format
 msgid "Status #%1$s does not exists in database."
 msgstr "Status #%1$s ne obstaja v zbirki podatkov."
+
+#. TRANS: parameter is the member name
+#, fuzzy, php-format
+#| msgid "You are not allowed to change preference '%1$s'!"
+msgid "- You are not allowed to change the status of %1$s."
+msgstr "Nimate dovoljenja za spreminjanje nastavitve '%1$s'!"
 
 #. TRANS: parameter is the gender
 #, php-format
@@ -2413,8 +2451,8 @@ msgstr "Podaljšanje članstva:"
 msgid "- Please select a member from a group you manage."
 msgstr "- Izberite člana iz skupine, ki jo upravljate."
 
-msgid "- The amount must be an integer!"
-msgstr "- Znesek mora biti celo število!"
+msgid "Amount must be a positive number"
+msgstr "Znesek mora biti pozitivno število"
 
 msgid "- The duration must be a positive integer!"
 msgstr "- Trajanje mora biti pozitivno celo število!"
@@ -2454,9 +2492,6 @@ msgstr "- Neznana vrsta plačila"
 
 msgid "Label does not exist"
 msgstr "Oznaka ne obstaja"
-
-msgid "Cannot delete this label: it's still used"
-msgstr "Te oznake ni mogoče izbrisati: še vedno se uporablja"
 
 msgid "Document type"
 msgstr "Vrsta dokumenta"
@@ -2590,9 +2625,6 @@ msgstr "Prispevek je potreben"
 msgid "Unable to load contribution"
 msgstr "Prispevka ni mogoče naložiti"
 
-msgid "Amount must be a positive number"
-msgstr "Znesek mora biti pozitivno število"
-
 msgid "Amount cannot be greater than non allocated amount"
 msgstr "Znesek ne more biti večji od nedodeljenega zneska"
 
@@ -2624,7 +2656,7 @@ msgid "Paid"
 msgstr "Plačano"
 
 msgid "Mastodon"
-msgstr "Mastodont"
+msgstr "Mastodon"
 
 msgid "Twitter"
 msgstr "Twitter"
@@ -2633,10 +2665,10 @@ msgid "Facebook"
 msgstr "Facebook"
 
 msgid "LinkedIn"
-msgstr "Link edIn"
+msgstr "LinkedIn"
 
 msgid "Viadeo"
-msgstr "Via deo"
+msgstr "Viadeo"
 
 msgid "Jabber"
 msgstr "Jabber"
@@ -2651,7 +2683,7 @@ msgid "Blog"
 msgstr "Blog"
 
 msgid "Discord"
-msgstr "Disc ord"
+msgstr "Discord"
 
 msgid "You cannot delete default status!"
 msgstr "Privzetega stanja ne morete izbrisati!"
@@ -3075,7 +3107,7 @@ msgid "Latecomers"
 msgstr "Zamudniki"
 
 msgid "Staff members"
-msgstr "Člani osebja"
+msgstr "Osebje (administratorji)"
 
 msgid "Administrators"
 msgstr "Skrbniki"
@@ -3171,7 +3203,7 @@ msgstr "E-poštni naslov %1$s je že uporabljen! (%2$s)"
 #. TRANS: parameter is a row number
 #, php-format
 msgid "A quoted value is not closed (row %1$s)"
-msgstr ""
+msgstr "Vrednost v narekovajih ni zaključena (vrstica %1$s)"
 
 msgid "File is empty!"
 msgstr "Datoteka je prazna!"
@@ -3270,7 +3302,7 @@ msgid "Generated by Galette"
 msgstr "Ustvarjeno z Galette"
 
 msgid "MMMM, EEEE d y"
-msgstr "EEEE, d. MM. y"
+msgstr "EEEE, d. MMMM y"
 
 msgid "Signature"
 msgstr "Podpis"
@@ -3309,7 +3341,7 @@ msgid "Member's Labels"
 msgstr "Etikete članov"
 
 msgid "Labels"
-msgstr "Etikete"
+msgstr "Oznake"
 
 msgid ""
 "Two-factor authentication is required. Please enable it to keep using your "
@@ -3544,6 +3576,9 @@ msgstr "mesecev"
 msgid "years"
 msgstr "leta"
 
+msgid "Wrong installation code"
+msgstr "Napačna namestitvena koda"
+
 msgid "No host"
 msgstr "Brez gostitelja"
 
@@ -3645,7 +3680,7 @@ msgid "Founder member"
 msgstr "Ustanovni član"
 
 msgid "Old-timer"
-msgstr "Starec"
+msgstr "Starodobnik"
 
 msgid "Legal entity"
 msgstr "Pravna oseba"
@@ -3867,10 +3902,8 @@ msgstr "Priloge"
 msgid "Files"
 msgstr "Datoteke"
 
-#, fuzzy
-#| msgid "Plugins"
 msgid "Plugins data"
-msgstr "Vtičniki"
+msgstr "Podatki vtičnikov"
 
 msgid "Welcome to the Galette Install!"
 msgstr "Dobrodošli pri namestitvi Galette!"
@@ -3950,6 +3983,32 @@ msgstr ""
 
 msgid "Retry"
 msgstr "Poskusi znova"
+
+#. TRANS: %1$s is the name of the file
+#, php-format
+msgid "Galette is unable to write a code in the %1$s file."
+msgstr "Programu Galette ni uspelo zapisati kode v datoteko %1$s."
+
+#, php-format
+msgid ""
+"To go on, enter the code written in the %1$s file of Galette data directory."
+msgstr ""
+"Za nadaljevanje vnesite kodo, ki je zapisana v datoteki %1$s v podatkovnem "
+"imeniku programa Galette."
+
+#, php-format
+msgid ""
+"If you cannot read it, replace it with a code of your own, at least %1$s "
+"characters long."
+msgstr ""
+"Če je ne morete prebrati, jo nadomestite s svojo kodo, ki naj bo dolga vsaj "
+"%1$s znakov."
+
+msgid "Installation code"
+msgstr "Namestitvena koda"
+
+msgid "Homepage"
+msgstr "Domača stran"
 
 msgid "If it hadn't been made, create a database and a user for Galette."
 msgstr ""
@@ -4148,9 +4207,6 @@ msgstr ""
 msgid "I have created the file, reload"
 msgstr "Ustvaril sem datoteko, znova naloži"
 
-msgid "Homepage"
-msgstr "Domača stran"
-
 msgid "Galette has been successfully installed!"
 msgstr "Galette je bil uspešno nameščen!"
 
@@ -4266,6 +4322,9 @@ msgstr ""
 "fotografijo, bo prikazana na strani galerije.<br>Upoštevajte, da lahko "
 "skrbniki onemogočijo javne strani, ta nastavitev v tem primeru ne bo imela "
 "učinka."
+
+msgid "You are not allowed to change it for this member."
+msgstr "Za tega člana ju ni dovoljeno spreminjati."
 
 msgid "(numbers only)"
 msgstr "(samo številke)"
@@ -4486,7 +4545,7 @@ msgid "Footer"
 msgstr "Noga"
 
 msgid "Body"
-msgstr "Telo sporočila"
+msgstr "Vrsta vozila"
 
 msgid "CSS styles"
 msgstr "Slogi CSS-ja"
@@ -4943,6 +5002,25 @@ msgstr "Od:"
 msgid "To:"
 msgstr "Za:"
 
+#, php-format
+msgid "%1$s member"
+msgid_plural "%1$s members"
+msgstr[0] "Član %1$s"
+msgstr[1] "%1$sčlana"
+msgstr[2] "%1$s članov"
+msgstr[3] "%1$s člani"
+
+msgid "Show less"
+msgstr "Prikaži manj"
+
+#, php-format
+msgid "Show %1$s more"
+msgid_plural "Show %1$s more"
+msgstr[0] "Prikaži še %1$s"
+msgstr[1] "Prikaži še %1$s"
+msgstr[2] "Prikaži še %1$s"
+msgstr[3] "Prikaži še %1$s"
+
 msgid "Subject:"
 msgstr "Zadeva:"
 
@@ -5072,8 +5150,31 @@ msgstr "Vaši telemetrični podatki so stari več kot eno leto."
 msgid "Do you want to send it again?"
 msgstr "Ali ga želite poslati znova?"
 
+msgid "Attached contributions"
+msgstr "Priloženi prispevki"
+
+msgid "no contribution"
+msgstr "brez prispevka"
+
+msgid "Dispatched amount:"
+msgstr "Odposlani znesek:"
+
+msgid "Not dispatched amount:"
+msgstr "Neodposlana količina:"
+
 msgid "Language menu"
 msgstr "Jezikovni meni"
+
+msgid "The installer is enabled"
+msgstr "Namestitveni program je omogočen."
+
+#, php-format
+msgid ""
+"If you are neither installing nor updating Galette, remove the %1$s file "
+"from its data directory."
+msgstr ""
+"Če sistema Galette ne nameščate in ne posodabljate, odstranite datoteko %1$s "
+"iz njenega imenika s podatki."
 
 msgid "Back to top"
 msgstr "Nazaj na vrh"
@@ -5136,10 +5237,8 @@ msgstr "Ponastavi vsebino e-poštnih sporočil"
 msgid "(all existing values will be removed)"
 msgstr "(vse obstoječe vrednosti bodo odstranjene)"
 
-#, fuzzy
-#| msgid "Reset all emails contents to their default values"
 msgid "Reset all fields configuration to its default values"
-msgstr "Ponastavi vsebino vseh e-poštnih sporočil na privzete vrednosti"
+msgstr "Ponastavi konfiguracijo vseh polj na privzete vrednosti"
 
 msgid ""
 "This includes fields positions, order, visibility, access levels and "
@@ -5387,7 +5486,7 @@ msgid "Without"
 msgstr "Brez"
 
 msgid "between"
-msgstr "med"
+msgstr "vmes"
 
 msgid "Show public infos"
 msgstr "Prikaži javne informacije"
@@ -5745,9 +5844,6 @@ msgstr "Ogled transakcije"
 msgid "Related transaction information"
 msgstr "Povezane informacije o transakciji"
 
-msgid "Not dispatched amount"
-msgstr "Neodposlani znesek"
-
 msgid "Create a new fee that will be attached to the current transaction"
 msgstr "Ustvarite novo provizijo, ki bo priložena trenutni transakciji"
 
@@ -5766,6 +5862,9 @@ msgstr "Ogled načrtovanih plačil"
 
 msgid "Scheduled payments"
 msgstr "Načrtovana plačila"
+
+msgid "Not dispatched amount"
+msgstr "Neodposlani znesek"
 
 msgid "Create a new scheduled payment"
 msgstr "Ustvari novo načrtovano plačilo"
@@ -5803,6 +5902,9 @@ msgstr "Žal v vaši bazi podatkov še ni nobenega člana,"
 msgid "please create a member"
 msgstr "prosim, ustvarite člana"
 
+msgid "Transaction details"
+msgstr "Podrobnosti transakcije"
+
 #, php-format
 msgid "Contribution amount should not be greater than %1$s"
 msgstr "Znesek prispevka ne sme biti večji od %1$s"
@@ -5822,7 +5924,7 @@ msgid ""
 msgstr "Za izvedbo tega dejanja izberite vsaj en prispevek s seznama."
 
 msgid "Begin"
-msgstr "Začetni"
+msgstr "Začetek"
 
 msgid "End"
 msgstr "Konec"
@@ -5893,17 +5995,8 @@ msgstr "Uredi prispevek"
 msgid "Delete the contribution"
 msgstr "Izbriši prispevek"
 
-msgid "no contribution"
-msgstr "brez prispevka"
-
 msgid "Reading the list"
 msgstr "Branje seznama"
-
-msgid "Contribution"
-msgstr "Prispevek"
-
-msgid "Gift"
-msgstr "Darilo"
 
 msgid "Deletion"
 msgstr "Izbris"
@@ -5916,6 +6009,18 @@ msgstr "Filter po ustreznem članu"
 
 msgid "New contribution type"
 msgstr "Nova vrsta prispevka"
+
+msgid "Galette base URL is not set"
+msgstr "Osnovni URL za Galette ni nastavljen"
+
+msgid ""
+"Emails triggered from public pages, such as password recovery, online "
+"subscription or online payments, are not sent until the Galette base URL is "
+"set in the preferences."
+msgstr ""
+"E-poštna sporočila, ki se sprožijo prek javnih strani – na primer za "
+"obnovitev gesla, spletno naročnino ali spletna plačila – niso poslana, "
+"dokler v nastavitvah ni določen osnovni URL sistema Galette."
 
 msgid "Help us know about you!"
 msgstr "Pomagajte nam izvedeti več o vas!"
@@ -6277,9 +6382,6 @@ msgstr "Pošiljatelj"
 msgid "Subject"
 msgstr "Zadeva"
 
-msgid "Att."
-msgstr "Za pozornost"
-
 msgid "Create new mailing"
 msgstr "Ustvari novo pošto"
 
@@ -6407,14 +6509,6 @@ msgid ""
 "action."
 msgstr "Za izvedbo tega dejanja izberite vsaj enega člana s seznama."
 
-#, php-format
-msgid "%1$s member"
-msgid_plural "%1$s members"
-msgstr[0] "Član %1$s"
-msgstr[1] "%1$sčlana"
-msgstr[2] "%1$s članov"
-msgstr[3] "%1$s člani"
-
 msgid "among:"
 msgstr "med:"
 
@@ -6492,7 +6586,7 @@ msgid "New"
 msgstr "Novo"
 
 msgid "Resume"
-msgstr "Življenjepis"
+msgstr "Nadaljuj obstoječe"
 
 msgid "An error occurred displaying attendance sheet details interface :("
 msgstr ""
@@ -6875,13 +6969,14 @@ msgstr "Napredni parametri"
 msgid "Galette base URL"
 msgstr "Osnovni URL Galette"
 
-#, php-format
 msgid ""
-"Enter the base URL to your Galette instance. You should only change this "
-"parameter if the current page URL is not:<br/>%1$s"
+"Used for links in emails. Galette detected the address below: copy it as is, "
+"unless members reach Galette at another one."
 msgstr ""
-"Vnesite osnovni URL za vaš primerek Galette. Ta parameter spremenite le, če "
-"trenutni URL strani ni:<br/>%1$s"
+
+#, php-format
+msgid "Detected address: %1$s"
+msgstr ""
 
 msgid "Post new contribution script URI"
 msgstr "URI skripte za nov prispevek"
@@ -7430,18 +7525,6 @@ msgstr "Novo stanje"
 msgid "Copy system information"
 msgstr "Kopiraj sistemske informacije"
 
-msgid "Transaction details"
-msgstr "Podrobnosti transakcije"
-
-msgid "Attached contributions"
-msgstr "Priloženi prispevki"
-
-msgid "Dispatched amount:"
-msgstr "Odposlani znesek:"
-
-msgid "Not dispatched amount:"
-msgstr "Neodposlana količina:"
-
 msgid ""
 "Select an existing contribution in the database, and attach it to the "
 "current transaction"
@@ -7633,6 +7716,26 @@ msgstr ""
 
 msgid "Public page content"
 msgstr "Vsebina javne strani"
+
+#~ msgid "- The amount must be an integer!"
+#~ msgstr "- Znesek mora biti celo število!"
+
+#~ msgid "Contribution"
+#~ msgstr "Prispevek"
+
+#~ msgid "Gift"
+#~ msgstr "Darilo"
+
+#~ msgid "Att."
+#~ msgstr "Za pozornost"
+
+#, php-format
+#~ msgid ""
+#~ "Enter the base URL to your Galette instance. You should only change this "
+#~ "parameter if the current page URL is not:<br/>%1$s"
+#~ msgstr ""
+#~ "Vnesite osnovni URL za vaš primerek Galette. Ta parameter spremenite le, "
+#~ "če trenutni URL strani ni:<br/>%1$s"
 
 #~ msgid "no member"
 #~ msgstr "brez člana"

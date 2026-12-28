@@ -17,8 +17,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-12-13 22:00+0100\n"
-"PO-Revision-Date: 2026-12-11 23:09+0000\n"
+"POT-Creation-Date: 2026-12-26 21:58+0100\n"
+"PO-Revision-Date: 2026-12-20 08:28+0000\n"
 "Last-Translator: Johan Cwiklinski "
 "<trasher@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Ukrainian <https://hosted.weblate.org/projects/galette/"
@@ -165,6 +165,13 @@ msgstr "Вхід"
 msgid "You must provide both login and password."
 msgstr "Ви повинні вказати як логін, так і пароль."
 
+#, fuzzy
+#| msgid "Galette is currently under maintenance!"
+msgid ""
+"Galette is currently under maintenance, only the super administrator can log "
+"in."
+msgstr "Наразі в Galette проводиться техобслуговування!"
+
 msgid "A new Galette release is available."
 msgstr "Доступний новий випуск Galette."
 
@@ -209,6 +216,9 @@ msgstr ""
 msgid "Impersonating ended"
 msgstr "Видавання себе за іншого завершено"
 
+msgid "Password recovery is not available. Please contact an administrator."
+msgstr ""
+
 msgid "Password recovery"
 msgstr "Відновлення пароля"
 
@@ -216,6 +226,9 @@ msgid "Email sent is disabled in the preferences. Ask galette admin"
 msgstr ""
 "Надісланий електронний лист у налаштуваннях вимкнено. Запитайте "
 "адміністратора Galette"
+
+msgid "You do not have permission for requested URL."
+msgstr "У Вас нема дозволу на запитувану URL-адресу."
 
 msgid "Too many requests. Please try again later."
 msgstr ""
@@ -467,9 +480,6 @@ msgstr "Жодного документа"
 
 msgid "Documents"
 msgstr "Документи"
-
-msgid "You do not have permission for requested URL."
-msgstr "У Вас нема дозволу на запитувану URL-адресу."
 
 msgid "The file does not exists or cannot be read :("
 msgstr "Файл не існує або його неможливо прочитати :("
@@ -750,6 +760,12 @@ msgstr "Видалити члена %1$s"
 msgid "You are about to remove %1$s members."
 msgstr "Ви збираєтеся видалити %1$s членів."
 
+#. TRANS: parameter is the member name
+#, fuzzy, php-format
+#| msgid "You are about to remove %1$s members."
+msgid "You are not allowed to remove %1$s."
+msgstr "Ви збираєтеся видалити %1$s членів."
+
 #. TRANS: parameter is the member identifier
 #, php-format
 msgid "No member #%1$s."
@@ -783,6 +799,9 @@ msgstr "Вид оплати \"%1$s\" успішно змінено."
 #, php-format
 msgid "Remove payment type %1$s"
 msgstr "Вилучити вид оплати %1$s"
+
+msgid "Cannot delete this label: it's still used"
+msgstr "Не вдалося видалити цю мітку: вона все ще використовується"
 
 msgid "This search is already saved."
 msgstr "Цей пошук уже збережено."
@@ -1598,6 +1617,9 @@ msgstr "Новини Галетти"
 msgid "Association news"
 msgstr "Новини Асоціації"
 
+msgid "Email cannot be sent. Please contact an administrator."
+msgstr ""
+
 #, fuzzy, php-format
 #| msgid "Emailing method:"
 msgid "Unknown emailing method '%s'."
@@ -2355,6 +2377,16 @@ msgstr "Кінець %1$s днів (починаючи з %2$s)"
 msgid "No longer member"
 msgstr "Більше не є членом"
 
+msgid ""
+"- You are not allowed to change the username, the password or the email "
+"address of this member."
+msgstr ""
+
+#. TRANS: parameter is the member name
+#, php-format
+msgid "- You are not allowed to activate or deactivate the account of %1$s."
+msgstr ""
+
 msgid "You have to select a group you own!"
 msgstr "Ви повинні вибрати групу, яка вам належить!"
 
@@ -2400,6 +2432,11 @@ msgstr "Пароль введено неправильно: "
 #, php-format
 msgid "Status #%1$s does not exists in database."
 msgstr "Стан #%1$s не існує в базі даних."
+
+#. TRANS: parameter is the member name
+#, php-format
+msgid "- You are not allowed to change the status of %1$s."
+msgstr ""
 
 #. TRANS: parameter is the gender
 #, php-format
@@ -2479,8 +2516,8 @@ msgstr "Розширення членства:"
 msgid "- Please select a member from a group you manage."
 msgstr "- Будь ласка, виберіть учасника з групи, якою ви керуєте."
 
-msgid "- The amount must be an integer!"
-msgstr "- Сума має бути цілим числом!"
+msgid "Amount must be a positive number"
+msgstr "Сума має бути додатним числом"
 
 msgid "- The duration must be a positive integer!"
 msgstr "- Тривалість має бути додатним цілим числом!"
@@ -2520,9 +2557,6 @@ msgstr "- Невідомий вид оплати"
 
 msgid "Label does not exist"
 msgstr "Мітки не існує"
-
-msgid "Cannot delete this label: it's still used"
-msgstr "Не вдалося видалити цю мітку: вона все ще використовується"
 
 msgid "Document type"
 msgstr "Тип документа"
@@ -2574,10 +2608,10 @@ msgid "Paypal"
 msgstr "PayPal"
 
 msgid "Stripe"
-msgstr "Смуга"
+msgstr "Stripe"
 
 msgid "HelloAsso"
-msgstr "ПривітАссо"
+msgstr "HelloAsso"
 
 msgid "Payment schedule"
 msgstr "Графік платежів"
@@ -2658,9 +2692,6 @@ msgstr "Внесок потрібен"
 msgid "Unable to load contribution"
 msgstr "Не вдалося завантажити внесок"
 
-msgid "Amount must be a positive number"
-msgstr "Сума має бути додатним числом"
-
 msgid "Amount cannot be greater than non allocated amount"
 msgstr "Сума не може перевищувати нерозподілену суму"
 
@@ -2692,7 +2723,7 @@ msgid "Paid"
 msgstr "Платний"
 
 msgid "Mastodon"
-msgstr "Мастодонт"
+msgstr "Mastodon"
 
 msgid "Twitter"
 msgstr "Twitter"
@@ -2701,7 +2732,7 @@ msgid "Facebook"
 msgstr "Facebook"
 
 msgid "LinkedIn"
-msgstr "Linke dIn"
+msgstr "LinkedIn"
 
 msgid "Viadeo"
 msgstr "viadeo"
@@ -2719,7 +2750,7 @@ msgid "Blog"
 msgstr "Блоґ"
 
 msgid "Discord"
-msgstr "Розбрат"
+msgstr "Discord"
 
 msgid "You cannot delete default status!"
 msgstr "Ви не можете видалити типовий стан!"
@@ -3655,6 +3686,11 @@ msgstr "місяців"
 msgid "years"
 msgstr ""
 
+#, fuzzy
+#| msgid "Installation mode"
+msgid "Wrong installation code"
+msgstr "Режим установлення"
+
 msgid "No host"
 msgstr "Немає хосту"
 
@@ -4070,6 +4106,30 @@ msgstr ""
 msgid "Retry"
 msgstr "Повторити"
 
+#. TRANS: %1$s is the name of the file
+#, php-format
+msgid "Galette is unable to write a code in the %1$s file."
+msgstr ""
+
+#, php-format
+msgid ""
+"To go on, enter the code written in the %1$s file of Galette data directory."
+msgstr ""
+
+#, php-format
+msgid ""
+"If you cannot read it, replace it with a code of your own, at least %1$s "
+"characters long."
+msgstr ""
+
+#, fuzzy
+#| msgid "Installation mode"
+msgid "Installation code"
+msgstr "Режим установлення"
+
+msgid "Homepage"
+msgstr "Домівка"
+
 msgid "If it hadn't been made, create a database and a user for Galette."
 msgstr ""
 "Якщо це не було зроблено, створіть базу даних та користувача для Galette."
@@ -4264,9 +4324,6 @@ msgstr ""
 msgid "I have created the file, reload"
 msgstr ""
 
-msgid "Homepage"
-msgstr "Домівка"
-
 msgid "Galette has been successfully installed!"
 msgstr "Galette успішно встановлено!"
 
@@ -4382,6 +4439,11 @@ msgstr ""
 "ви завантажили світлину, вона буде відображатися на сторінці дошки членів."
 "<br> Примітка: адміністратори можуть вимкнути прилюдні сторінки, в цьому "
 "випадку дане налаштування не матиме жодного ефекту."
+
+#, fuzzy
+#| msgid "You are about to proceed following changes for selected members:"
+msgid "You are not allowed to change it for this member."
+msgstr "Ви збираєтесь виконати наступні зміни для вибраних членів:"
 
 msgid "(numbers only)"
 msgstr "(лише цифри)"
@@ -5110,6 +5172,26 @@ msgstr "Від:"
 msgid "To:"
 msgstr "До:"
 
+#, php-format
+msgid "%1$s member"
+msgid_plural "%1$s members"
+msgstr[0] "%1$s член"
+msgstr[1] "%1$s члени"
+msgstr[2] "%1$s членів"
+
+#, fuzzy
+#| msgid "Show legend"
+msgid "Show less"
+msgstr "Показати умовні позначення"
+
+#, fuzzy, php-format
+#| msgid "Show '%1$s' card"
+msgid "Show %1$s more"
+msgid_plural "Show %1$s more"
+msgstr[0] "Показ картки '%1$s'"
+msgstr[1] "Показ картки '%1$s'"
+msgstr[2] "Показ картки '%1$s'"
+
 msgid "Subject:"
 msgstr "Тема:"
 
@@ -5239,8 +5321,31 @@ msgstr "Вашим телеметричним даним більше одног
 msgid "Do you want to send it again?"
 msgstr "Надіслати їх знову?"
 
+msgid "Attached contributions"
+msgstr "Долучені внески"
+
+msgid "no contribution"
+msgstr "немає внеску"
+
+msgid "Dispatched amount:"
+msgstr "Надіслана сума:"
+
+msgid "Not dispatched amount:"
+msgstr "Ненадіслана сума:"
+
 msgid "Language menu"
 msgstr "Мовне меню"
+
+#, fuzzy
+#| msgid "Member account has been modified."
+msgid "The installer is enabled"
+msgstr "Обліковий запис члена змінено."
+
+#, php-format
+msgid ""
+"If you are neither installing nor updating Galette, remove the %1$s file "
+"from its data directory."
+msgstr ""
 
 msgid "Back to top"
 msgstr "На початок"
@@ -5944,9 +6049,6 @@ msgstr "Переглянути переказ"
 msgid "Related transaction information"
 msgstr "Відомості про пов'язані перекази"
 
-msgid "Not dispatched amount"
-msgstr "Ненадіслана сума"
-
 msgid "Create a new fee that will be attached to the current transaction"
 msgstr "Створити новий внесок, який буде долучено до поточного переказу"
 
@@ -5964,6 +6066,9 @@ msgstr "Переглянути заплановані платежі"
 
 msgid "Scheduled payments"
 msgstr "Планові платежі"
+
+msgid "Not dispatched amount"
+msgstr "Ненадіслана сума"
 
 msgid "Create a new scheduled payment"
 msgstr "Створіть новий запланований платіж"
@@ -6000,6 +6105,9 @@ msgstr "На жаль, у вашій базі даних ще немає чле�
 
 msgid "please create a member"
 msgstr "будь ласка, створіть члена"
+
+msgid "Transaction details"
+msgstr "Подробиці переказу"
 
 #, php-format
 msgid "Contribution amount should not be greater than %1$s"
@@ -6092,17 +6200,8 @@ msgstr "Редагувати внеску"
 msgid "Delete the contribution"
 msgstr "Видалити внесок"
 
-msgid "no contribution"
-msgstr "немає внеску"
-
 msgid "Reading the list"
 msgstr "Читання списку"
-
-msgid "Contribution"
-msgstr "Внесок"
-
-msgid "Gift"
-msgstr "Подарунок"
 
 msgid "Deletion"
 msgstr "Видалення"
@@ -6115,6 +6214,17 @@ msgstr "Фільтр за відповідним членом"
 
 msgid "New contribution type"
 msgstr "Новий тип внеску"
+
+#, fuzzy
+#| msgid "Galette base URL"
+msgid "Galette base URL is not set"
+msgstr "Основна URL-адреса Galette"
+
+msgid ""
+"Emails triggered from public pages, such as password recovery, online "
+"subscription or online payments, are not sent until the Galette base URL is "
+"set in the preferences."
+msgstr ""
 
 msgid "Help us know about you!"
 msgstr "Допоможіть нам дізнатися про Вас!"
@@ -6482,9 +6592,6 @@ msgstr "Відправник"
 msgid "Subject"
 msgstr "Тема"
 
-msgid "Att."
-msgstr "Долучення"
-
 msgid "Create new mailing"
 msgstr "Створити нове розсилання"
 
@@ -6623,13 +6730,6 @@ msgid ""
 msgstr ""
 "Будь ласка, не забудьте вибрати принаймні одного члена зі списку для "
 "виконання цієї дії."
-
-#, php-format
-msgid "%1$s member"
-msgid_plural "%1$s members"
-msgstr[0] "%1$s член"
-msgstr[1] "%1$s члени"
-msgstr[2] "%1$s членів"
 
 msgid "among:"
 msgstr "серед:"
@@ -7101,13 +7201,14 @@ msgstr "Розширені параметри"
 msgid "Galette base URL"
 msgstr "Основна URL-адреса Galette"
 
-#, php-format
 msgid ""
-"Enter the base URL to your Galette instance. You should only change this "
-"parameter if the current page URL is not:<br/>%1$s"
+"Used for links in emails. Galette detected the address below: copy it as is, "
+"unless members reach Galette at another one."
 msgstr ""
-"Уведіть основну URL-адресу до вашого зразка Galette. Ви повинні лише змінити "
-"цей параметр, якщо поточна URL-адреса сторінки не є:<br>%1$s"
+
+#, php-format
+msgid "Detected address: %1$s"
+msgstr ""
 
 msgid "Post new contribution script URI"
 msgstr "Оприлюднити новий URI скрипта внеску"
@@ -7673,18 +7774,6 @@ msgstr "Новий стан"
 msgid "Copy system information"
 msgstr "Системи відомостей"
 
-msgid "Transaction details"
-msgstr "Подробиці переказу"
-
-msgid "Attached contributions"
-msgstr "Долучені внески"
-
-msgid "Dispatched amount:"
-msgstr "Надіслана сума:"
-
-msgid "Not dispatched amount:"
-msgstr "Ненадіслана сума:"
-
 msgid ""
 "Select an existing contribution in the database, and attach it to the "
 "current transaction"
@@ -7861,6 +7950,26 @@ msgstr ""
 
 msgid "Public page content"
 msgstr "Зміст загальнодоступної сторінки"
+
+#~ msgid "- The amount must be an integer!"
+#~ msgstr "- Сума має бути цілим числом!"
+
+#~ msgid "Contribution"
+#~ msgstr "Внесок"
+
+#~ msgid "Gift"
+#~ msgstr "Подарунок"
+
+#~ msgid "Att."
+#~ msgstr "Долучення"
+
+#, php-format
+#~ msgid ""
+#~ "Enter the base URL to your Galette instance. You should only change this "
+#~ "parameter if the current page URL is not:<br/>%1$s"
+#~ msgstr ""
+#~ "Уведіть основну URL-адресу до вашого зразка Galette. Ви повинні лише "
+#~ "змінити цей параметр, якщо поточна URL-адреса сторінки не є:<br>%1$s"
 
 #~ msgid "no member"
 #~ msgstr "немає члена"

@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-12-13 22:00+0100\n"
+"POT-Creation-Date: 2026-12-26 21:58+0100\n"
 "PO-Revision-Date: 2026-10-04 07:44+0000\n"
 "Last-Translator: Florent <florent.grouin+osmand@gmail.com>\n"
 "Language-Team: Breton <https://hosted.weblate.org/projects/galette/galette/"
@@ -163,6 +163,11 @@ msgstr "Anaout"
 msgid "You must provide both login and password."
 msgstr ""
 
+msgid ""
+"Galette is currently under maintenance, only the super administrator can log "
+"in."
+msgstr ""
+
 msgid "A new Galette release is available."
 msgstr ""
 
@@ -208,10 +213,16 @@ msgstr ""
 msgid "Impersonating ended"
 msgstr ""
 
+msgid "Password recovery is not available. Please contact an administrator."
+msgstr ""
+
 msgid "Password recovery"
 msgstr "Adtapout ar ger-tremen"
 
 msgid "Email sent is disabled in the preferences. Ask galette admin"
+msgstr ""
+
+msgid "You do not have permission for requested URL."
 msgstr ""
 
 msgid "Too many requests. Please try again later."
@@ -464,9 +475,6 @@ msgstr "Pellgargañ an teul"
 #| msgid "Download document"
 msgid "Documents"
 msgstr "Pellgargañ an teul"
-
-msgid "You do not have permission for requested URL."
-msgstr ""
 
 msgid "The file does not exists or cannot be read :("
 msgstr ""
@@ -756,6 +764,11 @@ msgstr "Dilemel an ezel %1$s"
 msgid "You are about to remove %1$s members."
 msgstr ""
 
+#. TRANS: parameter is the member name
+#, php-format
+msgid "You are not allowed to remove %1$s."
+msgstr ""
+
 #. TRANS: parameter is the member identifier
 #, php-format
 msgid "No member #%1$s."
@@ -788,6 +801,9 @@ msgstr ""
 
 #, php-format
 msgid "Remove payment type %1$s"
+msgstr ""
+
+msgid "Cannot delete this label: it's still used"
 msgstr ""
 
 msgid "This search is already saved."
@@ -1613,6 +1629,9 @@ msgstr "Fazi Galette"
 msgid "Association news"
 msgstr "Aozañ ar statud"
 
+msgid "Email cannot be sent. Please contact an administrator."
+msgstr ""
+
 #, php-format
 msgid "Unknown emailing method '%s'."
 msgstr ""
@@ -2316,6 +2335,16 @@ msgstr ""
 msgid "No longer member"
 msgstr ""
 
+msgid ""
+"- You are not allowed to change the username, the password or the email "
+"address of this member."
+msgstr ""
+
+#. TRANS: parameter is the member name
+#, php-format
+msgid "- You are not allowed to activate or deactivate the account of %1$s."
+msgstr ""
+
 msgid "You have to select a group you own!"
 msgstr ""
 
@@ -2360,6 +2389,11 @@ msgstr ""
 #. TRANS: parameter is the status identifier
 #, php-format
 msgid "Status #%1$s does not exists in database."
+msgstr ""
+
+#. TRANS: parameter is the member name
+#, php-format
+msgid "- You are not allowed to change the status of %1$s."
 msgstr ""
 
 #. TRANS: parameter is the gender
@@ -2440,7 +2474,7 @@ msgstr ""
 msgid "- Please select a member from a group you manage."
 msgstr ""
 
-msgid "- The amount must be an integer!"
+msgid "Amount must be a positive number"
 msgstr ""
 
 msgid "- The duration must be a positive integer!"
@@ -2480,9 +2514,6 @@ msgid "- Unknown payment type"
 msgstr ""
 
 msgid "Label does not exist"
-msgstr ""
-
-msgid "Cannot delete this label: it's still used"
 msgstr ""
 
 msgid "Document type"
@@ -2617,9 +2648,6 @@ msgstr "Doare kendeurel"
 #| msgid "Unable to attach contribution to transaction"
 msgid "Unable to load contribution"
 msgstr "N'heller ket stagañ ar c'hendaolad d'an drañzaktadenn"
-
-msgid "Amount must be a positive number"
-msgstr ""
 
 msgid "Amount cannot be greater than non allocated amount"
 msgstr ""
@@ -3585,6 +3613,11 @@ msgstr ""
 msgid "years"
 msgstr ""
 
+#, fuzzy
+#| msgid "Installation mode"
+msgid "Wrong installation code"
+msgstr "Mod staliañ"
+
 msgid "No host"
 msgstr ""
 
@@ -3973,6 +4006,30 @@ msgstr ""
 msgid "Retry"
 msgstr ""
 
+#. TRANS: %1$s is the name of the file
+#, php-format
+msgid "Galette is unable to write a code in the %1$s file."
+msgstr ""
+
+#, php-format
+msgid ""
+"To go on, enter the code written in the %1$s file of Galette data directory."
+msgstr ""
+
+#, php-format
+msgid ""
+"If you cannot read it, replace it with a code of your own, at least %1$s "
+"characters long."
+msgstr ""
+
+#, fuzzy
+#| msgid "Installation mode"
+msgid "Installation code"
+msgstr "Mod staliañ"
+
+msgid "Homepage"
+msgstr ""
+
 msgid "If it hadn't been made, create a database and a user for Galette."
 msgstr ""
 
@@ -4156,9 +4213,6 @@ msgstr ""
 msgid "I have created the file, reload"
 msgstr ""
 
-msgid "Homepage"
-msgstr ""
-
 msgid "Galette has been successfully installed!"
 msgstr ""
 
@@ -4264,6 +4318,11 @@ msgid ""
 "gallery page.<br/>Note that administrators can disabled public pages, this "
 "setting will have no effect in that case."
 msgstr ""
+
+#, fuzzy
+#| msgid "An email has been sent to the member."
+msgid "You are not allowed to change it for this member."
+msgstr "Ur postel zo bet kaset d'an ezel."
 
 msgid "(numbers only)"
 msgstr ""
@@ -4950,6 +5009,27 @@ msgstr ""
 msgid "To:"
 msgstr ""
 
+#, php-format
+msgid "%1$s member"
+msgid_plural "%1$s members"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
+msgstr[4] ""
+
+msgid "Show less"
+msgstr ""
+
+#, php-format
+msgid "Show %1$s more"
+msgid_plural "Show %1$s more"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
+msgstr[4] ""
+
 msgid "Subject:"
 msgstr ""
 
@@ -5071,7 +5151,30 @@ msgstr ""
 msgid "Do you want to send it again?"
 msgstr ""
 
+msgid "Attached contributions"
+msgstr ""
+
+msgid "no contribution"
+msgstr ""
+
+msgid "Dispatched amount:"
+msgstr ""
+
+msgid "Not dispatched amount:"
+msgstr ""
+
 msgid "Language menu"
+msgstr ""
+
+#, fuzzy
+#| msgid "Your account has been created!"
+msgid "The installer is enabled"
+msgstr "Krouet eo bet ho kont!"
+
+#, php-format
+msgid ""
+"If you are neither installing nor updating Galette, remove the %1$s file "
+"from its data directory."
 msgstr ""
 
 msgid "Back to top"
@@ -5724,9 +5827,6 @@ msgstr ""
 msgid "Related transaction information"
 msgstr ""
 
-msgid "Not dispatched amount"
-msgstr ""
-
 msgid "Create a new fee that will be attached to the current transaction"
 msgstr ""
 
@@ -5743,6 +5843,9 @@ msgid "View scheduled payments"
 msgstr ""
 
 msgid "Scheduled payments"
+msgstr ""
+
+msgid "Not dispatched amount"
 msgstr ""
 
 msgid "Create a new scheduled payment"
@@ -5775,6 +5878,9 @@ msgid "Unfortunately, there is no member in your database yet,"
 msgstr ""
 
 msgid "please create a member"
+msgstr ""
+
+msgid "Transaction details"
 msgstr ""
 
 #, php-format
@@ -5872,16 +5978,7 @@ msgstr ""
 msgid "Delete the contribution"
 msgstr ""
 
-msgid "no contribution"
-msgstr ""
-
 msgid "Reading the list"
-msgstr ""
-
-msgid "Contribution"
-msgstr ""
-
-msgid "Gift"
 msgstr ""
 
 msgid "Deletion"
@@ -5894,6 +5991,15 @@ msgid "Filter on corresponding member"
 msgstr ""
 
 msgid "New contribution type"
+msgstr ""
+
+msgid "Galette base URL is not set"
+msgstr ""
+
+msgid ""
+"Emails triggered from public pages, such as password recovery, online "
+"subscription or online payments, are not sent until the Galette base URL is "
+"set in the preferences."
 msgstr ""
 
 msgid "Help us know about you!"
@@ -6254,9 +6360,6 @@ msgstr ""
 msgid "Subject"
 msgstr ""
 
-msgid "Att."
-msgstr ""
-
 msgid "Create new mailing"
 msgstr ""
 
@@ -6382,15 +6485,6 @@ msgid ""
 "Please make sure to select at least one member from the list to perform this "
 "action."
 msgstr ""
-
-#, php-format
-msgid "%1$s member"
-msgid_plural "%1$s members"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
-msgstr[4] ""
 
 msgid "among:"
 msgstr ""
@@ -6840,10 +6934,13 @@ msgstr "Arventennoù ar merer"
 msgid "Galette base URL"
 msgstr ""
 
-#, php-format
 msgid ""
-"Enter the base URL to your Galette instance. You should only change this "
-"parameter if the current page URL is not:<br/>%1$s"
+"Used for links in emails. Galette detected the address below: copy it as is, "
+"unless members reach Galette at another one."
+msgstr ""
+
+#, php-format
+msgid "Detected address: %1$s"
 msgstr ""
 
 msgid "Post new contribution script URI"
@@ -7376,18 +7473,6 @@ msgid "New status"
 msgstr ""
 
 msgid "Copy system information"
-msgstr ""
-
-msgid "Transaction details"
-msgstr ""
-
-msgid "Attached contributions"
-msgstr ""
-
-msgid "Dispatched amount:"
-msgstr ""
-
-msgid "Not dispatched amount:"
 msgstr ""
 
 msgid ""
