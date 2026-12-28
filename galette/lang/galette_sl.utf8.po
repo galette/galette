@@ -9,10 +9,10 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-12-25 16:28+0100\n"
+"POT-Creation-Date: 2026-12-28 13:09+0100\n"
 "PO-Revision-Date: 2026-12-27 19:10+0000\n"
-"Last-Translator: Jože Felicijan <felicijan@users.noreply.hosted.weblate.org>"
-"\n"
+"Last-Translator: Jože Felicijan "
+"<felicijan@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Slovenian <https://hosted.weblate.org/projects/galette/"
 "galette/sl/>\n"
 "Language: sl\n"
@@ -546,6 +546,12 @@ msgstr "Pri shranjevanju žetona je prišlo do napake."
 
 msgid "API tokens of all members"
 msgstr "Žetoni API vseh članov"
+
+msgid "Active"
+msgstr "Aktivno"
+
+msgid "Expired"
+msgstr "Poteklo"
 
 msgid "No API token was selected, please check at least one."
 msgstr "Izbran ni bil noben žeton API, označite vsaj enega."
@@ -3389,9 +3395,6 @@ msgstr "Posodobljena članska izkaznica"
 msgid "Email address confirmed"
 msgstr "E-poštni naslov potrjen"
 
-msgid "Active"
-msgstr "Aktivno"
-
 msgid "Inactive"
 msgstr "Neaktivno"
 
@@ -5363,7 +5366,8 @@ msgstr[2] "ugotovljeno v %1$d letih"
 msgstr[3] "ugotovljeno v %1$d letih"
 
 msgid "This password is not allowed, it is one of the first to be tried."
-msgstr "To geslo ni dovoljeno, saj je med prvimi, ki jih napadalci preizkusijo."
+msgstr ""
+"To geslo ni dovoljeno, saj je med prvimi, ki jih napadalci preizkusijo."
 
 msgid "Choose another one."
 msgstr "Izberite drugo."
@@ -8628,6 +8632,15 @@ msgstr "Galette vas trenutno vidi z naslovom %1$s."
 msgid "Create token"
 msgstr "Ustvari žeton"
 
+msgid "Apply filters"
+msgstr "Uporabi filtre"
+
+msgid "Reset all filters to defaults"
+msgstr "Ponastavi vse filtre na privzete vrednosti"
+
+msgid "No API token matches these filters."
+msgstr ""
+
 msgid "No member has an API token."
 msgstr "Noben član nima žetona API."
 
@@ -8651,9 +8664,6 @@ msgstr "Kateri koli"
 
 msgid "Renewed by the application"
 msgstr "Obnovila aplikacija"
-
-msgid "Expired"
-msgstr "Poteklo"
 
 msgid "No API token selected"
 msgstr "Izbran ni noben žeton API"
@@ -9136,12 +9146,6 @@ msgstr "Vse donacije"
 
 msgid "Donations"
 msgstr "Donacije"
-
-msgid "Apply filters"
-msgstr "Uporabi filtre"
-
-msgid "Reset all filters to defaults"
-msgstr "Ponastavi vse filtre na privzete vrednosti"
 
 msgid "Show all your contributions"
 msgstr "Prikaži vse svoje prispevke"
@@ -10713,8 +10717,8 @@ msgstr "je odporno proti nekaj poskusom prijave na prijavni strani;"
 
 msgid "resists repeated attempts on the login page (recommended)"
 msgstr ""
-"je odporno proti večkratnim poskusom prijave na prijavni strani (priporočeno)"
-";"
+"je odporno proti večkratnim poskusom prijave na prijavni strani "
+"(priporočeno);"
 
 msgid ""
 "also resists someone who stole the database; many members will find it hard "

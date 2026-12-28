@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-12-25 16:28+0100\n"
+"POT-Creation-Date: 2026-12-28 13:09+0100\n"
 "PO-Revision-Date: 2026-12-21 10:38+0000\n"
 "Last-Translator: Daniel Nylander "
 "<yeagersthlm2@users.noreply.hosted.weblate.org>\n"
@@ -539,6 +539,12 @@ msgid "An error occurred while storing the token."
 msgstr ""
 
 msgid "API tokens of all members"
+msgstr ""
+
+msgid "Active"
+msgstr "Aktivt"
+
+msgid "Expired"
 msgstr ""
 
 msgid "No API token was selected, please check at least one."
@@ -3330,9 +3336,6 @@ msgstr "Medlemskortet har uppdaterats"
 
 msgid "Email address confirmed"
 msgstr "E-postadress bekräftad"
-
-msgid "Active"
-msgstr "Aktivt"
 
 msgid "Inactive"
 msgstr "Inaktivt"
@@ -8439,6 +8442,15 @@ msgstr ""
 msgid "Create token"
 msgstr ""
 
+msgid "Apply filters"
+msgstr "Tillämpa filter"
+
+msgid "Reset all filters to defaults"
+msgstr "Återställ alla filter till standardvärdena"
+
+msgid "No API token matches these filters."
+msgstr ""
+
 msgid "No member has an API token."
 msgstr ""
 
@@ -8461,9 +8473,6 @@ msgid "Any"
 msgstr ""
 
 msgid "Renewed by the application"
-msgstr ""
-
-msgid "Expired"
 msgstr ""
 
 msgid "No API token selected"
@@ -8941,12 +8950,6 @@ msgstr "Alla donationer"
 
 msgid "Donations"
 msgstr "Donationer"
-
-msgid "Apply filters"
-msgstr "Tillämpa filter"
-
-msgid "Reset all filters to defaults"
-msgstr "Återställ alla filter till standardvärdena"
 
 msgid "Show all your contributions"
 msgstr "Visa alla dina bidrag"
