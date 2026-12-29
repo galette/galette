@@ -165,7 +165,8 @@ trait DatesHelper
             )->format('Y-m-d');
         }
 
-        $ym = $this->createValidFilterDate(__("Y-m"), $value);
+        //"!" to not use the current day, that may not exist in the wanted month
+        $ym = $this->createValidFilterDate('!' . __("Y-m"), $value);
         if ($ym !== null) {
             return $ym->setDate(
                 (int)$ym->format('Y'),
