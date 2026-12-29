@@ -44,14 +44,8 @@ final class Themes
     /** Name of the base theme before Galette 2.0; its directory may remain after an update */
     public const string LEGACY = 'default';
 
-    /** Directory, next to themes ones, of files the administrator adds whatever the theme is */
-    public const string LOCAL = 'local';
-
     /** Picture of a theme, displayed where it is chosen */
     public const string PREVIEW = 'images/preview.svg';
-
-    /** Script the administrator may add to every page */
-    public const string TRACKING_SCRIPT = 'tracking.js';
 
     /** Session key holding the theme an administrator previews */
     public const string SESSION_PREVIEW = 'theme_preview';
@@ -194,27 +188,6 @@ final class Themes
     }
 
     /**
-     * Get path of the script the administrator adds to every page, relative to Galette base URL
-     *
-     * It does not depend on the theme, and is looked for in themes/local/. It used
-     * to be in the theme directory, where it is still found. As the theme does not
-     * matter, the base theme and former default one directories are looked up too:
-     * this is not the fallback of theme files.
-     *
-     * @return ?string null if there is none
-     */
-    public static function trackingScriptUrl(): ?string
-    {
-        foreach (array_unique([self::LOCAL, self::current(), self::BASE, self::LEGACY]) as $directory) {
-            $script = $directory . '/' . self::TRACKING_SCRIPT;
-            if (file_exists(GALETTE_THEMES_PATH . $script)) {
-                return 'themes/' . $script;
-            }
-        }
-        return null;
-    }
-
-    /**
      * Get name of the theme providing a public file: the requested theme
      * if it has the file, the base one otherwise
      *
@@ -238,8 +211,7 @@ final class Themes
      *
      * @param string  $asset    File path, relative to the theme directory (images/favicon.png)
      * @param ?string $theme    Theme name, current one if null
-     * @param bool    $fallback Use the base theme file if the theme has none; not for
-     *                          files the administrator adds to a theme (galette_local.css)
+     * @param bool    $fallback Use the base theme file if the theme has none
      */
     public static function assetPath(string $asset, ?string $theme = null, bool $fallback = true): string
     {
@@ -255,8 +227,7 @@ final class Themes
      *
      * @param string  $asset    File path, relative to the theme directory (images/favicon.png)
      * @param ?string $theme    Theme name, current one if null
-     * @param bool    $fallback Use the base theme file if the theme has none; not for
-     *                          files the administrator adds to a theme (galette_local.css)
+     * @param bool    $fallback Use the base theme file if the theme has none
      */
     public static function assetUrl(string $asset, ?string $theme = null, bool $fallback = true): string
     {
@@ -270,8 +241,7 @@ final class Themes
      *
      * @param string  $asset    File path, relative to the theme directory (images/favicon.png)
      * @param ?string $theme    Theme name, current one if null
-     * @param bool    $fallback Use the base theme file if the theme has none; not for
-     *                          files the administrator adds to a theme (galette_local.css)
+     * @param bool    $fallback Use the base theme file if the theme has none
      */
     public static function hasAsset(string $asset, ?string $theme = null, bool $fallback = true): bool
     {

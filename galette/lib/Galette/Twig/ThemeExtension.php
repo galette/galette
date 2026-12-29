@@ -11,12 +11,13 @@ declare(strict_types=1);
 namespace Galette\Twig;
 
 use Galette\Core\Assets;
+use Galette\Core\LocalFiles;
 use Galette\Core\Themes;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 
 /**
- * Twig extension for public files of the current theme
+ * Twig extension for public files: core, current theme, and local ones
  *
  * Files missing from the current theme are taken from the base one:
  * <code>{{ base_path() }}/{{ theme_asset('images/favicon.png') }}</code>
@@ -38,7 +39,8 @@ class ThemeExtension extends AbstractExtension
             new TwigFunction('theme_asset_exists', Themes::hasAsset(...)),
             new TwigFunction('current_theme', Themes::current(...)),
             new TwigFunction('theme_preview_label', Themes::getPreviewLabel(...)),
-            new TwigFunction('tracking_script', Themes::trackingScriptUrl(...)),
+            new TwigFunction('local_stylesheets', LocalFiles::getStylesheets(...)),
+            new TwigFunction('tracking_script', LocalFiles::getTrackingScript(...)),
         ];
     }
 }

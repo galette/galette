@@ -49,6 +49,7 @@ class UpdateAndMaintenance
         'do-two-factor',
         'logout',
         'logo',
+        'localFile',
     ];
 
     /**

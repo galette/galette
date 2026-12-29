@@ -65,8 +65,9 @@ Removals and requirements
 - The maps plugin cannot be enabled anymore; members positions it stored are taken over on update
 - Rights settings of the preferences (members creation, groups managers rights) are replaced by roles, which take them over on update
 - The "disabled" two-factor authentication policy has been removed, "optional" replaces it on update; twofactor:suspend replaces twofactor:reset --policy-off
-- The "default" theme is now named "classic", in webroot/themes/classic; galette_local.css and galette_print_local.css are copied there on update
-- The tracking.js script belongs to webroot/themes/local; it is still read from its former directory
+- The "default" theme is now named "classic", in webroot/themes/classic
+- Files you add to Galette pages (galette_local.css, galette_print_local.css and tracking.js) are now in config/local, whatever the theme is; name a stylesheet galette_local.classic.css to use it with the "classic" theme only. They are copied there on update, if they are still in webroot/themes/default
+- Local stylesheets are loaded after plugins ones
 - The post contribution script is deprecated, webhooks replace it: it will be removed in Galette 2.1, and can no longer be set when none is
 
 Plugins

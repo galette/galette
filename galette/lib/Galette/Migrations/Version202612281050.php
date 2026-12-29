@@ -12,6 +12,7 @@ namespace Galette\Migrations;
 
 use Analog\Analog;
 use Galette\Core\Db\Migrations\AbstractMigration;
+use Galette\Core\LocalFiles;
 use Galette\Core\Logs;
 use Galette\Core\Preferences;
 use Galette\Core\Themes;
@@ -20,6 +21,9 @@ use Galette\Util\Password;
 use Safe\Exceptions\FilesystemException;
 
 use function Safe\copy;
+use function Safe\file_get_contents;
+use function Safe\mkdir;
+use function Safe\preg_match;
 
 /**
  * Change preferences: feature flags, theme, currency and passwords
@@ -63,63 +67,79 @@ class Version202612281050 extends AbstractMigration
      * Keep the look of the instance: the former default theme is now the classic one
      *
      * @param string $themes_path Themes directory, with a trailing slash
+     * @param string $local_path  Local files directory, with a trailing slash
      */
-    private function renameTheme(string $themes_path = GALETTE_THEMES_PATH): void
-    {
+    private function renameTheme(
+        string $themes_path = GALETTE_THEMES_PATH,
+        string $local_path = GALETTE_CONFIG_PATH . LocalFiles::DIRECTORY
+    ): void {
         $update = $this->zdb->update(Preferences::TABLE);
         $update->set(['val_pref' => Themes::BASE])->where(['nom_pref' => 'pref_theme']);
         $this->zdb->execute($update);
-        $this->keepLocalFiles($themes_path);
+        $this->keepLocalFiles($themes_path, $local_path);
     }
 
     /**
      * Keep files the administrator added to the former default theme directory
      *
+     * Stylesheets were written for that theme: they are kept for it only.
+     *
      * @param string $themes_path Themes directory, with a trailing slash
+     * @param string $local_path  Local files directory, with a trailing slash
      */
-    private function keepLocalFiles(string $themes_path): void
+    private function keepLocalFiles(string $themes_path, string $local_path): void
     {
         $former = $themes_path . Themes::LEGACY . '/';
-        $target = $themes_path . Themes::BASE . '/';
+        $files = [
+            LocalFiles::STYLESHEET => LocalFiles::themeStylesheet(LocalFiles::STYLESHEET, Themes::BASE),
+            LocalFiles::PRINT_STYLESHEET => LocalFiles::themeStylesheet(LocalFiles::PRINT_STYLESHEET, Themes::BASE),
+            LocalFiles::TRACKING_SCRIPT => LocalFiles::TRACKING_SCRIPT,
+        ];
 
-        foreach (['galette_local.css', 'galette_print_local.css'] as $file) {
-            if (file_exists($target . $file) || !file_exists($former . $file)) {
+        foreach ($files as $file => $target) {
+            if (file_exists($local_path . $target) || !file_exists($former . $file)) {
                 continue;
             }
+            $from = 'webroot/themes/' . Themes::LEGACY . '/' . $file;
+            $to = 'config/' . LocalFiles::DIRECTORY . $target;
             try {
-                copy($former . $file, $target . $file);
-                $this->report->success(
-                    //TRANS: %1$s is a file name, %2$s a directory
-                    sprintf(_T('%1$s has been copied to %2$s.'), $file, 'themes/' . Themes::BASE . '/')
-                );
+                if (!is_dir($local_path)) {
+                    mkdir($local_path);
+                }
+                copy($former . $file, $local_path . $target);
+                //TRANS: %1$s and %2$s are files paths
+                $this->report->success(sprintf(_T('%1$s has been copied to %2$s.'), $from, $to));
+                $moved = $this->hasRelativeUrl(file_get_contents($former . $file));
             } catch (FilesystemException | \ErrorException $e) {
                 Logs::exception($e, sprintf('%1$s cannot be copied', $file), Analog::WARNING);
                 $this->report->warning(
+                    //TRANS: %1$s and %2$s are files paths
+                    sprintf(_T('%1$s cannot be copied to %2$s: copy it, or it will not be used.'), $from, $to)
+                );
+                continue;
+            }
+
+            if ($moved && $file !== LocalFiles::TRACKING_SCRIPT) {
+                $this->report->warning(
                     sprintf(
-                        //TRANS: %1$s is a file name, %2$s and %3$s are directories
-                        _T('%1$s cannot be copied from %2$s to %3$s: copy it, or it will not be used.'),
-                        $file,
-                        'themes/' . Themes::LEGACY . '/',
-                        'themes/' . Themes::BASE . '/'
+                        //TRANS: %1$s is a file path, %2$s a directory
+                        _T('%1$s uses images or other files with relative addresses, that no longer work: copy these files to %2$s, or change the addresses.'),
+                        $to,
+                        'config/' . LocalFiles::DIRECTORY
                     )
                 );
             }
         }
+    }
 
-        if (
-            file_exists($former . Themes::TRACKING_SCRIPT)
-            && !file_exists($themes_path . Themes::LOCAL . '/' . Themes::TRACKING_SCRIPT)
-        ) {
-            $this->report->warning(
-                sprintf(
-                    //TRANS: %1$s is a file name, %2$s and %3$s are directories
-                    _T('%1$s is still used from %2$s, which is no longer part of Galette: move it to %3$s.'),
-                    Themes::TRACKING_SCRIPT,
-                    'themes/' . Themes::LEGACY . '/',
-                    'themes/' . Themes::LOCAL . '/'
-                )
-            );
-        }
+    /**
+     * Does a stylesheet use files from an address relative to its own?
+     *
+     * @param string $css Stylesheet contents
+     */
+    private function hasRelativeUrl(string $css): bool
+    {
+        return preg_match('~(?:url\(\s*["\']?|@import\s+["\'])(?!["\'/#]|[a-z][a-z0-9+.-]*:)[^\s)]~i', $css) === 1;
     }
 
     /**
