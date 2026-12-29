@@ -16,6 +16,7 @@ use Safe\Exceptions\FilesystemException;
 use Throwable;
 use Analog\Analog;
 use Galette\Core\Db\Migrations\CoreMigrations;
+use Galette\Core\Db\Schema\SchemaInstaller;
 use Galette\Util\Password;
 use Laminas\Db\Adapter\Adapter;
 
@@ -690,6 +691,10 @@ class Install
      */
     public function getScripts(?string $path = null): array
     {
+        if ($path === null && !$this->isUpgrade()) {
+            //tables of a new instance are described in PHP
+            return [];
+        }
         $path ??= GALETTE_ROOT . '/install';
         $update_scripts = [];
 
@@ -767,8 +772,11 @@ class Install
      */
     public function executeScripts(Db $zdb, ?string $spath = null): bool
     {
-        if ($spath !== null || !$this->isUpgrade()) {
+        if ($spath !== null) {
             return $this->doExecuteScripts($zdb, $spath);
+        }
+        if (!$this->isUpgrade()) {
+            return $this->createDatabase($zdb);
         }
 
         $current = $this->getCurrentVersion($zdb);
@@ -795,7 +803,7 @@ class Install
         $this->scripts_root = $spath ?? GALETTE_ROOT . '/install';
         $scripts_path = $this->scripts_root . '/scripts/';
 
-        $refusal = $spath === null && $this->isUpgrade() ? $this->getRefusal($zdb) : null;
+        $refusal = $spath === null ? $this->getRefusal($zdb) : null;
         if ($refusal !== null) {
             Analog::log('Database is not updated: ' . $refusal, Analog::ERROR);
             $this->report[] = [
@@ -863,18 +871,44 @@ class Install
     }
 
     /**
-     * Run migrations of Galette, or record them all for a new instance
+     * Create the database of a new instance, that has all migrations
+     *
+     * @param Db $zdb Database instance
+     */
+    private function createDatabase(Db $zdb): bool
+    {
+        $installer = new SchemaInstaller(
+            $zdb,
+            $this->db_prefix ?? throw new \LogicException('Tables prefix has not been set')
+        );
+        $done = $installer->run();
+        $this->report = $installer->getReport();
+        if (!$done) {
+            return false;
+        }
+
+        try {
+            (new CoreMigrations($zdb))->markAsNew();
+            return true;
+        } catch (Throwable $e) {
+            Logs::exception($e, 'Unable to record migrations', Analog::ERROR);
+            $this->report[] = [
+                'message' => _T('Database has not been installed!'),
+                'res'     => false,
+                'debug'   => $e->getMessage()
+            ];
+            return false;
+        }
+    }
+
+    /**
+     * Run migrations of Galette
      *
      * @param Db $zdb Database instance
      */
     private function runMigrations(Db $zdb): bool
     {
         $migrations = new CoreMigrations($zdb);
-        if (!$this->isUpgrade()) {
-            $migrations->markAsNew();
-            return true;
-        }
-
         try {
             if (!$zdb->isPostgres()) {
                 //scripts from old versions change it

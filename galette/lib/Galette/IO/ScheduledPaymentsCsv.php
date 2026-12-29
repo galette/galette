@@ -62,7 +62,8 @@ class ScheduledPaymentsCsv extends CsvOut
             ScheduledPayments::class,
             ['login' => $this->login, 'filters' => $filters]
         );
-        $scheduled_list = $scheduleds->getArrayList($filters->selected);
+        //same order as labels, whatever the order of columns in the table
+        $scheduled_list = $scheduleds->getArrayList($filters->selected, fields: array_keys($fields));
         $ptypes = $this->factory->make(PaymentTypes::class, ['login' => $this->login])->getList(schedulable: false);
 
         foreach ($scheduled_list as &$scheduled) {

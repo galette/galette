@@ -12,7 +12,7 @@ on:
       - 'galette/includes/api.inc.php'
       - 'galette/includes/dependencies.php'
       - 'galette/includes/main.inc.php'
-      - 'galette/install/scripts/pgsql.sql'
+      - 'galette/lib/Galette/Core/Db/Schema/**'
       - 'galette/lib/Galette/Controllers/AuthController.php'
       - 'galette/lib/Galette/Controllers/OAuthController.php'
       - 'galette/lib/Galette/Core/Login.php'

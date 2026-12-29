@@ -78,11 +78,12 @@ and kills the page in debug. Check every new variable is passed.
 
 Flag output marked |raw unless its content is sanitized before.
 
-## Database scripts (`galette/install/scripts/`)
+## Database changes
 
-Every schema change must exist for both engines (mysql and pgsql), in the
-install scripts (mysql.sql, pgsql.sql) and in the upgrade scripts of the
-version being developed. Table names always use the configured prefix.
+Every schema change must be in `galette/lib/Galette/Core/Db/Schema/CoreSchema.php`
+(new instances) and in a migration, in `galette/lib/Galette/Migrations/` (existing
+ones). A migration can run again when interrupted, and never reads `CoreSchema`.
+Scripts in `galette/install/scripts/` are frozen. Table names always use the configured prefix.
 Upgrades are only supported from the last stable release.
 
 ## Tests (`tests/`)

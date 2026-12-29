@@ -73,7 +73,8 @@ class ContributionsCsv extends CsvOut
         );
         //export may be granted on some groups only
         $contributions->restrictTo('contribution:export');
-        $contributions_list = $contributions->getArrayList($filters->selected);
+        //same order as labels, whatever the order of columns in the table
+        $contributions_list = $contributions->getArrayList($filters->selected, fields: array_keys($fields));
 
         $ptypes = $this->factory->make(PaymentTypes::class, ['login' => $this->login])->getList();
         $ctype = new ContributionsTypes($this->zdb);

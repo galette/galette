@@ -150,6 +150,42 @@ class Install extends BaseGaletteTestCase
     }
 
     /**
+     * Updated database has all indexes of a fresh installed one; names differ, and old versions left others
+     */
+    public function testUpdatedIndexes(): void
+    {
+        $latest_indexes = $this->getIndexes($this->latest_prefix);
+        $this->assertNotEmpty($latest_indexes);
+        $this->assertSame([], array_values(array_diff($latest_indexes, $this->getIndexes(PREFIX_DB))));
+    }
+
+    /**
+     * Get indexes of all tables that have a prefix
+     *
+     * @param string $prefix Tables prefix
+     *
+     * @return list<string> Tables without prefix, with columns of the index and whether it is unique
+     */
+    private function getIndexes(string $prefix): array
+    {
+        $query = $this->zdb->isPostgres()
+            ? "SELECT t.relname, CASE WHEN i.indisunique THEN 'unique' ELSE 'index' END, string_agg(a.attname, ',' ORDER BY k.position)
+                FROM pg_index i
+                INNER JOIN pg_class t ON t.oid = i.indrelid
+                INNER JOIN pg_namespace n ON n.oid = t.relnamespace AND n.nspname = current_schema()
+                CROSS JOIN LATERAL unnest(i.indkey) WITH ORDINALITY AS k(attnum, position)
+                INNER JOIN pg_attribute a ON a.attrelid = t.oid AND a.attnum = k.attnum
+                WHERE t.relname LIKE :prefix GROUP BY t.relname, i.indexrelid, i.indisunique"
+            : "SELECT table_name, CASE WHEN non_unique = 0 THEN 'unique' ELSE 'index' END, GROUP_CONCAT(column_name ORDER BY seq_in_index)
+                FROM information_schema.statistics
+                WHERE table_schema = DATABASE() AND table_name LIKE :prefix GROUP BY table_name, index_name, non_unique";
+        return array_map(
+            static fn(array $row): string => substr((string)$row[0], strlen($prefix)) . ' ' . $row[1] . ' ' . $row[2],
+            $this->zdb->dbal->fetchAllNumeric($query, ['prefix' => $prefix . '%'])
+        );
+    }
+
+    /**
      * Check updated table columns are the same as latest version ones
      *
      * @param array<\Laminas\Db\Metadata\Object\ColumnObject> $latest_columns Latest version columns
@@ -175,6 +211,12 @@ class Install extends BaseGaletteTestCase
             $latest_column->setTableName($table_name);
             if ($default = $column->getColumnDefault()) {
                 $latest_column->setColumnDefault(str_replace($latest_prefix, PREFIX_DB, $default));
+            }
+            //a null default value may be explicit or not
+            foreach ([$latest_column, $column] as $described) {
+                if (str_starts_with((string)$described->getColumnDefault(), 'NULL::')) {
+                    $described->setColumnDefault(columnDefault: null);
+                }
             }
             //position does not matter
             $column->setOrdinalPosition($latest_column->getOrdinalPosition());
