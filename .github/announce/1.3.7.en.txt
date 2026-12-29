@@ -7,6 +7,6 @@ A small batch, mostly about languages:
 🔗 The base URL setting is easier to understand
 📓 Logs only keep what matters
 
-https://galette.eu/site/post/2027/01/05/galette-1-3-7/
+https://galette.eu/site/post/2026/12/29/galette-1-3-7/
 
 #Galette #FreeSoftware #OpenSource #NonProfit
