@@ -157,21 +157,6 @@ class ThemesTest extends BaseGaletteTestCase
     }
 
     /**
-     * Test the tracking script is looked for in the common directory, then in former ones
-     */
-    public function testTrackingScript(): void
-    {
-        $themes_path = rtrim(GALETTE_THEMES_PATH, '/');
-        $this->assertNull(Themes::trackingScriptUrl());
-        $this->createFile($themes_path, 'default/tracking.js');
-        $this->assertSame('themes/default/tracking.js', Themes::trackingScriptUrl());
-        $this->createFile($themes_path, 'classic/tracking.js');
-        $this->assertSame('themes/classic/tracking.js', Themes::trackingScriptUrl());
-        $this->createFile($themes_path, 'local/tracking.js');
-        $this->assertSame('themes/local/tracking.js', Themes::trackingScriptUrl());
-    }
-
-    /**
      * Check address of a theme file, which ends with its version
      *
      * @param string $expected File path, from the themes directory
@@ -221,13 +206,10 @@ class ThemesTest extends BaseGaletteTestCase
         //an invalid name is the base theme
         $this->assertAssetUrl('classic/images/favicon.png', Themes::assetUrl('images/favicon.png', '../' . $theme));
 
-        //files added by the administrator are not taken from the base theme
-        $local = $this->createFile(rtrim(GALETTE_THEMES_PATH, '/'), 'classic/galette_local.css');
-        $this->assertTrue(Themes::hasAsset('galette_local.css', $theme));
-        $this->assertFalse(Themes::hasAsset('galette_local.css', $theme, fallback: false));
-        $this->assertAssetUrl("$theme/galette_local.css", Themes::assetUrl('galette_local.css', $theme, fallback: false));
-        $this->assertTrue(Themes::hasAsset('galette_local.css', Themes::BASE, fallback: false));
-        $this->assertSame($local, Themes::assetPath('galette_local.css', Themes::BASE, fallback: false));
+        //without a fallback, the file is only looked for in the theme
+        $this->assertTrue(Themes::hasAsset('images/default.png', $theme));
+        $this->assertFalse(Themes::hasAsset('images/default.png', $theme, fallback: false));
+        $this->assertAssetUrl("$theme/images/default.png", Themes::assetUrl('images/default.png', $theme, fallback: false));
     }
 
     /**

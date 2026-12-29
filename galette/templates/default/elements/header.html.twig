@@ -33,14 +33,6 @@
         {% endif %}
     {% endif %}
     {% include 'elements/inline_styles.html.twig' %}
-    {# Let's see if a local CSS exists and include it #}
-    {% if theme_asset_exists('galette_local.css', fallback: false) %}
-        <link rel="stylesheet" type="text/css" href="{{ base_path() }}/{{ theme_asset('galette_local.css', fallback: false) }}" />
-    {% endif %}
-    {# Let's see if a local print CSS exists and include it #}
-    {% if theme_asset_exists('galette_print_local.css', fallback: false) %}
-        <link rel="stylesheet" type="text/css" href="{{ base_path() }}/{{ theme_asset('galette_print_local.css', fallback: false) }}" media="print" />
-    {% endif %}
         <link rel="icon" type="image/png" href="{{ base_path() }}/{{ theme_asset('images/favicon.png') }}" />
         <link rel="apple-touch-icon" type="image/png" href="{{ base_path() }}/{{ theme_asset('images/favicon.png') }}">
 
@@ -53,6 +45,11 @@
         {% include header with {'module_id': mid} %}
     {% endfor %}
 {% endif %}
+
+{# Files of the administrator come last, so they apply over plugins ones #}
+{% for stylesheet in local_stylesheets() %}
+        <link rel="stylesheet" type="text/css" href="{{ url_for('localFile', {path: stylesheet.file}) }}{{ stylesheet.version }}"{% if stylesheet.print %} media="print"{% endif %} />
+{% endfor %}
 
 {% if preferences.pref_noindex %}
     <meta name="robots" content="noindex, nofollow" />

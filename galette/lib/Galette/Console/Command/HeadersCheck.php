@@ -897,6 +897,7 @@ final class HeadersCheck extends AbstractCommand
 
             'galette\/webroot\/assets(?:\/.*)?',
             'galette\/webroot\/themes(?:\/.*)?',
+            'galette\/config\/local(?:\/.*)?',
 
             'tests\/config(?:\/.*)?',
 

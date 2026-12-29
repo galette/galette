@@ -92,6 +92,7 @@ class UpdateAndMaintenanceTest extends GaletteTestCase
             'second factor form' => ['/two-factor', 'do-two-factor'],
             'logout' => ['/logout', 'logout'],
             'logo' => ['/logo', 'logo'],
+            'local file' => ['/local/galette_local.css', 'localFile'],
         ];
     }
 

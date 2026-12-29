@@ -274,5 +274,5 @@
     {% endif %}
     {% set tracking = tracking_script() %}
     {% if tracking %}
-        <script nonce="{{ csp_nonce() }}" type="text/javascript" src="{{ base_path() }}/{{ tracking }}"></script>
+        <script nonce="{{ csp_nonce() }}" type="text/javascript" src="{{ url_for('localFile', {path: tracking.file}) }}{{ tracking.version }}"></script>
     {% endif %}
