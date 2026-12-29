@@ -18,12 +18,16 @@
  # Members are attached on a single level: one list is closed as long as the
  # other one has members.
  #
+ # A parent can change the member, or only see it: a list on its row tells,
+ # posted with the row.
+ #
  # Fields a member takes from its parents are required only when it has none:
  # required_selector names them.
  #}
                 var $family = $('.family-links');
                 if ($family.length) {
                     var _parentRequired = '{{ (required_selector ?? '')|e('js') }}';
+                    var _readOnly = '{{ _Tx("member family", "read only")|e('js') }}';
 
                     var _familyMembers = function($links) {
                         return $links.find('.list input[type="hidden"]:enabled').length;
@@ -39,22 +43,29 @@
                             $links.find('.list > .item').each(function() {
                                 var $row = $(this),
                                     _removed = $row.data('removed') == 1,
-                                    _added = $row.data('linked') == 0;
-                                $row.toggleClass('warning', _removed || _added);
+                                    _added = $row.data('linked') == 0,
+                                    $right = $row.find('.family-right select'),
+                                    _canEdit = !$right.length || $right.val() == 1,
+                                    _changed = $right.length > 0 && !_added && _canEdit != ($right.data('stored') == 1);
+                                $row.toggleClass('warning', _removed || _added || _changed);
                                 if (!_added) {
                                     $row.find('.family-state').toggleClass('displaynone', !_removed);
                                 }
-                                _pending = _pending || _removed || _added;
+                                _pending = _pending || _removed || _added || _changed;
                                 if (!_removed) {
                                     if ($names.contents().length) {
                                         $names.append(document.createTextNode(', '));
                                     }
                                     $names.append($row.find('.content > a, .family-name').first().clone().removeAttr('class'));
+                                    if (!_canEdit) {
+                                        $names.append(document.createTextNode(' '));
+                                        $names.append($('<span class="family-readonly"/>').text('(' + _readOnly + ')'));
+                                    }
                                 }
                             });
                             var _named = $names.contents().length > 0;
                             var _empty = $links.find('.list > .item').length === 0;
-                            $links.children('.list').toggleClass('displaynone', _empty);
+                            $links.children('.list, .family-help').toggleClass('displaynone', _empty);
                             $links.find('.family-add').toggleClass('displaynone', _locked);
                             //a removed member cannot come back once the other list has members
                             $links.find('.family-undo').prop('disabled', _locked);
@@ -98,7 +109,8 @@
                             $links = $row.closest('.family-links');
                         if ($row.data('linked') == 1) {
                             $row.data('removed', 1);
-                            $row.find('input[type="hidden"]').prop('disabled', true);
+                            $row.find('input[type="hidden"], .family-right select').prop('disabled', true);
+                            $row.find('.family-right').addClass('displaynone');
                             $(this).addClass('displaynone');
                             $row.find('.family-undo').removeClass('displaynone').trigger('focus');
                         } else {
@@ -112,7 +124,8 @@
                     $family.on('click', '.family-undo', function() {
                         var $row = $(this).closest('.item');
                         $row.data('removed', 0);
-                        $row.find('input[type="hidden"]').prop('disabled', false);
+                        $row.find('input[type="hidden"], .family-right select').prop('disabled', false);
+                        $row.find('.family-right').removeClass('displaynone');
                         $(this).addClass('displaynone');
                         $row.find('.family-remove').removeClass('displaynone').trigger('focus');
                         _refreshFamily();
@@ -143,12 +156,25 @@
                             $remove = $row.find('.family-remove');
                         $row.find('.family-name').text(_name);
                         $row.find('input[type="hidden"]').val(_member);
+                        var $right = $row.find('.family-right select'),
+                            $right_label = $row.find('.family-right label');
+                        if ($right.length) {
+                            $right
+                                .attr('name', 'parents_rights[' + _member + ']')
+                                .attr('id', 'parents_right_' + _member);
+                            $right_label
+                                .attr('for', 'parents_right_' + _member)
+                                .text($right_label.text().replace('%1$s', _name));
+                        }
                         $remove.attr('aria-label', $remove.data('label').replace('%1$s', _name));
                         $links.children('.list').append($row);
+                        $right.dropdown();
                         $add.dropdown('clear');
                         _refreshFamily();
                         $remove.trigger('focus');
                     });
+
+                    $family.on('change', '.family-right select', _refreshFamily);
 
                     //a submission displayed again may carry changes
                     _refreshFamily();

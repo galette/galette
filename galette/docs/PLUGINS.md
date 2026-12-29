@@ -723,6 +723,9 @@ class PluginGaletteMyPlugin extends GalettePlugin implements PermissionsProvider
 - `managers: true` grants the group manager role, on managed groups;
   `members: true` grants the member role.
 - `owner: true` grants members on what they own, or what their children own.
+  A parent may only be allowed to see their child: they are then granted
+  only if the permission is declared with `readonly: true`, as those that
+  only let see data should be.
 - `group: false` marks a permission that does not apply to members data
   (settings, logs, …): it cannot be granted for a group.
 - These rules are what system roles get when the permission is first

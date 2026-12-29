@@ -73,6 +73,45 @@ class ImagesControllerTest extends GaletteRoutingTestCase
     }
 
     /**
+     * Parents see the picture of their child, even when they can only see it; other members do not
+     */
+    public function testPhotoOfChild(): void
+    {
+        $parent = $this->getMemberOne();
+        $this->getMemberTwo();
+        $this->logSuperAdmin();
+        $child = $this->createMember([
+            'nom_adh'           => 'Doe',
+            'prenom_adh'        => 'Johny',
+            'parents'           => [$parent->id],
+            'parents_rights'    => [$parent->id => '0'],
+            'fingerprint'       => 'FAKER' . $this->seed
+        ]);
+        $this->assertSame([$parent->id => false], $child->getParentsRights());
+        $this->assertTrue((new FakeData())->addPhoto($child));
+        $photo = file_get_contents((new Picture($child->id))->getPath());
+        $this->login->logOut();
+        $private = PublicPageVisibility::StaffOnly->value;
+
+        try {
+            $this->assertFalse($this->isPhotoSent(member: $child, photo: $photo, members: $private, staff: $private));
+
+            $mdata = $this->dataAdherentOne();
+            $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
+            $this->assertFalse($child->canEdit($this->login));
+            $this->assertTrue($this->isPhotoSent(member: $child, photo: $photo, members: $private, staff: $private));
+            $this->login->logOut();
+
+            $mdata = $this->dataAdherentTwo();
+            $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
+            $this->assertFalse($this->isPhotoSent(member: $child, photo: $photo, members: $private, staff: $private));
+            $this->login->logOut();
+        } finally {
+            $this->assertTrue((new Picture($child->id))->delete());
+        }
+    }
+
+    /**
      * Is member picture sent, rather than the default one?
      *
      * @param Adherent $member  Member

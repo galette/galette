@@ -854,18 +854,36 @@ class SeedFixtures extends AbstractCommand
 
         // Then children (need parent IDs)
         foreach ($this->getChildMemberData() as $data) {
-            $data['parents'] = [];
-            foreach ((array)($data['parent_login'] ?? []) as $parent_login) {
-                if (isset($this->members[$parent_login])) {
-                    $data['parents'][] = (int)$this->members[$parent_login]->id;
-                }
-            }
-            unset($data['parent_login']);
+            $data = $this->resolveParents($data);
             $this->createOneMember($data, $io);
             if (count($data['parents']) > 1 && isset($this->members[$data['login_adh']])) {
                 $this->orderParents((int)$this->members[$data['login_adh']]->id, $data['parents']);
             }
         }
+    }
+
+    /**
+     * Replace the logins of the parents of a child with what the form of a member posts
+     *
+     * @param array<string, mixed> $data Child data
+     *
+     * @return array<string, mixed>
+     */
+    private function resolveParents(array $data): array
+    {
+        $data['parents'] = [];
+        //parents can change their child, but those listed as read only
+        $data['parents_rights'] = [];
+        foreach ((array)($data['parent_login'] ?? []) as $parent_login) {
+            if (!isset($this->members[$parent_login])) {
+                continue;
+            }
+            $id = (int)$this->members[$parent_login]->id;
+            $data['parents'][] = $id;
+            $data['parents_rights'][$id] = !in_array($parent_login, $data['readonly_parent_login'] ?? [], strict: true);
+        }
+        unset($data['parent_login'], $data['readonly_parent_login']);
+        return $data;
     }
 
     /**
@@ -1945,8 +1963,9 @@ class SeedFixtures extends AbstractCommand
                 'ddn_adh' => '2008-07-20', 'date_crea_adh' => '2024-03-20',
                 'ville_adh' => 'Corellia City', 'pays_adh' => 'Corellia', 'cp_adh' => '00003',
                 'adresse_adh' => 'Quai d\'amarrage 94', 'pseudo_adh' => 'jacensolo',
-                //two parents
+                //two parents; the first one, who is neither staff nor administrator, can only see the member
                 'parent_login' => ['han.solo', 'leia.organa'],
+                'readonly_parent_login' => ['han.solo'],
             ]),
             array_merge($common, [
                 'nom_adh' => 'Stark', 'prenom_adh' => 'Rickon',

@@ -143,4 +143,44 @@ class MembersScopeTest extends GaletteTestCase
         $scope = new MembersScope($this->zdb, $this->login, groups: null);
         $this->assertSame($this->member_two->id, $scope->filteredMember((int)$this->member_two->id, 'tests'));
     }
+
+    /**
+     * A child its parent can only see is left out when the permission lets change something
+     */
+    public function testReadOnlyParent(): void
+    {
+        $child = (int)$this->child->id;
+        $one = (int)$this->member_one->id;
+        $get_restricted = function (bool $write) use ($one): array {
+            $select = $this->zdb->select(Adherent::TABLE, 'a');
+            $select->columns([Adherent::PK])->where(['a.fingerprint' => 'FAKER' . $this->seed]);
+            (new MembersScope(zdb: $this->zdb, login: $this->login, groups: [], write: $write))->restrict($select, 'a.' . Adherent::PK, $one);
+            $ids = [];
+            foreach ($this->zdb->execute($select) as $row) {
+                $ids[] = (int)$row->{Adherent::PK};
+            }
+            sort($ids);
+            return $ids;
+        };
+
+        //parents can change their child unless told otherwise
+        $this->assertTrue((new MembersScope(zdb: $this->zdb, login: $this->login, groups: [], write: true))->allows($child));
+        $this->assertSame($this->ids($this->member_one, $this->child), $get_restricted(true));
+
+        $update = $this->zdb->update(Adherent::PARENTS_TABLE);
+        $update->set(['can_edit' => false])->where([Adherent::PK => $child, 'id_parent' => $one]);
+        $this->zdb->execute($update);
+
+        $this->assertTrue((new MembersScope($this->zdb, $this->login, []))->allows($child));
+        $this->assertSame($this->ids($this->member_one, $this->child), $get_restricted(false));
+        $scope = new MembersScope(zdb: $this->zdb, login: $this->login, groups: [], write: true);
+        $this->assertFalse($scope->allows($child));
+        $this->assertTrue($scope->allows($one));
+        $this->assertSame($this->ids($this->member_one), $get_restricted(true));
+        $this->assertSame($one, $scope->filteredMember($child, 'tests'));
+        $this->expectLogEntry(
+            \Analog\Analog::WARNING,
+            'Trying to display tests for member #' . $child . ' without appropriate ACLs'
+        );
+    }
 }

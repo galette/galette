@@ -165,6 +165,80 @@ class OwnershipTest extends GaletteTestCase
     }
 
     /**
+     * A parent who can only see their child owns it, but when it is about changing something
+     */
+    public function testReadOnlyParent(): void
+    {
+        $one = (int)$this->member_one->id;
+        $two = (int)$this->member_two->id;
+        $child = $this->createMember([
+            'nom_adh' => 'Doe',
+            'prenom_adh' => 'Jenny',
+            'parents' => [$one, $two],
+            'parents_rights' => [$two => '0'],
+            'login_adh' => 'child.jenny.doe',
+            'fingerprint' => 'FAKER' . $this->seed
+        ]);
+        $id = (int)$child->id;
+        $this->assertSame([$one => true, $two => false], $child->getParentsRights());
+
+        $editor = $this->loginOf($this->member_one);
+        $reader = $this->loginOf($this->member_two);
+        foreach ([false, true] as $write) {
+            $this->assertTrue($this->ownership->owns($editor, $id, $write));
+            $this->assertTrue($this->ownership->ownsMember($editor, $child, $write));
+            $this->assertTrue($child->isOwnedBy($editor, $write));
+            //one's own card is not concerned
+            $this->assertTrue($this->ownership->owns($reader, $two, $write));
+            $this->assertTrue($this->ownership->ownsMember($reader, $this->member_two, $write));
+        }
+        $this->assertTrue($this->ownership->owns($reader, $id));
+        $this->assertFalse($this->ownership->owns($reader, $id, write: true));
+        $this->assertTrue($this->ownership->ownsMember($reader, $child));
+        $this->assertFalse($this->ownership->ownsMember($reader, $child, write: true));
+        $this->assertTrue($child->isOwnedBy($reader));
+        $this->assertFalse($child->isOwnedBy($reader, write: true));
+
+        //lists are about seeing
+        $this->assertSame([$two, $id], $this->ownership->ownedIds($reader));
+        $this->assertSame([$id], $this->ownership->childrenIds($two));
+        $this->assertSame([], $this->ownership->childrenIds($two, write: true));
+        $this->assertSame($this->ids($this->child, $child), $this->ownership->childrenIds($one, write: true));
+        $this->assertSame($this->ids($this->member_two, $child), $this->getRestricted($reader));
+
+        //a member that is not stored yet
+        $new = $this->container->make(Adherent::class);
+        $new->setParents([$one, $two], readonly: [$two]);
+        $this->assertSame([$one => true, $two => false], $new->getParentsRights());
+        $this->assertTrue($this->ownership->ownsMember($reader, $new));
+        $this->assertFalse($this->ownership->ownsMember($reader, $new, write: true));
+        $this->assertTrue($this->ownership->ownsMember($editor, $new, write: true));
+
+        //rights are changed along with the member, links are kept
+        $this->logSuperAdmin();
+        $stored = $this->container->make(Adherent::class, ['args' => $id]);
+        $this->assertTrue($stored->check(['parents_rights' => [$one => '0', $two => '1']], [], []));
+        $this->assertTrue($stored->store());
+        $this->assertSame([$one => false, $two => true], $stored->getParentsRights());
+        $this->assertSame(
+            [$one => false, $two => true],
+            $this->container->make(Adherent::class, ['args' => $id])->getParentsRights()
+        );
+        $this->assertFalse($this->ownership->owns($editor, $id, write: true));
+        $this->assertTrue($this->ownership->owns($reader, $id, write: true));
+
+        //rights that are not given are left as they are
+        $this->assertTrue($stored->check(['parents' => [$one, $two]], [], []));
+        $this->assertTrue($stored->store());
+        $this->assertSame([$one => false, $two => true], $stored->getParentsRights());
+        $this->login->logOut();
+
+        //who does not manage members changes nothing
+        $this->assertTrue($stored->check(['parents_rights' => [$one => '1', $two => '1']], [], []));
+        $this->assertSame([$one => false, $two => true], $stored->getParentsRights());
+    }
+
+    /**
      * Test ownedIds and childrenIds
      */
     public function testOwnedIds(): void

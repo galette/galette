@@ -2192,6 +2192,121 @@ class MembersController extends GaletteRoutingTestCase
     }
 
     /**
+     * Test choosing what each parent can do from the member edition form: change the member, or only see it
+     */
+    public function testEditParentsRights(): void
+    {
+        $member_one = $this->getMemberOne();
+        $member_two = $this->getMemberTwo();
+        $this->logSuperAdmin();
+        $child = $this->createMember([
+            'nom_adh'       => 'Doe',
+            'prenom_adh'    => 'Johny',
+            'login_adh'     => 'child.johny.doe',
+            'parents'       => [$member_one->id, $member_two->id],
+            'fingerprint'   => 'FAKER' . $this->seed
+        ]);
+        $cid = self::notNull($child->id);
+        $one = self::notNull($member_one->id);
+        $two = self::notNull($member_two->id);
+        $cdata = ['id_adh' => $cid, 'nom_adh' => 'Doe', 'prenom_adh' => 'Johny', 'login_adh' => 'child.johny.doe'];
+        $edit_args = ['id' => (string)$cid];
+        $edit_url = $this->routeparser->urlFor('editMember', $edit_args);
+        $load = fn(): \Galette\Entity\Adherent => $this->container->make(\Galette\Entity\Adherent::class, ['args' => $cid]);
+        //the list of a parent: what is stored, and what is selected
+        $right = fn(int $parent, bool $stored, bool $can_edit): string => sprintf(
+            '/<select name="parents_rights\[%1$s\]" id="parents_right_%1$s" form="form" [^>]* data-stored="%2$s">\s*<option value="1"%3$s>[^<]+<\/option>\s*<option value="0"%4$s>/',
+            $parent,
+            $stored ? '1' : '0',
+            $can_edit ? ' selected="selected"' : '',
+            $can_edit ? '' : ' selected="selected"'
+        );
+        $readonly = '<span class="family-readonly">(read only)</span>';
+        $store = function (array $values) use ($cdata, $edit_args): \Psr\Http\Message\ResponseInterface {
+            $request = $this->createRequest('doEditMember', $edit_args, 'POST');
+            return $this->app->handle($request->withParsedBody($values + $cdata));
+        };
+
+        //parents can change their child unless told otherwise
+        $this->assertSame([$one => true, $two => true], $load()->getParentsRights());
+        $body = (string)$this->app->handle($this->createRequest('editMember', $edit_args))->getBody();
+        $this->assertStringContainsString('Every parent sees the profile of the member.', $body);
+        $this->assertMatchesRegularExpression($right($one, true, true), $body);
+        $this->assertMatchesRegularExpression($right($two, true, true), $body);
+        $this->assertStringContainsString(
+            sprintf(
+                '<label for="parents_right_%1$s" class="visually-hidden">What %2$s can do</label>',
+                $one,
+                $this->container->make(\Galette\Entity\Adherent::class, ['args' => $one])->sname
+            ),
+            $body
+        );
+        $this->assertStringNotContainsString($readonly, $body);
+        //children have no such right
+        $this->assertSame(2, substr_count($body, 'name="parents_rights['));
+
+        //managers choose who can
+        $store(['parents_sent' => '1', 'parents' => [$one, $two], 'parents_rights' => [$one => '0', $two => '1']]);
+        $this->expectFlashData(['success_detected' => ['Member account has been modified.']]);
+        $this->assertSame([$one => false, $two => true], $load()->getParentsRights());
+        $body = (string)$this->app->handle($this->createRequest('editMember', $edit_args))->getBody();
+        $this->assertMatchesRegularExpression($right($one, false, false), $body);
+        $this->assertMatchesRegularExpression($right($two, true, true), $body);
+        $this->assertSame(1, substr_count($body, $readonly));
+        $body = (string)$this->app->handle($this->createRequest('member', $edit_args))->getBody();
+        $this->assertSame(1, substr_count($body, $readonly));
+
+        //rights that are not posted are left as they are
+        $store(['parents_sent' => '1', 'parents' => [$one, $two]]);
+        $this->expectFlashData(['success_detected' => ['Member account has been modified.']]);
+        $this->assertSame([$one => false, $two => true], $load()->getParentsRights());
+
+        //a submission that is refused is displayed again as it was posted
+        $store(['parents_sent' => '1', 'parents' => [$one, $two, $cid], 'parents_rights' => [$one => '1', $two => '0']]);
+        $this->expectFlashData(['error_detected' => ['A member cannot be its own parent!']]);
+        $this->expectLogEntry(\Analog\Analog::ERROR, 'A member cannot be its own parent!');
+        $this->assertSame([$one => false, $two => true], $load()->getParentsRights());
+        $body = (string)$this->app->handle($this->createRequest('editMember', $edit_args))->getBody();
+        $this->assertMatchesRegularExpression($right($one, false, true), $body);
+        $this->assertMatchesRegularExpression($right($two, true, false), $body);
+        $this->login->logout();
+
+        //the parent who can only see the member is told so, and cannot change it
+        $mdata = $this->dataAdherentOne();
+        $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
+        $test_response = $this->app->handle($this->createRequest('member', $edit_args));
+        $this->expectOK($test_response);
+        $body = (string)$test_response->getBody();
+        $this->assertSame(1, substr_count($body, $readonly));
+        $this->assertStringNotContainsString($edit_url, $body);
+        $this->expectRedirect(
+            $this->app->handle($this->createRequest('editMember', $edit_args)),
+            $this->routeparser->urlFor('me'),
+            ['error_detected' => ['You do not have permission for requested URL.']]
+        );
+        $this->assertSame(403, $store(['nom_adh' => 'Changed'])->getStatusCode());
+        $this->assertSame('Doe', $load()->name);
+        //their own card is not concerned
+        $this->expectOK($this->app->handle($this->createRequest('editMember', ['id' => (string)$one])));
+        $this->login->logout();
+
+        //the other parent changes the member, but not what parents can do; it is not told what the other one can
+        $mdata = $this->dataAdherentTwo();
+        $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
+        $body = (string)$this->app->handle($this->createRequest('member', $edit_args))->getBody();
+        $this->assertStringNotContainsString($readonly, $body);
+        $this->assertStringContainsString($edit_url, $body);
+        $test_response = $this->app->handle($this->createRequest('editMember', $edit_args));
+        $this->expectOK($test_response);
+        $this->assertStringNotContainsString('parents_rights', (string)$test_response->getBody());
+        $store(['nom_adh' => 'Changed', 'parents_rights' => [$one => '1']]);
+        //member two speaks catalan
+        $this->expectFlashData(['success_detected' => ["S'ha modificat el compte del membre."]]);
+        $this->assertSame('Changed', $load()->name);
+        $this->assertSame([$one => false, $two => true], $load()->getParentsRights());
+    }
+
+    /**
      * Test attaching children to a member and detaching them from the member edition form
      */
     public function testEditChildren(): void

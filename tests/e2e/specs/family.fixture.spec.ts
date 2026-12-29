@@ -14,9 +14,10 @@ import { axeBuilder, formatViolations } from '../fixtures/a11y.fixture';
 import { DropdownHelper } from '../helpers/dropdown';
 import { MemberListPage } from '../pages/MemberListPage';
 
-// Seeded by fixtures. Parents of the first child are only read; the second one gets another parent,
-// and its parent another child, that are detached before the end: files run in parallel, no other
-// spec reads the family of these members.
+// Seeded by fixtures. Parents of the first child are only read, the first of them can only see it;
+// the second child gets another parent, and its parent another child, that are detached before the
+// end, and what its parent can do is put back: files run in parallel, no other spec reads the family
+// of these members.
 const TWO_PARENTS = { filter: 'SOLO', name: 'SOLO Jacen', parents: ['SOLO Han', 'ORGANA Leia'] };
 const CHILD = { filter: 'SKELLINGTON', name: 'SKELLINGTON Zéro' };
 const PARENT = 'SKELLINGTON Jack';
@@ -106,7 +107,9 @@ test.describe.serial('Family', () => {
   test('Family - A member attached to two parents lists both', async ({ loggedInPage: page }) => {
     await editMember(page, TWO_PARENTS.filter, TWO_PARENTS.name);
     //its card tells them, the one attached first comes first
-    await expect(summary(page, 'parents')).toContainText(TWO_PARENTS.parents.join(', '));
+    await expect(summary(page, 'parents')).toContainText(new RegExp(TWO_PARENTS.parents.join('.*, ')));
+    //as well as the one who can only see the member
+    await expect(summary(page, 'parents').locator('.family-readonly')).toHaveCount(1);
     await expect(page.locator('#member_family_status .message')).toBeHidden();
     //members are attached on a single level
     await expect(summary(page, 'children')).toBeHidden();
@@ -229,6 +232,64 @@ test.describe.serial('Family', () => {
     await save(page);
     await expect(page.locator('#member_children a', { hasText: ADDED.name })).toHaveCount(0);
     await expect(page.locator('#member_children a', { hasText: CHILD.name })).toBeVisible();
+  });
+
+  test('Family - Choose what a parent can do', async ({ loggedInPage: page }) => {
+    await editMember(page, CHILD.filter, CHILD.name);
+    await open(page, 'parents');
+    const right = row(page, 'parents', PARENT).locator('select[name^="parents_rights"]');
+    const choose = async (value: '0' | '1'): Promise<void> => {
+      const dropdown = row(page, 'parents', PARENT).locator('.family-right .ui.dropdown');
+      await dropdown.click();
+      await dropdown.locator(`.menu .item[data-value="${value}"]`).click();
+    };
+    await expect(right).toHaveValue('1');
+    //children have no such right
+    await expect(page.locator('#member_children select')).toHaveCount(0);
+
+    //the card follows what will be saved
+    await choose('0');
+    await expect(right).toHaveValue('0');
+    await close(page, 'parents');
+    await expect(summary(page, 'parents').locator('.family-readonly')).toHaveCount(1);
+    await expect(page.locator('#member_family_status .message')).toBeVisible();
+
+    await save(page);
+    await expect(page.locator('#member_parents .family-readonly')).toHaveCount(1);
+
+    //put it back, so the fixtures stay as they were
+    await editMember(page, CHILD.filter, CHILD.name);
+    await expect(summary(page, 'parents').locator('.family-readonly')).toHaveCount(1);
+    await expect(page.locator('#member_family_status .message')).toBeHidden();
+    await open(page, 'parents');
+    await expect(right).toHaveValue('0');
+    await choose('1');
+    await expect(right).toHaveValue('1');
+    await close(page, 'parents');
+    await expect(summary(page, 'parents').locator('.family-readonly')).toHaveCount(0);
+
+    await save(page);
+    await expect(page.locator('#member_parents a', { hasText: PARENT })).toBeVisible();
+    await expect(page.locator('#member_parents .family-readonly')).toHaveCount(0);
+  });
+
+  test('Family - A parent who can only see their child does not change it', async ({ loggedInAs }) => {
+    //han.solo, parent of Jacen
+    const page = await loggedInAs('readOnlyParent');
+    await page.goto('/member/me');
+    const child = page.locator('#member_children a', { hasText: TWO_PARENTS.name });
+    await expect(child).toBeVisible();
+    const id = ((await child.getAttribute('href')) as string).split('/').pop();
+
+    //told on the card of the child, for this parent only
+    await child.click();
+    await expect(page.locator('#member_parents a', { hasText: TWO_PARENTS.parents[0] })).toBeVisible();
+    await expect(page.locator('#member_parents .family-readonly')).toHaveCount(1);
+    await expect(page.locator(`a[href$="/member/edit/${id}"]`)).toHaveCount(0);
+
+    await page.goto(`/member/edit/${id}`);
+    await expect(page).toHaveURL(/\/member\/me$/);
+    await expect(page.locator('#form')).toHaveCount(0);
   });
 
   test('Family - Parents cannot change who their child is attached to', async ({ loggedInAs }) => {

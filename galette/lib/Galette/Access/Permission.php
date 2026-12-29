@@ -42,6 +42,9 @@ final readonly class Permission
      *                                                 or what their children own
      * @param bool                           $group    Whether it can be granted for a group: false
      *                                                 when it does not apply to members data
+     * @param bool                           $readonly Whether it only lets see data: parents who are not
+     *                                                 allowed to change their child are then granted too,
+     *                                                 when members are granted on what they own
      */
     public function __construct(
         public string $name,
@@ -50,7 +53,8 @@ final readonly class Permission
         public string|array|bool|null $managers = null,
         public string|bool|null $members = null,
         public bool $owner = false,
-        public bool $group = true
+        public bool $group = true,
+        public bool $readonly = false
     ) {
         if (!preg_match('/^[a-z][a-z0-9_-]*:[a-z][a-z0-9_-]*$/', $name)) {
             throw new \InvalidArgumentException(sprintf('Invalid permission name "%s"', $name));

@@ -1539,6 +1539,119 @@ class Adherent extends GaletteTestCase
     }
 
     /**
+     * Test what each parent can do: change the member, or only see it
+     */
+    public function testParentsRights(): void
+    {
+        $first = $this->getMemberOne();
+        $second = $this->getMemberTwo();
+        $one = self::notNull($first->id);
+        $two = self::notNull($second->id);
+
+        $this->logSuperAdmin();
+        $child = $this->createMember([
+            'nom_adh'           => 'Doe',
+            'prenom_adh'        => 'Johny',
+            'parents'           => [$one, $two],
+            'parents_rights'    => [$one => '0'],
+            'fingerprint'       => 'FAKER' . $this->seed
+        ]);
+        $cid = self::notNull($child->id);
+        $load = fn(): \Galette\Entity\Adherent => $this->container->make(\Galette\Entity\Adherent::class, ['args' => $cid]);
+        $data = ['nom_adh' => 'Doe', 'prenom_adh' => 'Johny'];
+        $check = function (array $values) use ($load, $data): \Galette\Entity\Adherent {
+            $member = $load();
+            $this->assertTrue($member->check($values + $data, [], []));
+            $this->assertTrue($member->store());
+            return $member;
+        };
+        $login = function (int $id): \Galette\Core\Login {
+            $login = new \Galette\Core\Login($this->zdb, $this->i18n);
+            $login->setId($id);
+            return $login;
+        };
+
+        //parents can change the member unless told otherwise
+        $child = $load();
+        $this->assertSame([$one => false, $two => true], $child->getParentsRights());
+        $this->assertSame($child->getParentsRights(), $child->getStoredParentsRights());
+        $this->assertSame([$one, $two], $child->getParentIds());
+
+        //both own the member, only one when it is about changing it
+        $this->assertTrue($child->isOwnedBy($login($one)));
+        $this->assertFalse($child->isOwnedBy($login($one), write: true));
+        $this->assertTrue($child->isOwnedBy($login($two)));
+        $this->assertTrue($child->isOwnedBy($login($two), write: true));
+        $this->login->logOut();
+        $mdata = $this->dataAdherentOne();
+        $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
+        $this->assertTrue($child->canShow($this->login));
+        $this->assertFalse($child->canEdit($this->login));
+        $this->assertFalse($child->canEditCredentials($this->login));
+        $this->login->logOut();
+        $mdata = $this->dataAdherentTwo();
+        $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
+        $this->assertTrue($child->canShow($this->login));
+        $this->assertTrue($child->canEdit($this->login));
+        $this->assertTrue($child->canEditCredentials($this->login));
+        $this->login->logOut();
+        $this->logSuperAdmin();
+
+        //rights are left as they are when they are not given
+        $this->assertSame([$one => false, $two => true], $check([])->getParentsRights());
+        $this->assertSame([$one => false, $two => true], $check(['parents_sent' => '1', 'parents' => [$one, $two]])->getParentsRights());
+        $this->assertSame([$one => false, $two => true], $load()->getParentsRights());
+
+        //they change without the list of parents
+        $child = $check(['parents_rights' => [$one => '1', $two => '0']]);
+        $this->assertSame([$one => true, $two => false], $child->getParentsRights());
+        $this->assertSame([$one => true, $two => false], $load()->getParentsRights());
+        $this->assertSame([$one, $two], $load()->getParentIds());
+
+        //a parent that is not given keeps what it can do
+        $this->assertSame([$one => false, $two => false], $check(['parents_rights' => [$one => '0']])->getParentsRights());
+        $this->assertSame([$one => false, $two => false], $load()->getParentsRights());
+        //someone who is not a parent gets nothing, and what is not a right changes nothing
+        $this->assertSame(
+            [$one => false, $two => true],
+            $check(['parents_rights' => [$two => '1', $cid => '1', 999999 => '1']])->getParentsRights()
+        );
+        $this->assertSame([$one => false, $two => true], $load()->getParentsRights());
+        $this->assertSame([$one => false, $two => true], $check(['parents_rights' => '1'])->getParentsRights());
+        $this->assertSame([$one => false, $two => false], $check(['parents_rights' => [$two => 'yes']])->getParentsRights());
+        $this->assertSame([$one => false, $two => true], $check(['parents_rights' => [$two => true]])->getParentsRights());
+        $this->assertSame([$one => false, $two => true], $load()->getParentsRights());
+
+        //a parent that is attached again can change the member, unless told otherwise
+        $this->assertSame([$two => true], $check(['parents_sent' => '1', 'parents' => [$two]])->getParentsRights());
+        //links stored in the same second are ordered by parent
+        $this->assertEquals([$two => true, $one => true], $check(['parents_sent' => '1', 'parents' => [$two, $one]])->getParentsRights());
+        $this->assertSame([$two => true], $check(['parents_sent' => '1', 'parents' => [$two]])->getParentsRights());
+        $child = $check(['parents_sent' => '1', 'parents' => [$two, $one], 'parents_rights' => [$one => '0']]);
+        $this->assertEqualsCanonicalizing([$one, $two], $child->getParentIds());
+        $this->assertEquals([$one => false, $two => true], $load()->getParentsRights());
+
+        //from code: parents can change the member, but those who already could not and those given as read only
+        $child = $load();
+        $child->setParents([$one, $two]);
+        $this->assertTrue($child->store());
+        $this->assertEquals([$one => false, $two => true], $load()->getParentsRights());
+        $child = $load();
+        $child->setParents([$one, $two], readonly: [$two]);
+        $this->assertTrue($child->store());
+        $this->assertSame([false, false], array_values($load()->getParentsRights()));
+
+        //a change of rights alone dates the member
+        $update = $this->zdb->update(\Galette\Entity\Adherent::TABLE);
+        $update->set(['date_modif_adh' => '2020-01-01'])->where([\Galette\Entity\Adherent::PK => $cid]);
+        $this->zdb->execute($update);
+        \Galette\Core\RowsCache::clear();
+        $this->assertSame('2020-01-01', $load()->modification_date);
+        $check(['parents_rights' => [$one => '1']]);
+        $this->assertSame(date('Y-m-d'), $load()->modification_date);
+    }
+
+    /**
      * Members are attached on a single level
      */
     public function testParentsSingleLevel(): void

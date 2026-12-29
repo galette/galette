@@ -96,7 +96,8 @@ class ImagesController extends AbstractController
         $adh->load($id);
 
         if (
-            $adh->canEdit($this->login)
+            //parents who can only see their child see its picture as well
+            ($adh->canEdit($this->login) || $adh->isOwnedBy($this->login))
                 && $this->fields_config->isVisibleFor('photo', $this->login->getAccessLevel())
             || $this->isInPublicGallery($adh)
         ) {
