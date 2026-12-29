@@ -250,12 +250,7 @@ class CoreSchema
                 column: 'id_cotis',
                 on_delete: ReferentialAction::CASCADE
             )
-            ->reference(
-                name: 'id_paymenttype',
-                table: 'paymenttypes',
-                column: 'type_id',
-                on_delete: ReferentialAction::CASCADE
-            )
+            ->reference('id_paymenttype', 'paymenttypes', 'type_id')
             ->date('creation_date')
             ->date('scheduled_date')
             ->decimal('amount', 15, 2)
@@ -879,6 +874,5 @@ class CoreSchema
         $this->tables['preferences']->column('val_pref')->setDefaultValue('');
         $this->tables['fields_config']->column('visible')->setTypeName(Types::INTEGER);
         $this->tables['searches']->column('parameters')->setTypeName(Types::JSONB);
-        $this->tables['payments_schedules']->onDelete('id_paymenttype', ReferentialAction::RESTRICT);
     }
 }

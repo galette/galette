@@ -64,9 +64,9 @@ class Install extends BaseGaletteTestCase
 
         $install->setInstalledVersion('0.60');
         $install->setTablesPrefix(PREFIX_DB);
-        $exec = $install->executeScripts($this->zdb, GALETTE_BASE_PATH . '/install');
+        $exec = $install->executeScripts($this->zdb);
 
-        $report = $install->getInitializationReport();
+        $report = $install->getDbInstallReport();
         foreach ($report as $entry) {
             $this->assertTrue(
                 $entry['res'],
@@ -76,6 +76,7 @@ class Install extends BaseGaletteTestCase
 
         $this->assertTrue($exec);
         $this->assertSame(GALETTE_DB_VERSION, $this->zdb->getDbVersion());
+        $this->assertTrue($this->zdb->isUpToDate());
 
         //on a properly versioned database, the installed version is detectable,
         //which lets the installer auto-skip the manual version selection step

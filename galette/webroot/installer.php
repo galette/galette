@@ -217,7 +217,7 @@ if ($install_closed) {
         $detected = isset($zdb) ? $install->getCurrentVersion($zdb) : false;
         //an up to date database still goes through version selection, which is
         //where the user is asked to confirm rerunning the update scripts
-        if ($detected !== false && $detected !== GALETTE_DB_VERSION) {
+        if ($detected !== false && !$zdb->isUpToDate()) {
             $install->setInstalledVersion($detected);
             $install->atDbUpgradeStep();
         } else {
