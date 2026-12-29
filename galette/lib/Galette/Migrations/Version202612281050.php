@@ -82,16 +82,10 @@ class Version202612281050 extends AbstractMigration
         $former = $themes_path . Themes::LEGACY . '/';
         $target = $themes_path . Themes::BASE . '/';
 
-        $found = false;
         foreach (['galette_local.css', 'galette_print_local.css'] as $file) {
-            if (file_exists($target . $file)) {
-                $found = true;
+            if (file_exists($target . $file) || !file_exists($former . $file)) {
                 continue;
             }
-            if (!file_exists($former . $file)) {
-                continue;
-            }
-            $found = true;
             try {
                 copy($former . $file, $target . $file);
                 $this->report->success(
@@ -110,19 +104,6 @@ class Version202612281050 extends AbstractMigration
                     )
                 );
             }
-        }
-
-        if (!$found && !is_dir($former)) {
-            //new files have not been extracted over the former ones: nobody knows if there were some
-            $this->report->warning(
-                sprintf(
-                    //TRANS: %1$s and %2$s are files names, %3$s a directory
-                    _T('If you had added %1$s or %2$s to the theme, copy them from the former version to %3$s.'),
-                    'galette_local.css',
-                    'galette_print_local.css',
-                    'themes/' . Themes::BASE . '/'
-                )
-            );
         }
 
         if (

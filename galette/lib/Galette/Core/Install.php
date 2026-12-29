@@ -17,6 +17,7 @@ use Throwable;
 use Analog\Analog;
 use Galette\Core\Db\Migrations\CoreMigrations;
 use Galette\Core\Db\Schema\SchemaInstaller;
+use Galette\Updater\AbstractUpdater;
 use Galette\Util\Password;
 use Laminas\Db\Adapter\Adapter;
 
@@ -189,6 +190,16 @@ class Install
     }
 
     /**
+     * HTML warning image
+     *
+     * @return string html string
+     */
+    private function getWarningImage(): string
+    {
+        return '<i class="ui orange exclamation triangle icon" aria-hidden="true"></i><span class="visually-hidden">' . _T("Warning") . '</span>';
+    }
+
+    /**
      * HTML list of checks or operations, that can be folded
      *
      * @param string $title  List title
@@ -215,7 +226,7 @@ class Install
     /**
      * HTML items of a report
      *
-     * @param array<array{message: ?string, res: bool, debug?: string}> $report Report entries
+     * @param array<array{message: ?string, res: bool, type?: int, debug?: string}> $report Report entries
      *
      * @return string html string
      */
@@ -224,16 +235,26 @@ class Install
         $items = '';
         foreach ($report as $entry) {
             $items .= '<li><span>' . htmlspecialchars((string)$entry['message']) . '</span>'
-                . '<span>' . $this->getValidationImage($entry['res']) . '</span></li>';
+                . '<span>' . ($this->isWarning($entry) ? $this->getWarningImage() : $this->getValidationImage($entry['res'])) . '</span></li>';
         }
         return $items;
     }
 
     /**
-     * HTML checklist of a report, preceded by what failed and why
+     * Does a report entry tell something the administrator has to check?
      *
-     * @param string                                                    $title  List title
-     * @param array<array{message: ?string, res: bool, debug?: string}> $report Report entries
+     * @param array{message: ?string, res: bool, type?: int, debug?: string} $entry Report entry
+     */
+    private function isWarning(array $entry): bool
+    {
+        return $entry['res'] && ($entry['type'] ?? null) === AbstractUpdater::REPORT_WARNING;
+    }
+
+    /**
+     * HTML checklist of a report, preceded by what failed and why, and by what has to be checked
+     *
+     * @param string                                                                $title  List title
+     * @param array<array{message: ?string, res: bool, type?: int, debug?: string}> $report Report entries
      *
      * @return string html string
      */
@@ -247,6 +268,15 @@ class Install
             foreach ($failed as $entry) {
                 $html .= '<li><code>' . htmlspecialchars((string)$entry['message']) . '</code>'
                     . (isset($entry['debug']) ? '<br/>' . htmlspecialchars($entry['debug']) : '') . '</li>';
+            }
+            $html .= '</ul></div>';
+        }
+
+        $warnings = array_filter($report, $this->isWarning(...));
+        if (count($warnings) > 0) {
+            $html .= '<div class="ui orange message warnings"><div class="header">' . _T("To be checked") . '</div><ul tabindex="0">';
+            foreach ($warnings as $entry) {
+                $html .= '<li>' . htmlspecialchars((string)$entry['message']) . '</li>';
             }
             $html .= '</ul></div>';
         }
@@ -974,7 +1004,7 @@ class Install
         ];
         try {
             $updater = new $className();
-            if ($updater instanceof \Galette\Updater\AbstractUpdater) {
+            if ($updater instanceof AbstractUpdater) {
                 $updater->run($zdb, $this);
                 $this->report = array_merge($this->report, $updater->getReport());
             } else {
@@ -990,7 +1020,7 @@ class Install
             $this->report[] = $ret;
         } catch (RuntimeException $e) {
             Logs::exception($e, 'Unable to run ' . $key . ' update script', Analog::ERROR);
-            if ($updater instanceof \Galette\Updater\AbstractUpdater) {
+            if ($updater instanceof AbstractUpdater) {
                 //what the script reported before it failed tells why
                 $this->report = array_merge($this->report, $updater->getReport());
             }

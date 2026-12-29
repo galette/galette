@@ -127,24 +127,16 @@ class ThemeRename extends GaletteTestCase
     }
 
     /**
-     * Test nothing is said when there was no local file
+     * Test nothing is said when there was no local file, or no former directory at all
      */
     public function testNoLocalFile(): void
     {
+        $this->keepLocalFiles();
+        $this->assertSame([], $this->report->getEntries());
+
         mkdir($this->themes_path . 'default');
         $this->keepLocalFiles();
         $this->assertSame([], $this->report->getEntries());
-    }
-
-    /**
-     * Test the administrator is warned when former files are not there
-     */
-    public function testNoFormerDirectory(): void
-    {
-        $this->keepLocalFiles();
-        $warnings = $this->getMessages(AbstractUpdater::REPORT_WARNING);
-        $this->assertCount(1, $warnings);
-        $this->assertStringStartsWith('If you had added galette_local.css', $warnings[0]);
     }
 
     /**

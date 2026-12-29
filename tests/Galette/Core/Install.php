@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Galette\Tests\Core;
 
 use Galette\Tests\BaseGaletteTestCase;
+use Galette\Updater\AbstractUpdater;
 
 use function Safe\chmod;
 use function Safe\file_get_contents;
@@ -880,7 +881,17 @@ define('PREFIX_DB', '" . PREFIX_DB . "');
 
         $html = $this->install->getReportChecklist('Operations', [$report[0]]);
         $this->assertStringNotContainsString('failures', $html);
+        $this->assertStringNotContainsString('warnings', $html);
         $this->assertStringContainsString('<span class="count">1/1</span>', $html);
+
+        //warnings are not failures, but must be seen without unfolding the list
+        $warning = ['message' => 'Choose <currency>', 'res' => true, 'type' => AbstractUpdater::REPORT_WARNING];
+        $html = $this->install->getReportChecklist('Operations', [$report[0], $warning]);
+        $this->assertStringNotContainsString('failures', $html);
+        $this->assertStringContainsString('class="ui orange message warnings"', $html);
+        $this->assertStringContainsString('<li>Choose &lt;currency&gt;</li>', $html);
+        $this->assertStringContainsString('<span class="count">2/2</span>', $html);
+        $this->assertSame(1, substr_count($html, 'orange exclamation triangle'));
     }
 
     /**
