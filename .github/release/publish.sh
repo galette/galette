@@ -24,7 +24,7 @@
 # changelog of the documentation; REHEARSAL, true outside galette/galette
 # to rehearse a release with copies of the repositories; ADVISORIES_DRY_RUN,
 # true to count the advisories without publishing them; for next, ISSUES_TOKEN,
-# the workflow token, for the milestones, and NEXT_DRY_RUN, true to only say
+# the workflow token, for the tags and the milestones, and NEXT_DRY_RUN, true to only say
 # what it would do.
 #
 
@@ -487,10 +487,11 @@ step_roadmap() {
 step_next() {
     local next="$MAJOR.$MINOR.$((PATCH + 1))" out
     NEXT_DRY_RUN="${NEXT_DRY_RUN:-false}"
-    [[ -n ${ISSUES_TOKEN:-} ]] || fail "no token for the milestones (ISSUES_TOKEN)"
+    [[ -n ${ISSUES_TOKEN:-} ]] || fail "no token for the tags and the milestones (ISSUES_TOKEN)"
 
     # matching-refs answers with the tags starting with the one asked for
-    out="$(gh api "repos/$GH_REPO/git/matching-refs/tags/$MAJOR.$MINOR." --jq '.[].ref')" || fail "cannot read the tags"
+    out="$(GH_TOKEN="$ISSUES_TOKEN" gh api "repos/$GH_REPO/git/matching-refs/tags/$MAJOR.$MINOR." \
+        --jq '.[].ref')" || fail "cannot read the tags"
     if ! grep -qxF "refs/tags/$VERSION" <<<"$out"; then
         [[ $NEXT_DRY_RUN == true ]] || fail "there is no tag $VERSION: the next version is opened once it is released"
         echo "::warning::there is no tag $VERSION yet"
