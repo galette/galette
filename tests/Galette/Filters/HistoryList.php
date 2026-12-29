@@ -131,7 +131,7 @@ class HistoryList extends GaletteTestCase
      */
     public function testMonthFilter(): void
     {
-        $filters = new \Galette\Filters\HistoryList();
+        $filters = new \Galette\Filters\HistoryList($this->preferences);
         $filters->start_date_filter = '2025-02';
         $filters->end_date_filter = '2025-02';
         $this->assertSame('2025-02-01', $filters->raw_start_date_filter);
