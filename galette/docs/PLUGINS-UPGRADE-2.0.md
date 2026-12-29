@@ -347,6 +347,30 @@ if ($this->ownership->owns($this->login, $member->id)) {
 `ownedIds()` gives the identifiers of these members, and `predicate()`
 restricts a query to them.
 
+Each link tells whether the parent can change their child, or only see it
+(`can_edit`). Pass `write: true` when it is about changing something: a child
+its parent can only see is then not owned.
+
+```php
+if ($this->ownership->owns($this->login, $member->id, write: true)) {
+    // own card, or the card of a child the user can change
+}
+```
+
+A permission granted to members on what they own (`owner: true`) follows the
+same rule: parents who can only see their child are not granted, unless the
+permission is declared with `readonly: true`. Declare so the permissions that
+only let see data, as `member:read` or `contribution:read` are.
+
+```php
+new Permission(
+    name: 'myplugin:read',
+    label: _T('Display things', 'myplugin'),
+    owner: true,
+    readonly: true
+)
+```
+
 ## Pictures
 
 Pictures are no longer stored in the database: the file on disk is the only

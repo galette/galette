@@ -345,6 +345,16 @@ class EmailCheckControllerTest extends GaletteRoutingTestCase
         $this->assertTrue($child->isEmailVerified());
         //it had no address of its own
         $this->assertCount(1, $this->getRecordedMails());
+
+        //a parent who can only see their child does not confirm its address
+        $confirmation = $this->container->get(\Galette\Core\EmailConfirmation::class);
+        $this->assertTrue($confirmation->isAllowed($child));
+        $update = $this->zdb->update(\Galette\Entity\Adherent::PARENTS_TABLE);
+        $update->set(['can_edit' => false])->where([\Galette\Entity\Adherent::PK => $child->id]);
+        $this->zdb->execute($update);
+        $this->assertTrue($child->load((int)$child->id));
+        $this->assertFalse($confirmation->isAllowed($child));
+        $this->assertTrue($confirmation->isAllowed($this->member));
     }
 
     /**

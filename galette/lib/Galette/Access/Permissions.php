@@ -207,7 +207,8 @@ class Permissions
                 label: _T('Display members'),
                 level: $staff,
                 managers: true,
-                owner: true
+                owner: true,
+                readonly: true
             ),
             new Permission(
                 name: 'member:edit',
@@ -265,7 +266,8 @@ class Permissions
                 label: _T('Display contributions'),
                 level: $staff,
                 managers: 'pref_bool_groupsmanagers_see_contributions',
-                owner: true
+                owner: true,
+                readonly: true
             ),
             new Permission('contribution:mass-create', _T('Add contributions in mass'), $staff),
             new Permission('contribution:edit', _T('Edit contributions'), $staff),
@@ -297,7 +299,8 @@ class Permissions
                 label: _T('Display transactions'),
                 level: $staff,
                 managers: 'pref_bool_groupsmanagers_see_transactions',
-                owner: true
+                owner: true,
+                readonly: true
             ),
             new Permission('transaction:edit', _T('Edit transactions'), $staff),
             new Permission('transaction:delete', _T('Delete transactions'), $staff),

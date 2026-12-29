@@ -32,11 +32,14 @@ final readonly class MembersScope
      * @param Db          $zdb    Database instance
      * @param Login       $login  Login instance
      * @param ?array<int> $groups Groups the permission is granted on, null for all
+     * @param bool        $write  Whether the permission lets change something: children
+     *                            current user cannot change are then left out
      */
     public function __construct(
         private Db $zdb,
         private Login $login,
-        private ?array $groups
+        private ?array $groups,
+        private bool $write = false
     ) {
     }
 
@@ -68,7 +71,7 @@ final readonly class MembersScope
         }
 
         //current user and their children
-        if ((new Ownership($this->zdb))->owns($this->login, $id_adh)) {
+        if ((new Ownership($this->zdb))->owns($this->login, $id_adh, $this->write)) {
             return true;
         }
 
@@ -117,7 +120,7 @@ final readonly class MembersScope
             $members = [$this->login->id ?? 0];
         }
         if ($parent !== null) {
-            foreach ((new Ownership($this->zdb))->childrenIds($parent) as $child) {
+            foreach ((new Ownership($this->zdb))->childrenIds($parent, $this->write) as $child) {
                 $members[] = $child;
             }
         }

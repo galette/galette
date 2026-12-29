@@ -171,6 +171,51 @@ class RoleResolverTest extends GaletteTestCase
     }
 
     /**
+     * Test a parent who can only see their child is granted what only lets see data
+     */
+    public function testReadOnlyParent(): void
+    {
+        $member_one = $this->getMemberOne();
+        $member_two = $this->getMemberTwo();
+        $child = $this->createMember([
+            'nom_adh'           => 'Doe',
+            'prenom_adh'        => 'Johny',
+            'parents'           => [$member_one->id, $member_two->id],
+            'parents_rights'    => [$member_one->id => '0'],
+            'fingerprint'       => 'FAKER' . $this->seed
+        ]);
+        $owned = $this->getSubject((int)$child->id, []);
+        //plugin1:manage is granted to members on what they own, and is not told to only let see data
+        $catalog = $this->container->get(Permissions::class);
+        $plugins_access = new AccessControl(
+            $catalog,
+            new RoleResolver($this->zdb, new Roles($this->zdb, $catalog)),
+            $this->login
+        );
+
+        $this->logMemberOne();
+        $this->assertTrue($this->access->can('member:read', $child));
+        $this->assertFalse($this->access->can('member:edit', $child));
+        $this->assertTrue($this->access->can('contribution:read', $owned));
+        $this->assertTrue($this->access->can('transaction:read', $owned));
+        $this->assertFalse($plugins_access->can('plugin1:manage', $owned));
+        $this->assertTrue($child->canShow($this->login));
+        $this->assertFalse($child->canEdit($this->login));
+        $this->assertFalse($child->canEditCredentials($this->login));
+        //their own card is not concerned
+        $this->assertTrue($this->access->can('member:edit', $member_one));
+        $this->login->logOut();
+
+        $mdata = $this->dataAdherentTwo();
+        $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
+        $this->assertTrue($this->access->can('member:read', $child));
+        $this->assertTrue($this->access->can('member:edit', $child));
+        $this->assertTrue($plugins_access->can('plugin1:manage', $owned));
+        $this->assertTrue($child->canEdit($this->login));
+        $this->assertTrue($child->canEditCredentials($this->login));
+    }
+
+    /**
      * Test staff and administrators get staff permissions
      */
     public function testStaffAndAdmin(): void

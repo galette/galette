@@ -586,6 +586,26 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
     }
 
     /**
+     * Get what each parent can do: whether they can change the member, by parent identifier
+     *
+     * @return array<int, bool>
+     */
+    public function getParentsRights(): array
+    {
+        return $this->getParentsLinks();
+    }
+
+    /**
+     * Get what each parent can do as it is stored, whatever has been set since
+     *
+     * @return array<int, bool>
+     */
+    public function getStoredParentsRights(): array
+    {
+        return $this->getStoredParentsLinks();
+    }
+
+    /**
      * Get identifiers of the parents of the member as they are stored, whatever has been set since
      *
      * @return list<int>
@@ -951,10 +971,12 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
      * Is member owned by a user: is it their own card, or the one of one of their children?
      *
      * @param Login $login Login instance
+     * @param bool  $write Whether it is about changing something: a parent who can only
+     *                     see the member does not own it then
      */
-    public function isOwnedBy(Login $login): bool
+    public function isOwnedBy(Login $login, bool $write = false): bool
     {
-        return (new Ownership($this->zdb))->ownsMember($login, $this);
+        return (new Ownership($this->zdb))->ownsMember($login, $this, $write);
     }
 
     /**
@@ -1478,7 +1500,13 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
     {
         //only those who manage members can attach a member to parents or children, or detach it; silently ignored
         if (!$this->isGranted('member:manage', $this->current_login)) {
-            unset($values['parents'], $values['parents_sent'], $values['children'], $values['children_sent']);
+            unset(
+                $values['parents'],
+                $values['parents_sent'],
+                $values['parents_rights'],
+                $values['children'],
+                $values['children_sent']
+            );
         }
 
         //Sanitize
@@ -1636,7 +1664,7 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
             !$this->current_login->isGroupManager()
             || $this->current_login->isAdmin()
             || $this->current_login->isStaff()
-            || $this->isOwnedBy($this->current_login)
+            || $this->isOwnedBy($this->current_login, write: true)
         ) {
             return;
         }
@@ -2056,6 +2084,9 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
             //parents set otherwise, as when adding a child, follow the same rules
             $this->checkParents(array_keys($this->parents ?? []), posted: false);
         }
+        if (isset($values['parents_rights'])) {
+            $this->checkParentsRights($values['parents_rights']);
+        }
         if ($children !== null) {
             $this->checkChildren($children);
         }
@@ -2083,6 +2114,34 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
         }
         $this->parents = $links;
         $this->parents_set = true;
+    }
+
+    /**
+     * Set what parents can do: change the member, or only see it
+     *
+     * Parents that are not given keep what they can do; who is not a parent gets nothing.
+     *
+     * @param mixed $values Whether each parent can change the member, by parent identifier
+     */
+    private function checkParentsRights(mixed $values): void
+    {
+        if (!is_array($values)) {
+            return;
+        }
+
+        $links = $this->getParentsLinks();
+        $changed = false;
+        foreach ($values as $id => $can_edit) {
+            $can_edit = in_array($can_edit, [true, 1, '1'], strict: true);
+            if (isset($links[$id]) && $links[$id] !== $can_edit) {
+                $links[$id] = $can_edit;
+                $changed = true;
+            }
+        }
+        if ($changed) {
+            $this->parents = $links;
+            $this->parents_set = true;
+        }
     }
 
     /**
@@ -2385,10 +2444,17 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
         $stored = $this->getStoredParentsLinks();
         $removed = array_keys(array_diff_key($stored, $this->parents));
         $added = array_diff_key($this->parents, $stored);
+        //kept links whose parent can no longer, or can now, change the member
+        $changed = array_diff_assoc(array_intersect_key($this->parents, $stored), $stored);
         if ($removed !== []) {
             $delete = $this->zdb->delete(self::PARENTS_TABLE);
             $delete->where([self::PK => $this->id, 'id_parent' => $removed]);
             $this->zdb->execute($delete);
+        }
+        foreach ($changed as $id => $can_edit) {
+            $update = $this->zdb->update(self::PARENTS_TABLE);
+            $update->set(['can_edit' => $can_edit])->where([self::PK => $this->id, 'id_parent' => $id]);
+            $this->zdb->execute($update);
         }
         foreach ($added as $id => $can_edit) {
             $insert = $this->zdb->insert(self::PARENTS_TABLE);
@@ -2403,7 +2469,7 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
         //as they are read back: links stored in the same second are ordered by parent
         $this->parents = $this->getStoredParentsLinks();
         $this->parents_set = false;
-        return $removed !== [] || $added !== [];
+        return $removed !== [] || $added !== [] || $changed !== [];
     }
 
     /**
@@ -3530,16 +3596,19 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
     /**
      * Set member parents, as they are: check() tells whether the member can be attached to them
      *
-     * @param array<int> $ids Parents identifiers
+     * Parents can change the member, but those who already could not and those given as read only.
+     *
+     * @param array<int> $ids      Parents identifiers
+     * @param array<int> $readonly Those who can only see the member
      *
      * @return $this
      */
-    public function setParents(array $ids): self
+    public function setParents(array $ids, array $readonly = []): self
     {
         $current = $this->getParentsLinks();
         $this->parents = [];
         foreach ($ids as $id) {
-            $this->parents[(int)$id] = $current[(int)$id] ?? true;
+            $this->parents[(int)$id] = !in_array($id, $readonly, strict: false) && ($current[(int)$id] ?? true);
         }
         $this->parents_set = true;
         return $this;

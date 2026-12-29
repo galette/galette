@@ -18,12 +18,21 @@
  #
  # Each row posts a {kind}[] identifier, disabled once removed; {kind}_sent tells
  # the list has been posted, even empty.
+ #
+ # A parent can change the member, or only see it: each row of parents posts
+ # parents_rights[{identifier}], 1 when it can, 0 otherwise.
  #}
+{% set has_rights = kind == 'parents' %}
+{# TRANS: %1$s is the name of a parent #}
+{% set right_label = _T("What %1$s can do") %}
 <div class="family-links{% if locked and rows|length == 0 %} displaynone{% endif %}" data-kind="{{ kind }}">
     <input type="hidden" name="{{ kind }}_sent" value="1" form="{{ form_id }}"/>
-    <div class="ui divided list{% if rows|length == 0 %} displaynone{% endif %}" id="member_{{ kind }}" role="list" aria-labelledby="family_{{ kind }}_title">
+{% if has_rights %}
+    <p class="family-help{% if rows|length == 0 %} displaynone{% endif %}">{{ _T("Every parent sees the profile of the member. Choose what each of them can do.") }}</p>
+{% endif %}
+    <ul class="ui list{% if rows|length == 0 %} displaynone{% endif %}" id="member_{{ kind }}" aria-labelledby="family_{{ kind }}_title">
 {% for row in rows %}
-        <div class="item{% if row.state %} warning{% endif %}" role="listitem" data-linked="{{ row.state == 'added' ? 0 : 1 }}"{% if row.state == 'removed' %} data-removed="1"{% endif %}>
+        <li class="item{% if row.state %} warning{% endif %}" data-linked="{{ row.state == 'added' ? 0 : 1 }}"{% if row.state == 'removed' %} data-removed="1"{% endif %}>
             <div class="content">
                 <a href="{{ url_for("member", {"id": row.id}) }}">{{ row.name }}</a>
                 <input type="hidden" name="{{ kind }}[]" value="{{ row.id }}" form="{{ form_id }}"{% if row.state == 'removed' %} disabled="disabled"{% endif %}/>
@@ -31,6 +40,15 @@
                 <span class="ui mini orange basic label family-state" data-state="added">{{ _Tx("member family", "added") }}</span>
     {% else %}
                 <span class="ui mini orange basic label family-state{% if row.state != 'removed' %} displaynone{% endif %}" data-state="removed">{{ _Tx("member family", "will be detached") }}</span>
+    {% endif %}
+    {% if has_rights %}
+                <div class="family-right{% if row.state == 'removed' %} displaynone{% endif %}">
+                    <label for="parents_right_{{ row.id }}" class="visually-hidden">{{ right_label|format(row.name) }}</label>
+                    <select name="parents_rights[{{ row.id }}]" id="parents_right_{{ row.id }}" form="{{ form_id }}" class="ui compact small dropdown" data-stored="{{ row.stored_can_edit ? 1 : 0 }}"{% if row.state == 'removed' %} disabled="disabled"{% endif %}>
+                        <option value="1"{% if row.can_edit %} selected="selected"{% endif %}>{{ _Tx("member family", "Can edit the profile") }}</option>
+                        <option value="0"{% if not row.can_edit %} selected="selected"{% endif %}>{{ _Tx("member family", "Read only") }}</option>
+                    </select>
+                </div>
     {% endif %}
             </div>
             <div class="actions">
@@ -45,22 +63,31 @@
                 </button>
     {% endif %}
             </div>
-        </div>
+        </li>
 {% endfor %}
-    </div>
+    </ul>
     <template>
-        <div class="item warning" role="listitem" data-linked="0">
+        <li class="item warning" data-linked="0">
             <div class="content">
                 <span class="family-name"></span>
                 <input type="hidden" name="{{ kind }}[]" value="" form="{{ form_id }}"/>
                 <span class="ui mini orange basic label family-state" data-state="added">{{ _Tx("member family", "added") }}</span>
+{% if has_rights %}
+                <div class="family-right">
+                    <label for="parents_right_new" class="visually-hidden">{{ right_label }}</label>
+                    <select name="" id="parents_right_new" form="{{ form_id }}" class="ui compact small dropdown" data-stored="1">
+                        <option value="1" selected="selected">{{ _Tx("member family", "Can edit the profile") }}</option>
+                        <option value="0">{{ _Tx("member family", "Read only") }}</option>
+                    </select>
+                </div>
+{% endif %}
             </div>
             <div class="actions">
                 <button type="button" class="ui mini basic red icon button family-remove" data-label="{{ remove_label }}">
                     <i class="times icon" aria-hidden="true"></i>
                 </button>
             </div>
-        </div>
+        </li>
     </template>
     <div class="fields family-add{% if locked %} displaynone{% endif %}">
         {% include 'components/forms/member_dropdown.html.twig' with {

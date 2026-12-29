@@ -446,6 +446,8 @@ class SeedFixtures extends GaletteTestCase
             ['han.solo', 'leia.organa'],
             array_values(array_map(static fn(Adherent $parent): string => (string)$parent->login, $jacen->getParents()))
         );
+        //the first one can only see the member
+        $this->assertSame([false, true], array_values($jacen->getParentsRights()));
     }
 
     /**

@@ -87,6 +87,15 @@ class MeChildren extends AbstractAction
         /** @var iterable<ArrayObject<string, mixed>> $rows */
         $rows = $this->zdb->execute($select);
         $data = $this->normalizer->normalizeList($rows, $this->login->getAccessLevel(), Me::DUES);
+        //a parent sees each of their children; whether they can change it depends on the link
+        $editable = array_fill_keys(
+            (new Ownership($this->zdb))->childrenIds((int)$this->login->id, write: true),
+            value: true
+        );
+        foreach ($data as &$child) {
+            $child['can_edit'] = isset($editable[$child['id']]);
+        }
+        unset($child);
 
         return $this->listPage(
             response: $response,

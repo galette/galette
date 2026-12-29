@@ -11,6 +11,9 @@
  # Members are named the same way everywhere, as the card names its own member:
  # name and first name, without title.
  #
+ # A parent who can only see the member is told so, to those who manage the
+ # member and to that parent: other parents are not told what one can do.
+ #
  # Those who manage the member change them from windows, see
  # components/forms/family.html.twig: items then show the members the form
  # will post, see elements/js/member_family.js.twig.
@@ -39,7 +42,9 @@
         <span class="header">{{ family.title }}</span>
         <div class="description">
         {%- for row in kept -%}
-            <a href="{{ url_for("member", {"id": row.id}) }}">{{ row.name }}</a>{% if not loop.last %}, {% endif %}
+            <a href="{{ url_for("member", {"id": row.id}) }}">{{ row.name }}</a>
+            {%- if kind == 'parents' and not row.can_edit %} <span class="family-readonly">({{ _Tx("member family", "read only") }})</span>{% endif -%}
+            {% if not loop.last %}, {% endif %}
         {%- endfor -%}
         </div>
     </div>
@@ -55,6 +60,8 @@
 </div>
 {% else %}
     {% if member.hasParent() %}
+        {% set rights = member.getParentsRights() %}
+        {% set tells_rights = member.isManagedBy(login) %}
 <div class="item" id="member_parents">
     <div class="content">
         <span class="header">{{ _T("Parents") }}</span>
@@ -65,6 +72,7 @@
             {%- else -%}
             {{ parent.sname|trim }}
             {%- endif -%}
+            {%- if not rights[parent.id] and (tells_rights or parent.id == login.id) %} <span class="family-readonly">({{ _Tx("member family", "read only") }})</span>{% endif -%}
             {% if not loop.last %}, {% endif %}
         {%- endfor -%}
         </div>

@@ -93,7 +93,7 @@ class RoleResolver implements PermissionResolverInterface
             return true;
         }
 
-        if ($permission->owner && $subject !== null && $this->owns($login, $subject)) {
+        if ($permission->owner && $subject !== null && $this->owns($login, $subject, !$permission->readonly)) {
             return true;
         }
 
@@ -392,15 +392,17 @@ class RoleResolver implements PermissionResolverInterface
      *
      * @param Login $login   Login
      * @param mixed $subject Subject
+     * @param bool  $write   Whether the permission lets change something: children
+     *                       login cannot change are then not owned
      */
-    private function owns(Login $login, mixed $subject): bool
+    private function owns(Login $login, mixed $subject, bool $write): bool
     {
         if ($subject instanceof Adherent) {
-            return $this->ownership->ownsMember($login, $subject);
+            return $this->ownership->ownsMember($login, $subject, $write);
         }
 
         $member_id = $this->getOwnerIdOf($subject);
-        return $member_id !== null && $this->ownership->owns($login, $member_id);
+        return $member_id !== null && $this->ownership->owns($login, $member_id, $write);
     }
 
     /**

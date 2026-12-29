@@ -85,8 +85,11 @@ class PdfController extends AbstractController
         $adh->load($id_adh);
         $can_print = $this->accessControl->can('member:read', $adh)
             && $this->accessControl->can('member:print', $adh);
-        //members print their own cards, and their children ones, only when preferences allow it
-        if (!$can_print && !($this->preferences->pref_card_self && $adh->canEdit($this->login))) {
+        //members print their own cards, and their children ones, only when preferences allow it;
+        //parents do not need to be allowed to change their child
+        $can_self_print = $this->preferences->pref_card_self
+            && ($adh->canEdit($this->login) || $adh->isOwnedBy($this->login));
+        if (!$can_print && !$can_self_print) {
             return $this->redirectWithErrors(
                 response: $response,
                 errors: [_T("You do not have permission for requested URL.")],
@@ -284,7 +287,8 @@ class PdfController extends AbstractController
     {
         $adh = $this->factory->make(Adherent::class, ['args' => $id_adh, 'deps' => ['dynamics' => true]]);
 
-        if ($id_adh !== null && !$adh->canEdit($this->login)) {
+        //parents do not need to be allowed to change their child
+        if ($id_adh !== null && !$adh->canEdit($this->login) && !$adh->isOwnedBy($this->login)) {
             return $this->redirectWithErrors(
                 response: $response,
                 errors: [_T("You do not have permission for requested URL.")],

@@ -99,6 +99,17 @@ class MeChildren extends GaletteApiTestCase
         $this->assertSame(['total' => 3, 'page' => 1, 'per_page' => 20], $body['meta']);
         $this->assertSame('Hoarau', $body['data'][1]['name']);
         $this->assertSame('Anne', $body['data'][1]['surname']);
+        //each child tells whether the token owner can change it
+        $this->assertSame([true, true, true], array_column($body['data'], 'can_edit'));
+        $update = $this->zdb->update(Adherent::PARENTS_TABLE);
+        $update->set(['can_edit' => false])->where([Adherent::PK => (int)$anne->id, 'id_parent' => (int)$parent->id]);
+        $this->zdb->execute($update);
+        $this->assertSame(
+            [true, false, true],
+            array_column($this->decode($this->apiRequest('/me/children', $token))['data'], 'can_edit')
+        );
+        $update->set(['can_edit' => true]);
+        $this->zdb->execute($update);
         //parents are always told
         $this->assertSame([['id' => (int)$parent->id]], $body['data'][1]['parents']);
         $this->attach($anne, (int)$zoe->id);

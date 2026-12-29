@@ -50,10 +50,25 @@
    Family of a member
 ---------------------*/
 .family-links {
+    & > .family-help {
+        margin: 0 0 @relativeMini;
+        color: @mutedTextColor;
+    }
+    & > .ui.list {
+        margin-left: 0;
+    }
+    /* one band for each member: its name goes with what is on its right */
     & > .ui.list > .item {
         display: flex;
         align-items: center;
         gap: @relativeMini;
+        margin-bottom: @relativeMini;
+        padding: @relativeMini @relativeMini @relativeMini @relativeSmall;
+        border-radius: @defaultBorderRadius;
+        background: @transparentBlack;
+        &:last-child {
+            margin-bottom: 0;
+        }
         /* a name and its state, not a sentence */
         & > .content {
             flex: 1 1 auto;
@@ -62,8 +77,17 @@
             align-items: center;
             gap: @relativeMini;
         }
+        /* what a parent can do, on the right of its name */
+        & > .content > .family-right {
+            margin-left: auto;
+        }
         & > .actions {
             flex: 0 0 auto;
+        }
+        /* no bullet; what is left keeps the list a list for Safari, which forgets it once unstyled */
+        &::before {
+            content: "\200B";
+            margin-left: 0;
         }
         &::after {
             content: none;

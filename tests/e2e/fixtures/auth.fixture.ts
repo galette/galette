@@ -17,7 +17,8 @@ export type UserRole =
   | 'groupManager'
   | 'otherGroupManager'
   | 'treasury'
-  | 'groupSecretary';
+  | 'groupSecretary'
+  | 'readOnlyParent';
 
 /**
  * Role credentials mapping
@@ -53,6 +54,10 @@ export const ROLE_CREDENTIALS: Record<UserRole, { login: string; password: strin
   },
   groupSecretary: {
     login: 'sally.ragdoll', // "Secrétariat de groupe" role, for Les Âmes Errantes only
+    password: 'Biscuit-E2E-42!',
+  },
+  readOnlyParent: {
+    login: 'han.solo', // parent of Jacen Solo, who can only see it
     password: 'Biscuit-E2E-42!',
   },
 };

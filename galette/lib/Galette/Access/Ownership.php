@@ -22,6 +22,8 @@ use Laminas\Db\Sql\Select;
  * Members a user owns: themselves, and their children.
  *
  * This is the only place that knows how a child is attached to a parent.
+ * Each link tells whether the parent can change their child: when it is
+ * about changing something, only those children are owned.
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
@@ -41,8 +43,10 @@ final readonly class Ownership
      *
      * @param Login $login     Login
      * @param int   $member_id Member identifier
+     * @param bool  $write     Whether it is about changing something: children login
+     *                         cannot change are then not owned
      */
-    public function owns(Login $login, int $member_id): bool
+    public function owns(Login $login, int $member_id, bool $write = false): bool
     {
         $login_id = (int)$login->id;
         if ($login_id <= 0 || $member_id <= 0) {
@@ -52,7 +56,7 @@ final readonly class Ownership
             return true;
         }
 
-        $select = $this->childrenOf($login_id);
+        $select = $this->childrenOf($login_id, $write);
         $select->where([Adherent::PK => $member_id]);
         return $this->zdb->execute($select)->count() > 0;
     }
@@ -65,8 +69,10 @@ final readonly class Ownership
      *
      * @param Login    $login  Login
      * @param Adherent $member Member
+     * @param bool     $write  Whether it is about changing something: children login
+     *                         cannot change are then not owned
      */
-    public function ownsMember(Login $login, Adherent $member): bool
+    public function ownsMember(Login $login, Adherent $member, bool $write = false): bool
     {
         $login_id = (int)$login->id;
         if ($login_id <= 0) {
@@ -75,7 +81,8 @@ final readonly class Ownership
         if ($member->id !== null && (int)$member->id === $login_id) {
             return true;
         }
-        return in_array($login_id, $member->getParentIds(), strict: true);
+        $rights = $member->getParentsRights();
+        return isset($rights[$login_id]) && (!$write || $rights[$login_id]);
     }
 
     /**
@@ -97,14 +104,15 @@ final readonly class Ownership
     /**
      * Get identifiers of the children of a member
      *
-     * @param int $parent_id Parent identifier
+     * @param int  $parent_id Parent identifier
+     * @param bool $write     Only those the parent can change
      *
      * @return array<int>
      */
-    public function childrenIds(int $parent_id): array
+    public function childrenIds(int $parent_id, bool $write = false): array
     {
         $ids = [];
-        foreach ($this->zdb->execute($this->childrenOf($parent_id)) as $row) {
+        foreach ($this->zdb->execute($this->childrenOf($parent_id, $write)) as $row) {
             $ids[] = (int)$row->{Adherent::PK};
         }
         return $ids;
@@ -113,12 +121,16 @@ final readonly class Ownership
     /**
      * Identifiers of the children of a member, to use as a subquery
      *
-     * @param int $parent_id Parent identifier
+     * @param int  $parent_id Parent identifier
+     * @param bool $write     Only those the parent can change
      */
-    public function childrenOf(int $parent_id): Select
+    public function childrenOf(int $parent_id, bool $write = false): Select
     {
         $select = $this->zdb->select(Adherent::PARENTS_TABLE, 'children');
         $select->columns([Adherent::PK])->where(['children.id_parent' => $parent_id]);
+        if ($write) {
+            $select->where(['children.can_edit' => true]);
+        }
         return $select;
     }
 

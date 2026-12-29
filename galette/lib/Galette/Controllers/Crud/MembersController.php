@@ -1602,7 +1602,11 @@ class MembersController extends CrudController
             'show_family'           => true,
             'members'               => $this->getFamilyDropdownParams($member, parents: true),
             'children_candidates'   => $this->getFamilyDropdownParams($member, parents: false),
-            'parents_rows'          => $this->getFamilyRows($member->getParentIds(), $member->getStoredParentIds()),
+            'parents_rows'          => $this->getFamilyRows(
+                $member->getParentIds(),
+                $member->getStoredParentIds(),
+                ['can_edit' => $member->getParentsRights(), 'stored_can_edit' => $member->getStoredParentsRights()]
+            ),
             'children_rows'         => $this->getFamilyRows($member->getChildrenIds(), $member->getStoredChildrenIds())
         ];
     }
@@ -1611,18 +1615,20 @@ class MembersController extends CrudController
      * Get parents or children to list in the form: stored ones, and those a submission displayed again
      * or a duplication adds; "removed" ones are stored, and were not posted
      *
-     * @param list<int> $current Identifiers of members, as they are set
-     * @param list<int> $stored  Identifiers of members, as they are stored
+     * @param list<int>                      $current Identifiers of members, as they are set
+     * @param list<int>                      $stored  Identifiers of members, as they are stored
+     * @param array<string, array<int,bool>> $rights  What parents can do, as it is set (can_edit) and
+     *                                                as it is stored (stored_can_edit); none for children
      *
-     * @return list<array{id: int, name: string, state: ?string}>
+     * @return list<array{id: int, name: string, state: ?string, can_edit?: bool, stored_can_edit?: bool}>
      */
-    private function getFamilyRows(array $current, array $stored): array
+    private function getFamilyRows(array $current, array $stored, array $rights = []): array
     {
         $ids = array_values(array_unique([...$stored, ...$current]));
         $names = Adherent::getSNames($this->zdb, $ids);
         $rows = [];
         foreach ($ids as $id) {
-            $rows[] = [
+            $row = [
                 'id'    => $id,
                 'name'  => trim($names[$id] ?? '#' . $id),
                 'state' => match (true) {
@@ -1631,6 +1637,12 @@ class MembersController extends CrudController
                     default => null
                 }
             ];
+            if ($rights !== []) {
+                //a parent can change the member unless told otherwise
+                $row['stored_can_edit'] = $rights['stored_can_edit'][$id] ?? true;
+                $row['can_edit'] = $rights['can_edit'][$id] ?? $row['stored_can_edit'];
+            }
+            $rows[] = $row;
         }
         return $rows;
     }

@@ -47,7 +47,7 @@ class EmailConfirmation
     }
 
     /**
-     * Can logged-in user confirm the address of a member: their own, or the one of their children?
+     * Can logged-in user confirm the address of a member: their own, or the one of the children they can change?
      *
      * @param Adherent $member Member
      */
@@ -55,7 +55,7 @@ class EmailConfirmation
     {
         return $member->id !== null
             && $this->preferences->pref_mail_method > GaletteMail::METHOD_DISABLED
-            && $member->isOwnedBy($this->login);
+            && $member->isOwnedBy($this->login, write: true);
     }
 
     /**

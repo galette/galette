@@ -19,6 +19,7 @@ New features
 - Caches can be inspected and cleared from the advanced configuration, or with the cache:clear command
 - Emergency tab in the advanced configuration, to sign everybody out or revoke every API access; the sessions:close and api:token:revoke commands do the same
 - Members can be attached to several parents: managers choose them from the form of the member, or attach children from the form of a parent; CSV files, the API and webhooks give parents as a list
+- Each parent can change their child, or only see it: managers choose it for each parent
 
 Improvements
 

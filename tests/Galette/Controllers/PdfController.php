@@ -888,6 +888,48 @@ class PdfController extends GaletteRoutingTestCase
     }
 
     /**
+     * Parents who can only see their child still print its card and its adhesion form
+     */
+    public function testReadOnlyParentPrints(): void
+    {
+        $member_one = $this->getMemberOne();
+        $member_two = $this->getMemberTwo();
+        $child = $this->createMember([
+            'nom_adh'           => 'Doe',
+            'prenom_adh'        => 'Johny',
+            'parents'           => [$member_one->id, $member_two->id],
+            'parents_rights'    => [$member_one->id => '0'],
+            'bool_exempt_adh'   => true,
+            'fingerprint'       => 'FAKER' . $this->seed
+        ]);
+        $arguments = [\Galette\Entity\Adherent::PK => (string)$child->id];
+
+        $mdata = $this->dataAdherentOne();
+        $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
+        $this->assertFalse($child->canEdit($this->login));
+        foreach (['adhesionForm', 'pdf-members-cards'] as $route_name) {
+            $test_response = $this->app->handle($this->createRequest($route_name, $arguments));
+            $this->assertSame(200, $test_response->getStatusCode(), $route_name);
+            $this->assertMatchesRegularExpression($this->is_pdf_regexp, (string)$test_response->getBody(), $route_name);
+        }
+        $this->expectFlashData([]);
+
+        //members print cards only when preferences allow it
+        $this->preferences->pref_card_self = false;
+        try {
+            $test_response = $this->app->handle($this->createRequest('pdf-members-cards', $arguments));
+            $this->expectRedirect(
+                $test_response,
+                $this->routeparser->urlFor('me'),
+                ['error_detected' => ['You do not have permission for requested URL.']]
+            );
+        } finally {
+            $this->preferences->pref_card_self = true;
+        }
+        $this->login->logout();
+    }
+
+    /**
      * Test attendanceSheet
      */
     public function testAttendanceSheet(): void

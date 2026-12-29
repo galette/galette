@@ -144,6 +144,8 @@ paths:
         As on the token owner card, `due_date` and `due_free` are always sent, even when
         the configuration of the instance hides them: members see the state of the dues
         of their children on their cards.
+
+        `can_edit` tells whether the token owner can change each child, or only see it.
       parameters:
         - $ref: '#/components/parameters/page'
         - $ref: '#/components/parameters/per_page'
@@ -1145,6 +1147,11 @@ components:
           description: |
             Members this one is attached to, the one attached first comes first;
             empty when it has no parent
+        can_edit:
+          type: boolean
+          description: |
+            Only in the list of the children of the token owner: whether the token owner
+            can change this member, or only see it
 
     Contribution:
       type: object
