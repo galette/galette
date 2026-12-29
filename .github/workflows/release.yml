@@ -18,10 +18,14 @@ name: Release
 #     docker    the Docker repository is asked for its own release
 #     roadmap   the Done cards of the version go to Released
 #   announce  toots and discussion (announce.yml)
+#   next      the next patch version is opened: milestone, roadmap version and
+#             card. Last, and in its own job: a failure here stops nothing. Its
+#             changelog section comes from `git galette release`.
 #
 # Every step can run again, alone or with those after it: run the workflow by
 # hand with the version and the step to start from. What is done already is
-# recognised and left alone. The advisories one, last of the list, runs alone.
+# recognised and left alone. The last two of the list, advisories and next, run
+# alone.
 #
 # Read from the tagged commit, like every workflow a tag starts: it has to be
 # on the maintenance branch and on develop.
@@ -47,9 +51,10 @@ on:
           - roadmap
           - announce
           - advisories
+          - next
         default: build
       announce-dry-run:
-        description: 'Compose the announcement and count the advisories, publish neither'
+        description: 'Compose the announcement, count the advisories, tell the next version: nothing is written there'
         type: boolean
         default: false
 
@@ -83,7 +88,7 @@ jobs:
             echo "::error::'${VERSION}' is not an X.Y.Z version"
             exit 1
           fi
-          steps=(build doc release site docker roadmap announce advisories)
+          steps=(build doc release site docker roadmap announce advisories next)
           start=''
           for i in "${!steps[@]}"; do
             [[ "${steps[$i]}" == "$FROM" ]] && start=$i
@@ -285,6 +290,57 @@ jobs:
       version: ${{ needs.plan.outputs.version }}
       dry-run: ${{ inputs.announce-dry-run || vars.RELEASE_REHEARSAL == 'true' }}
     secrets: inherit
+
+  # After the announcement, whatever became of it. Only the milestones need the
+  # workflow token; the roadmap is the release bot's.
+  next:
+    name: Next version
+    needs: [plan, publish, announce]
+    if: >-
+      !cancelled() && needs.plan.result == 'success'
+      && (fromJSON(needs.plan.outputs.start) == 8
+          || (fromJSON(needs.plan.outputs.start) <= 6
+              && (needs.publish.result == 'success'
+                  || (needs.publish.result == 'skipped' && fromJSON(needs.plan.outputs.start) == 6))))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    env:
+      VERSION: ${{ needs.plan.outputs.version }}
+      OWNER: ${{ github.repository_owner }}
+      REHEARSAL: ${{ vars.RELEASE_REHEARSAL || 'false' }}
+      PROJECT_NUMBER: ${{ vars.RELEASE_PROJECT_NUMBER || '5' }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Mint a release bot token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.RELEASE_BOT_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ vars.RELEASE_WEBSITE_REPO || 'website' }}
+          permission-organization-projects: write
+
+      - name: Open the next version
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          ISSUES_TOKEN: ${{ github.token }}
+          NEXT_DRY_RUN: ${{ inputs.announce-dry-run || 'false' }}
+        run: bash .github/release/publish.sh next
+
+      - name: Say what to run again
+        if: failure()
+        run: |
+          message="the next version is not completely opened. Once fixed: gh workflow run release.yml --repo ${GITHUB_REPOSITORY} --ref <maintenance branch> -f version=${VERSION} -f from-step=next"
+          echo "::error::${message}"
+          echo "**${message}**" >> "$GITHUB_STEP_SUMMARY"
 
   # Red once everything else is done: neither the release nor its announcement
   # wait for the advisories, but somebody has to look at them.
