@@ -104,12 +104,17 @@ class MembersCsv extends CsvOut
             $members_list = [];
         }
         $ids = array_map(fn($member) => (int)$member->{Adherent::PK}, $members_list);
-        $members_groups = $this->getMembersGroups($ids, $groups_fields);
+        $members_lists = $this->getMembersLists(
+            ids: $ids,
+            groups_fields: $groups_fields,
+            export_fields: $export_fields,
+            labels: $labels
+        );
         $members_dynamics = $fieldset->getValuesFor('adh', $ids, array_keys($dynamic_fields));
 
         $dynamic_columns = $this->getDynamicColumns($dynamic_fields, $members_dynamics, $labels);
 
-        $columns = [...$fields, ...array_keys($groups_fields), ...array_keys($dynamic_columns)];
+        $columns = [...$fields, ...array_keys($members_lists), ...array_keys($dynamic_columns)];
 
         $statuses = $this->status->getList();
 
@@ -119,11 +124,8 @@ class MembersCsv extends CsvOut
         foreach ($members_list as &$member) {
             $this->setExportedValues(member: $member, statuses: $statuses, titles: $titles);
 
-            foreach (array_keys($groups_fields) as $k) {
-                $member->$k = implode(
-                    CsvIn::GROUPS_SEPARATOR,
-                    $members_groups[$k][(int)$member->{Adherent::PK}] ?? []
-                );
+            foreach ($members_lists as $k => $values) {
+                $member->$k = implode(CsvIn::GROUPS_SEPARATOR, $values[(int)$member->{Adherent::PK}] ?? []);
             }
 
             foreach ($dynamic_columns as $k => [$field, $pos]) {
@@ -184,12 +186,9 @@ class MembersCsv extends CsvOut
         // fields visibility
         $fc = $this->fields_config;
         $visibles = $fc->getVisibilities();
-        //hack for id_adh and parent_id
-        $hacks = ['id_adh', 'parent_id'];
-        foreach ($hacks as $hack) {
-            if ($visibles[$hack] == FieldsConfig::NOBODY) {
-                $visibles[$hack] = FieldsConfig::MANAGER;
-            }
+        //the identifier links exported rows to others
+        if ($visibles['id_adh'] == FieldsConfig::NOBODY) {
+            $visibles['id_adh'] = FieldsConfig::MANAGER;
         }
         $access_level = $this->login->getAccessLevel();
         $fields = [];
@@ -238,6 +237,74 @@ class MembersCsv extends CsvOut
             $labels[] = $label;
         }
         return $groups_fields;
+    }
+
+    /**
+     * Get values of pseudo fields that hold a list: groups, then parents
+     *
+     * @param array<int>            $ids           Members ids
+     * @param array<string, string> $groups_fields Groups pseudo fields and their table
+     * @param mixed                 $export_fields Fields to export from local configuration
+     * @param array<string>         $labels        Columns labels
+     *
+     * @return array<string, array<int, array<int|string>>> Values per pseudo field and member id
+     */
+    private function getMembersLists(array $ids, array $groups_fields, mixed $export_fields, array &$labels): array
+    {
+        $members_lists = array_replace(
+            array_fill_keys(array_keys($groups_fields), []),
+            $this->getMembersGroups($ids, $groups_fields)
+        );
+        if ($this->exportsParents($export_fields)) {
+            $labels[] = _T('Parents');
+            $members_lists[CsvIn::PARENTS_FIELD] = $this->getMembersParents($ids);
+        }
+        return $members_lists;
+    }
+
+    /**
+     * Is the parents pseudo field exported? Same name and format as import.
+     *
+     * It follows the visibility of the field that names parents in fields configuration;
+     * as the identifier, it is kept for those who manage members when nobody can see it.
+     *
+     * @param mixed $export_fields Fields to export from local configuration; parent_id is the former name
+     */
+    private function exportsParents(mixed $export_fields): bool
+    {
+        $visibility = (int)$this->fields_config->getVisibilities()['parent_id'];
+        if ($visibility === FieldsConfig::NOBODY) {
+            $visibility = FieldsConfig::MANAGER;
+        }
+        return FieldsConfig::isGranted($visibility, $this->login->getAccessLevel())
+            && (
+                !$this->isNotExported($export_fields, CsvIn::PARENTS_FIELD)
+                || !$this->isNotExported($export_fields, 'parent_id')
+            );
+    }
+
+    /**
+     * Get identifiers of the parents of members, the one attached first comes first
+     *
+     * @param array<int> $ids Members ids
+     *
+     * @return array<int, list<int>> Parents identifiers per member id
+     */
+    private function getMembersParents(array $ids): array
+    {
+        $members_parents = [];
+        if (count($ids) === 0) {
+            return $members_parents;
+        }
+
+        $select = $this->zdb->select(Adherent::PARENTS_TABLE);
+        $select->columns([Adherent::PK, 'id_parent'])
+            ->where([Adherent::PK => $ids])
+            ->order(['creation_date ASC', 'id_parent ASC']);
+        foreach ($this->zdb->execute($select) as $row) {
+            $members_parents[(int)$row->{Adherent::PK}][] = (int)$row->id_parent;
+        }
+        return $members_parents;
     }
 
     /**

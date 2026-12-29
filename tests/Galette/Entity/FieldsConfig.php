@@ -503,7 +503,8 @@ class FieldsConfig extends GaletteTestCase
         $this->assertCount(10, $elements['fieldsets'][2]->elements);
         $this->assertTrue(isset($elements['fieldsets'][2]->elements['info_adh']));
 
-        $this->assertCount(1, $elements['hiddens']);
+        //parents are not a field of the form anymore
+        $this->assertSame([], $elements['hiddens']);
 
         $user_login = $this->getMockBuilder(\Galette\Core\Login::class)
             ->setConstructorArgs([$this->zdb, new \Galette\Core\I18n()])
@@ -536,7 +537,8 @@ class FieldsConfig extends GaletteTestCase
         $pass  = $elements['fieldsets'][2]->elements['mdp_adh'];
         $this->assertTrue($pass->required);
 
-        $this->assertCount(1, $elements['hiddens']);
+        //parents are not a field of the form anymore
+        $this->assertSame([], $elements['hiddens']);
 
         //form elements for self subscription
         $no_login = $this->getMockBuilder(\Galette\Core\Login::class)
@@ -563,7 +565,8 @@ class FieldsConfig extends GaletteTestCase
         $this->assertCount(4, $elements['fieldsets'][2]->elements);
         $this->assertFalse(isset($elements['fieldsets'][2]->elements['info_adh']));
 
-        $this->assertCount(1, $elements['hiddens']);
+        //parents are not a field of the form anymore
+        $this->assertSame([], $elements['hiddens']);
     }
 
     /**

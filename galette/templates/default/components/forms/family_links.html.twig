@@ -1,0 +1,79 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+
+{#
+ # Members the member is linked to, one row each: its parents, or its children;
+ # see components/forms/roles.html.twig.
+ #
+ # - kind: "parents" or "children", also the name of what is posted;
+ # - rows: linked members, see MembersController::getFamilyRows(). A submission displayed
+ #   again, or a duplicated member, marks them as "added" or "removed";
+ # - locked: members are attached on a single level, so none can be added while
+ #   the other list has members;
+ # - form_id: the form the list is posted with, wherever the list is in the page;
+ # - candidates: members proposed, see components/forms/member_dropdown.html.twig.
+ #
+ # Each row posts a {kind}[] identifier, disabled once removed; {kind}_sent tells
+ # the list has been posted, even empty.
+ #}
+<div class="family-links{% if locked and rows|length == 0 %} displaynone{% endif %}" data-kind="{{ kind }}">
+    <input type="hidden" name="{{ kind }}_sent" value="1" form="{{ form_id }}"/>
+    <div class="ui divided list{% if rows|length == 0 %} displaynone{% endif %}" id="member_{{ kind }}" role="list" aria-labelledby="family_{{ kind }}_title">
+{% for row in rows %}
+        <div class="item{% if row.state %} warning{% endif %}" role="listitem" data-linked="{{ row.state == 'added' ? 0 : 1 }}"{% if row.state == 'removed' %} data-removed="1"{% endif %}>
+            <div class="content">
+                <a href="{{ url_for("member", {"id": row.id}) }}">{{ row.name }}</a>
+                <input type="hidden" name="{{ kind }}[]" value="{{ row.id }}" form="{{ form_id }}"{% if row.state == 'removed' %} disabled="disabled"{% endif %}/>
+    {% if row.state == 'added' %}
+                <span class="ui mini orange basic label family-state" data-state="added">{{ _Tx("member family", "added") }}</span>
+    {% else %}
+                <span class="ui mini orange basic label family-state{% if row.state != 'removed' %} displaynone{% endif %}" data-state="removed">{{ _Tx("member family", "will be detached") }}</span>
+    {% endif %}
+            </div>
+            <div class="actions">
+                <button type="button" class="ui mini basic red icon button family-remove{% if row.state == 'removed' %} displaynone{% endif %}" aria-label="{{ remove_label|format(row.name) }}">
+                    <i class="times icon" aria-hidden="true"></i>
+                </button>
+    {% if row.state != 'added' %}
+                <button type="button" class="ui mini basic labeled icon button family-undo{% if row.state != 'removed' %} displaynone{% endif %}">
+                    <i class="undo icon" aria-hidden="true"></i>
+                    {{ _T("Cancel") }}
+                    <span class="visually-hidden">({{ undo_label|format(row.name) }})</span>
+                </button>
+    {% endif %}
+            </div>
+        </div>
+{% endfor %}
+    </div>
+    <template>
+        <div class="item warning" role="listitem" data-linked="0">
+            <div class="content">
+                <span class="family-name"></span>
+                <input type="hidden" name="{{ kind }}[]" value="" form="{{ form_id }}"/>
+                <span class="ui mini orange basic label family-state" data-state="added">{{ _Tx("member family", "added") }}</span>
+            </div>
+            <div class="actions">
+                <button type="button" class="ui mini basic red icon button family-remove" data-label="{{ remove_label }}">
+                    <i class="times icon" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+    </template>
+    <div class="fields family-add{% if locked %} displaynone{% endif %}">
+        {% include 'components/forms/member_dropdown.html.twig' with {
+            'id': dropdown_id,
+            'label': add_label,
+            'value': null,
+            'placeholder': _T("Search for name or ID"),
+            'component_class': 'twelve wide field',
+            'members': candidates
+        } %}
+        <div class="four wide field">
+            <label aria-hidden="true">&nbsp;</label>
+            <button type="button" class="ui fluid button family-add-btn">{{ _T("Add") }}</button>
+        </div>
+    </div>
+</div>

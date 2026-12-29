@@ -1343,8 +1343,7 @@ class Contribution extends GaletteTestCase
         $child_data = [
             'nom_adh'       => 'Doe',
             'prenom_adh'    => 'Johny',
-            'parent_id'     => $member->id,
-            'attach'        => true,
+            'parents'       => [$member->id],
             'login_adh'     => 'child.johny.doe',
             'fingerprint' => 'FAKER' . $this->seed
         ];
@@ -1380,8 +1379,7 @@ class Contribution extends GaletteTestCase
         $this->assertTrue($child->load($cid));
 
         $this->assertSame($child_data['nom_adh'], $child->name);
-        $this->assertInstanceOf(\Galette\Entity\Adherent::class, $child->parent);
-        $this->assertSame($member->id, $child->parent->id);
+        $this->assertSame([$member->id], $child->getParentIds());
         $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
 
         $mdata = $this->dataAdherentOne();

@@ -1045,7 +1045,7 @@ components:
       description: |
         Only fields the token owner is allowed to see are sent, as configured on the
         "Core fields" page of the instance; the password never is.
-      required: [id, parent]
+      required: [id, parents]
       additionalProperties: false
       properties:
         id:
@@ -1132,9 +1132,19 @@ components:
           type: [string, 'null']
           format: date
           description: End of the membership
-        parent:
-          type: [integer, 'null']
-          description: Parent member identifier
+        parents:
+          type: array
+          items:
+            type: object
+            required: [id]
+            additionalProperties: false
+            properties:
+              id:
+                type: integer
+                description: Identifier of the parent
+          description: |
+            Members this one is attached to, the one attached first comes first;
+            empty when it has no parent
 
     Contribution:
       type: object

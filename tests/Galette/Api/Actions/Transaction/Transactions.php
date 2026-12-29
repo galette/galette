@@ -109,10 +109,13 @@ class Transactions extends GaletteApiTestCase
         $body = $this->decode($this->apiRequest('/transactions', $token));
         $this->assertSame([(int)$own->id], $this->getIds($body));
 
-        $this->zdb->dbal->update(
-            PREFIX_DB . Adherent::TABLE,
-            ['parent_id' => (int)$parent->id],
-            [Adherent::PK => (int)$child->id]
+        $this->zdb->dbal->insert(
+            PREFIX_DB . Adherent::PARENTS_TABLE,
+            [
+                Adherent::PK => (int)$child->id,
+                'id_parent' => (int)$parent->id,
+                'creation_date' => date('Y-m-d H:i:s')
+            ]
         );
         $body = $this->decode($this->apiRequest('/transactions', $token));
         $this->assertSame([(int)$of_child->id, (int)$own->id], $this->getIds($body));

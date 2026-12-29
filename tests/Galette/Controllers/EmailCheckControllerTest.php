@@ -323,8 +323,7 @@ class EmailCheckControllerTest extends GaletteRoutingTestCase
         $child = $this->createMember([
             'nom_adh' => 'Doe',
             'prenom_adh' => 'Johny',
-            'parent_id' => $this->member->id,
-            'attach' => true,
+            'parents' => [$this->member->id],
             'login_adh' => 'child.johny.doe',
             'fingerprint' => 'FAKER' . $this->seed
         ]);

@@ -45,3 +45,56 @@
         max-height: 37em;
     }
 }
+
+/*--------------------
+   Family of a member
+---------------------*/
+.family-links {
+    & > .ui.list > .item {
+        display: flex;
+        align-items: center;
+        gap: @relativeMini;
+        /* a name and its state, not a sentence */
+        & > .content {
+            flex: 1 1 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: @relativeMini;
+        }
+        & > .actions {
+            flex: 0 0 auto;
+        }
+        &::after {
+            content: none;
+        }
+    }
+    & > .fields.family-add {
+        margin-bottom: 0;
+    }
+}
+/* in the card of a member: lists that are empty are hidden, and leave no line behind */
+.ui.divided.list > .item.family-manage {
+    border-top: none;
+    & > .ui.button {
+        margin-bottom: @relative3px;
+    }
+}
+.ui.divided.list > .item.family-summary.displaynone:first-child {
+    & + .item {
+        border-top: none;
+        padding-top: 0;
+    }
+    & + .item.displaynone + .item {
+        padding-top: 0;
+    }
+}
+#member_family_status > .message {
+    margin-top: @relativeLarge;
+}
+@media only screen and (max-width: @largestMobileScreen) {
+    /* stands for a label beside the dropdown: nothing to align with once stacked */
+    .family-links .family-add label[aria-hidden="true"] {
+        display: none;
+    }
+}

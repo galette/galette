@@ -169,12 +169,6 @@ class CoreSchema
             ->string('lieu_naissance', 255, nullable: true)
             ->longText('gpgid', nullable: true)
             ->string('fingerprint', 255, nullable: true)
-            ->reference(
-                name: 'parent_id',
-                table: 'adherents',
-                column: 'id_adh',
-                nullable: true
-            )
             ->string('num_adh', 255, nullable: true)
             ->string(
                 name: 'dedup_key',
@@ -200,6 +194,25 @@ class CoreSchema
             ->string('type', 250)
             ->string('url', 255, nullable: true)
             ->index(['type'], pgsql: 'galette_socials_idx');
+
+        //parents of members, all equal; the oldest link comes first
+        $this->table('members_parents')
+            ->reference(
+                name: 'id_adh',
+                table: 'adherents',
+                column: 'id_adh',
+                on_delete: ReferentialAction::CASCADE
+            )
+            ->reference(
+                name: 'id_parent',
+                table: 'adherents',
+                column: 'id_adh',
+                on_delete: ReferentialAction::CASCADE
+            )
+            ->boolean('can_edit', default: true)
+            ->datetime('creation_date')
+            ->primary('id_adh', 'id_parent')
+            ->index(['id_parent'], pgsql: 'galette_members_parents_id_parent_idx');
 
         //geographic positions, of members and of plugins objects
         $this->table('positions')

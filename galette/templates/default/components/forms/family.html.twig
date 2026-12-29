@@ -1,0 +1,75 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+
+{#
+ # Windows those who manage the member change its parents and its children from,
+ # see components/forms/family_links.html.twig; elements/member_family.html.twig
+ # shows both lists and opens the windows.
+ #
+ # A window is moved out of the form once shown: what it posts names the form,
+ # form_id.
+ #}
+{% set has_parents = parents_rows|filter(r => r.state != 'removed')|length > 0 %}
+{% set has_children = children_rows|filter(r => r.state != 'removed')|length > 0 %}
+{% set parents_title = _T("Parents") %}
+{% set children_title = _T("Children") %}
+{% if member.id %}
+    {# TRANS: %1$s is the name of a member #}
+    {% set parents_title = _T("Parents of %1$s")|format(member.sname|trim) %}
+    {# TRANS: %1$s is the name of a member #}
+    {% set children_title = _T("Children of %1$s")|format(member.sname|trim) %}
+{% endif %}
+{% set families = {
+    parents: {
+        title: parents_title,
+        rows: parents_rows,
+        locked: has_children,
+        dropdown_id: 'parent_add',
+        add_label: _T("Attach to a parent"),
+        remove_label: _T("Detach from %1$s"),
+        undo_label: _T("Stay attached to %1$s"),
+        candidates: members
+    },
+    children: {
+        title: children_title,
+        rows: children_rows,
+        locked: has_parents,
+        dropdown_id: 'child_add',
+        add_label: _T("Attach a child"),
+        remove_label: _T("Detach %1$s"),
+        undo_label: _T("Keep %1$s attached"),
+        candidates: children_candidates
+    }
+} %}
+{% for kind, family in families %}
+<div class="ui small modal" id="family_{{ kind }}_modal" aria-labelledby="family_{{ kind }}_title">
+    <div class="header" id="family_{{ kind }}_title">{{ family.title }}</div>
+    <div class="content">
+        <div class="ui form">
+            {% include "components/forms/family_links.html.twig" with {
+                kind: kind,
+                form_id: form_id,
+                rows: family.rows,
+                locked: family.locked,
+                dropdown_id: family.dropdown_id,
+                add_label: family.add_label,
+                remove_label: family.remove_label,
+                undo_label: family.undo_label,
+                candidates: family.candidates
+            } only %}
+        </div>
+    </div>
+    <div class="actions">
+        <button type="button" class="ui approve button">{{ _T("Close") }}</button>
+    </div>
+</div>
+{% endfor %}
+<div id="member_family_status" aria-live="polite">
+    <div class="ui small visible warning message displaynone">
+        <i class="info circle icon" aria-hidden="true"></i>
+        {{ _T("Parents or children have been modified. Don't forget to save your changes.") }}
+    </div>
+</div>

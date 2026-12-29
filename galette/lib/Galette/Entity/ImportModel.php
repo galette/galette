@@ -15,6 +15,7 @@ use Safe\DateTime;
 use Exception;
 use Galette\Core\Db;
 use Galette\Core\Galette;
+use Galette\IO\CsvIn;
 use Throwable;
 use Galette\Core\Logs;
 use Laminas\Db\Adapter\Adapter;
@@ -76,6 +77,13 @@ class ImportModel
             $this->fields = unserialize($r->model_fields);
         } else {
             $this->fields = Galette::jsonDecode($r->model_fields);
+        }
+        if (is_array($this->fields)) {
+            //models made when a member had a single parent name the column parent_id
+            $this->fields = array_map(
+                static fn(mixed $field): mixed => $field === 'parent_id' ? CsvIn::PARENTS_FIELD : $field,
+                $this->fields
+            );
         }
         $this->creation_date = $r->model_creation_date;
     }

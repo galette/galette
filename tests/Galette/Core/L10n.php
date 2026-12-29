@@ -146,6 +146,8 @@ class L10n extends GaletteTestCase
     {
         $l10n_table = PREFIX_DB . \Galette\Core\L10n::TABLE;
         $trans = null;
+        //a string that is not in catalogs yet may have been looked up while the application started
+        \Galette\Core\RowsCache::clear();
 
         $this->assertSame(
             1,
@@ -498,6 +500,8 @@ class L10n extends GaletteTestCase
         );
 
         $exception_thrown = false;
+        //a string that is not in catalogs yet may have been looked up while the application started
+        \Galette\Core\RowsCache::clear();
         try {
             $l10n->getDynamicTranslation('A text that will not be get', 'en_US');
         } catch (\LogicException $e) {

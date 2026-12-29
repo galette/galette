@@ -160,8 +160,7 @@ class TransactionsController extends GaletteRoutingTestCase
         $child_data = [
             'nom_adh'       => 'Doe',
             'prenom_adh'    => 'Johny',
-            'parent_id'     => $member_one->id,
-            'attach'        => true,
+            'parents'       => [$member_one->id],
             'login_adh'     => 'child.johny.doe',
             'fingerprint' => 'FAKER' . $this->seed
         ];
@@ -1115,7 +1114,6 @@ class TransactionsController extends GaletteRoutingTestCase
         $new_data = [
             'nom_adh'       => 'Alone',
             'prenom_adh'    => 'Cowboy',
-            'attach'        => true,
             'login_adh'     => 'cow.boy',
             'fingerprint' => 'FAKER' . $this->seed
         ];

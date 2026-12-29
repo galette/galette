@@ -49,10 +49,13 @@ class MeChildren extends GaletteApiTestCase
      */
     private function attach(Adherent $child, int $parent): void
     {
-        $this->zdb->dbal->update(
-            PREFIX_DB . Adherent::TABLE,
-            ['parent_id' => $parent],
-            [Adherent::PK => (int)$child->id]
+        $this->zdb->dbal->insert(
+            PREFIX_DB . Adherent::PARENTS_TABLE,
+            [
+                Adherent::PK => (int)$child->id,
+                'id_parent' => $parent,
+                'creation_date' => date('Y-m-d H:i:s')
+            ]
         );
     }
 
@@ -96,6 +99,18 @@ class MeChildren extends GaletteApiTestCase
         $this->assertSame(['total' => 3, 'page' => 1, 'per_page' => 20], $body['meta']);
         $this->assertSame('Hoarau', $body['data'][1]['name']);
         $this->assertSame('Anne', $body['data'][1]['surname']);
+        //parents are always told
+        $this->assertSame([['id' => (int)$parent->id]], $body['data'][1]['parents']);
+        $this->attach($anne, (int)$zoe->id);
+        $both = [(int)$parent->id, (int)$zoe->id];
+        sort($both);
+        $this->assertSame(
+            array_map(static fn(int $id): array => ['id' => $id], $both),
+            $this->decode($this->apiRequest('/me/children', $token))['data'][1]['parents']
+        );
+        $delete = $this->zdb->delete(Adherent::PARENTS_TABLE);
+        $delete->where([Adherent::PK => (int)$anne->id, 'id_parent' => (int)$zoe->id]);
+        $this->zdb->execute($delete);
         //fields are those the token owner sees
         $this->assertArrayNotHasKey('status', $body['data'][1]);
         $this->assertArrayNotHasKey('password', $body['data'][1]);
