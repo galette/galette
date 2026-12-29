@@ -2329,10 +2329,13 @@ class Members extends GaletteTestCase
         ]));
 
         //mids[5] is a child of mids[4]
-        $update = $this->zdb->update(\Galette\Entity\Adherent::TABLE);
-        $update->set(['parent_id' => $this->mids[4]]);
-        $update->where([\Galette\Entity\Adherent::PK => $this->mids[5]]);
-        $this->zdb->execute($update);
+        $insert = $this->zdb->insert(\Galette\Entity\Adherent::PARENTS_TABLE);
+        $insert->values([
+            \Galette\Entity\Adherent::PK => $this->mids[5],
+            'id_parent' => $this->mids[4],
+            'creation_date' => date('Y-m-d H:i:s')
+        ]);
+        $this->zdb->execute($insert);
         $this->login->logOut();
 
         $all = $this->mids;
@@ -2655,12 +2658,10 @@ class Members extends GaletteTestCase
         $child = $this->createMember([
             'nom_adh'       => 'Doe',
             'prenom_adh'    => 'Johny',
-            'parent_id'     => $parent->id,
-            'attach'        => true,
+            'parents'       => [$parent->id],
             'fingerprint'   => 'FAKER' . $this->seed
         ]);
-        $this->assertInstanceOf(\Galette\Entity\Adherent::class, $child->parent);
-        $this->assertSame($parent->id, $child->parent->id);
+        $this->assertSame([$parent->id], $child->getParentIds());
 
         $exists = function (int ...$ids): int {
             $select = $this->zdb->select(\Galette\Entity\Adherent::TABLE);
@@ -2672,17 +2673,43 @@ class Members extends GaletteTestCase
         $members = $this->container->make(\Galette\Repository\Members::class);
         $this->assertFalse($members->removeMembers(self::notNull($parent->id)));
         $this->assertSame(
-            ['Cannot remove a member other members are attached to: detach or remove them first'],
+            ['Cannot remove the only parent of a member: detach or remove that member first'],
             $members->getErrors()
         );
         $this->expectNoLogEntry();
         $this->assertSame(2, $exists(self::notNull($parent->id), self::notNull($child->id)));
 
-        //parent and child can be removed together
+        //a parent can be removed when another one is left
+        $other = $this->getMemberTwo();
+        $this->logSuperAdmin();
+        $this->assertTrue($child->check(['parents' => [$parent->id, $other->id]], [], []));
+        $this->assertTrue($child->store());
+        $members = $this->container->make(\Galette\Repository\Members::class);
+        $this->assertTrue($members->removeMembers(self::notNull($other->id)));
+        $this->assertSame([], $members->getErrors());
+        $this->assertSame(0, $exists(self::notNull($other->id)));
+        $child = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $child->id]);
+        $this->assertSame([$parent->id], $child->getParentIds());
+
+        //but not all parents at once
+        $other = $this->getMemberTwo();
+        $this->logSuperAdmin();
+        $this->assertTrue($child->check(['parents' => [$parent->id, $other->id]], [], []));
+        $this->assertTrue($child->store());
+        $members = $this->container->make(\Galette\Repository\Members::class);
+        $this->assertFalse($members->removeMembers([self::notNull($parent->id), self::notNull($other->id)]));
+        $this->assertSame(
+            ['Cannot remove the only parent of a member: detach or remove that member first'],
+            $members->getErrors()
+        );
+        $this->assertSame(3, $exists(self::notNull($parent->id), self::notNull($other->id), self::notNull($child->id)));
+
+        //parents and child can be removed together
         $members = $this->container->make(\Galette\Repository\Members::class);
         $this->assertTrue($members->removeMembers([self::notNull($parent->id), self::notNull($child->id)]));
         $this->assertSame([], $members->getErrors());
         $this->assertSame(0, $exists(self::notNull($parent->id), self::notNull($child->id)));
+        $this->assertSame(1, $exists(self::notNull($other->id)));
     }
 
     /**
@@ -2697,12 +2724,10 @@ class Members extends GaletteTestCase
         $child = $this->createMember([
             'nom_adh'       => 'Doe',
             'prenom_adh'    => 'Johny',
-            'parent_id'     => $parent->id,
-            'attach'        => true,
+            'parents'       => [$parent->id],
             'fingerprint'   => 'FAKER' . $this->seed
         ]);
-        $this->assertInstanceOf(\Galette\Entity\Adherent::class, $child->parent);
-        $this->assertSame($parent->id, $child->parent->id);
+        $this->assertSame([$parent->id], $child->getParentIds());
 
         $filters = new \Galette\Filters\MembersList($this->preferences);
         $filters->show = 0;
@@ -2724,7 +2749,20 @@ class Members extends GaletteTestCase
         $this->assertArrayHasKey($parent->id, $list);
         $this->assertArrayNotHasKey($child->id, $list);
 
+        //members others are attached to cannot be children, nor can the member itself
+        $list = $members->getDropdownMembers(children: true, parent: $other->id);
+        $this->assertArrayNotHasKey($parent->id, $list);
+        $this->assertArrayNotHasKey($other->id, $list);
+        $this->assertArrayHasKey($child->id, $list);
+
+        //children of a new member
+        $list = $members->getDropdownMembers(children: true);
+        $this->assertArrayNotHasKey($parent->id, $list);
+        $this->assertArrayHasKey($other->id, $list);
+        $this->assertArrayHasKey($child->id, $list);
+
         //following lists are not restricted
         $this->assertArrayHasKey($child->id, $members->getDropdownMembers());
+        $this->assertArrayHasKey($parent->id, $members->getDropdownMembers());
     }
 }

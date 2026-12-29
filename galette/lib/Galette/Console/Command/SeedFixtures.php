@@ -560,12 +560,7 @@ class SeedFixtures extends AbstractCommand
             // Delete pictures
             $this->cleanPhotos();
 
-            // Delete members (children first due to parent_id FK)
-            $delete = $this->zdb->delete(Adherent::TABLE);
-            $delete->where(['fingerprint' => self::FIXTURE_FINGERPRINT]);
-            $delete->where->isNotNull('parent_id');
-            $this->zdb->execute($delete);
-
+            // Delete members; links to their parents go with them
             $delete = $this->zdb->delete(Adherent::TABLE);
             $delete->where(['fingerprint' => self::FIXTURE_FINGERPRINT]);
             $this->zdb->execute($delete);
@@ -859,14 +854,34 @@ class SeedFixtures extends AbstractCommand
 
         // Then children (need parent IDs)
         foreach ($this->getChildMemberData() as $data) {
-            if (isset($data['parent_login'])) {
-                $parent_login = $data['parent_login'];
-                unset($data['parent_login']);
+            $data['parents'] = [];
+            foreach ((array)($data['parent_login'] ?? []) as $parent_login) {
                 if (isset($this->members[$parent_login])) {
-                    $data['parent_id'] = $this->members[$parent_login]->id;
+                    $data['parents'][] = (int)$this->members[$parent_login]->id;
                 }
             }
+            unset($data['parent_login']);
             $this->createOneMember($data, $io);
+            if (count($data['parents']) > 1 && isset($this->members[$data['login_adh']])) {
+                $this->orderParents((int)$this->members[$data['login_adh']]->id, $data['parents']);
+            }
+        }
+    }
+
+    /**
+     * Attach parents in the order they are listed: links stored together have the same date
+     *
+     * @param int       $child   Child identifier
+     * @param list<int> $parents Parents identifiers
+     */
+    private function orderParents(int $child, array $parents): void
+    {
+        $now = time();
+        foreach ($parents as $position => $parent) {
+            $update = $this->zdb->update(Adherent::PARENTS_TABLE);
+            $update->set(['creation_date' => date('Y-m-d H:i:s', $now - 60 * (count($parents) - $position))])
+                ->where([Adherent::PK => $child, 'id_parent' => $parent]);
+            $this->zdb->execute($update);
         }
     }
 
@@ -1930,7 +1945,8 @@ class SeedFixtures extends AbstractCommand
                 'ddn_adh' => '2008-07-20', 'date_crea_adh' => '2024-03-20',
                 'ville_adh' => 'Corellia City', 'pays_adh' => 'Corellia', 'cp_adh' => '00003',
                 'adresse_adh' => 'Quai d\'amarrage 94', 'pseudo_adh' => 'jacensolo',
-                'parent_login' => 'han.solo',
+                //two parents
+                'parent_login' => ['han.solo', 'leia.organa'],
             ]),
             array_merge($common, [
                 'nom_adh' => 'Stark', 'prenom_adh' => 'Rickon',

@@ -7,6 +7,8 @@
 {% if js_chosen_id is not defined %}
     {% set js_chosen_id = "#id_adh" %}
 {% endif %}
+{# a page may have several of them: each one keeps its own state #}
+(function() {
     {# extra data sent along with members requests, to restrict proposed members #}
     var _chosen_data = {{ (js_chosen_data ?? {})|json_encode|raw }};
     var _current_page = 1;
@@ -14,10 +16,10 @@
     var _chosenPages = function() {
             // Hide or enable pagination buttons.
             {% if members.filters.pages is defined and members.filters.pages > 1 %}
-                $('.next-results').removeClass('disabled');
-                $('.next-results, .prev-results').removeClass('displaynone');
+                $('{{ js_chosen_id }} .next-results').removeClass('disabled');
+                $('{{ js_chosen_id }}').find('.next-results, .prev-results').removeClass('displaynone');
             {% else %}
-                $('.next-results, .prev-results').addClass('displaynone');
+                $('{{ js_chosen_id }}').find('.next-results, .prev-results').addClass('displaynone');
             {% endif %}
 
             // Next results
@@ -43,8 +45,8 @@
                         loader: "action",
                         loader_text: "",
                         selector: ".menu.visible",
-                        extra_beforesend: "$('.next-results').addClass('disabled');",
-                        extra_complete: "if (_pages > _current_page) {$('.next-results').removeClass('disabled');}"
+                        extra_beforesend: "$('" ~ js_chosen_id ~ " .next-results').addClass('disabled');",
+                        extra_complete: "if (_pages > _current_page) {$('" ~ js_chosen_id ~ " .next-results').removeClass('disabled');}"
                     } %},
                     success: function(res) {
                         // Reload dropdown's items with new results.
@@ -62,10 +64,10 @@
 
                         // Disable/Enable required pagination buttons.
                         if (_pages == _current_page) {
-                            $('.next-results').addClass('disabled');
+                            $('{{ js_chosen_id }} .next-results').addClass('disabled');
                         }
                         if (_current_page > 1) {
-                            $('.prev-results').removeClass('disabled');
+                            $('{{ js_chosen_id }} .prev-results').removeClass('disabled');
                         }
                     },
                     error: function() {
@@ -104,8 +106,8 @@
                         loader: "action",
                         loader_text: "",
                         selector: ".menu.visible",
-                        extra_beforesend: "$('.prev-results').addClass('disabled');",
-                        extra_complete: "if (_current_page > 1) {$('.prev-results').removeClass('disabled');}"
+                        extra_beforesend: "$('" ~ js_chosen_id ~ " .prev-results').addClass('disabled');",
+                        extra_complete: "if (_current_page > 1) {$('" ~ js_chosen_id ~ " .prev-results').removeClass('disabled');}"
                     } %},
                     success: function(res) {
                         // Reload dropdown's items with new results.
@@ -123,10 +125,10 @@
 
                         // Disable/Enable required pagination buttons.
                         if (_pages > _current_page) {
-                            $('.next-results').removeClass('disabled');
+                            $('{{ js_chosen_id }} .next-results').removeClass('disabled');
                         }
                         if (_current_page == 1) {
-                            $('.prev-results').addClass('disabled');
+                            $('{{ js_chosen_id }} .prev-results').addClass('disabled');
                         }
                     },
                     error: function() {
@@ -213,7 +215,7 @@
             onHide: function() {
                 // Reset to defaults.
                 _current_page = 1;
-                $('.next-results, .prev-results').addClass('disabled');
+                $('{{ js_chosen_id }}').find('.next-results, .prev-results').addClass('disabled');
             },
         });
 
@@ -226,3 +228,4 @@
     $(function() {
         _adhselect();
     });
+})();

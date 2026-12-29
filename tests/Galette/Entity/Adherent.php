@@ -614,16 +614,26 @@ class Adherent extends GaletteTestCase
         $this->assertFalse($adh->appearsInMembersList());
         $this->assertTrue($adh->isDuplicate());
 
-        //an existing member: parent is ignored when the attach checkbox is unchecked
+        //an existing member: what the form posted when a member had a single parent is not read
         $adh = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $member_one->id]);
-        $this->assertTrue($adh->check(['parent_id' => $member_two->id], [], []));
+        $this->assertTrue($adh->check(['attach' => '1', 'parent_id' => $member_two->id], [], []));
         $this->assertFalse($adh->hasParent());
 
-        $data = ['attach' => '1', 'parent_id' => $member_one->id];
+        $data = ['parents' => [$member_one->id]];
         $expected = ['A member cannot be its own parent!'];
         $this->assertSame($expected, $adh->check($data, [], []));
         $this->expectLogEntry(\Analog\Analog::ERROR, $expected[0]);
         $this->assertFalse($adh->hasParent());
+
+        //parents are identifiers of members that exist; valid ones are kept
+        $data = ['parents' => ['someone', $member_two->id, '', '999999']];
+        $expected = [
+            'someone is not the identifier of a member, it cannot be a parent!',
+            'Member 999999 does not exist, it cannot be a parent!'
+        ];
+        $this->assertSame($expected, $adh->check($data, [], []));
+        $this->expectLogEntry(\Analog\Analog::ERROR, $expected[0]);
+        $this->assertSame([$member_two->id], $adh->getParentIds());
     }
 
     /**
@@ -1131,8 +1141,7 @@ class Adherent extends GaletteTestCase
         $child = $this->createMember([
             'nom_adh'       => 'Doe',
             'prenom_adh'    => 'Johny',
-            'parent_id'     => $member->id,
-            'attach'        => true,
+            'parents'       => [$member->id],
             'login_adh'     => 'child.johny.doe',
             'fingerprint'   => 'FAKER' . $this->seed
         ]);
@@ -1235,7 +1244,7 @@ class Adherent extends GaletteTestCase
 
         //parents can, unless their child has more rights
         $this->assertTrue($child->canEditCredentials($logins['self']));
-        $this->assertTrue($child->check(['id_statut' => '1', 'attach' => true, 'parent_id' => $member->id], [], []));
+        $this->assertTrue($child->check(['id_statut' => '1', 'parents' => [$member->id]], [], []));
         $this->assertTrue($child->store());
         $this->assertTrue($child->load((int)$child->id));
         $this->assertTrue($child->isStaff());
@@ -1365,15 +1374,24 @@ class Adherent extends GaletteTestCase
         $child_data = [
             'nom_adh'       => 'Doe',
             'prenom_adh'    => 'Johny',
-            'parent_id'     => $parent->id,
-            'attach'        => true,
+            'parents'       => [$parent->id],
             'fingerprint'   => 'FAKER' . $this->seed
         ];
         $child = $this->createMember($child_data);
 
         $this->assertSame($child_data['nom_adh'], $child->name);
-        $this->assertInstanceOf(\Galette\Entity\Adherent::class, $child->parent);
-        $this->assertSame($parent->id, $child->parent->id);
+        $this->assertTrue($child->hasParent());
+        $this->assertSame([$parent->id], $child->getParentIds());
+        $this->assertSame([$parent->id], $child->getStoredParentIds());
+        $parents = $child->getParents();
+        $this->assertSame([$parent->id], array_keys($parents));
+        $this->assertSame($parent->id, $parents[self::notNull($parent->id)]->id);
+
+        //what a member with a single parent had is still there, but should not be used anymore
+        $this->assertSame($parent->id, $child->parent_id);
+        $this->expectLogEntry(\Analog\Analog::WARNING, 'Property "parent_id" is deprecated');
+        $this->assertSame($parent->id, self::notNull($child->parent)->id);
+        $this->expectLogEntry(\Analog\Analog::WARNING, 'Property "parent" is deprecated');
 
         $parent->hasChildren();
         $this->assertFalse($parent->hasChildren());
@@ -1414,17 +1432,110 @@ class Adherent extends GaletteTestCase
         $this->assertSame('', $child->getRegion());
         $this->assertSame($parent->getEmail(), $child->getEmail()); //still inherited
 
-        $check = $child->check(['detach_parent' => true], [], []);
+        //an empty list detaches the member
+        $check = $child->check(['parents_sent' => '1'], [], []);
         if (is_array($check)) {
             var_dump($check);
         }
         $this->assertTrue($check);
         $this->assertTrue($child->store());
+        $this->assertFalse($child->hasParent());
+        $this->assertSame([], $child->getStoredParentIds());
+        $this->assertSame(0, $child->parent_id);
+        $this->expectLogEntry(\Analog\Analog::WARNING, 'Property "parent_id" is deprecated');
         $this->assertNull($child->parent);
+        $this->expectLogEntry(\Analog\Analog::WARNING, 'Property "parent" is deprecated');
 
-        $child->setParent(self::notNull($parent->id));
-        $this->assertInstanceOf(\Galette\Entity\Adherent::class, $child->parent);
-        $this->assertSame($parent->id, $child->parent->id);
+        //parents that are set are not stored yet
+        $child->setParents([self::notNull($parent->id)]);
+        $this->assertSame([$parent->id], $child->getParentIds());
+        $this->assertSame([], $child->getStoredParentIds());
+    }
+
+    /**
+     * A member may have several parents, all equal
+     */
+    public function testSeveralParents(): void
+    {
+        $first = $this->getMemberOne();
+        $second = $this->getMemberTwo();
+
+        $this->logSuperAdmin();
+        $child = $this->createMember([
+            'nom_adh'       => 'Doe',
+            'prenom_adh'    => 'Johny',
+            'parents'       => [$second->id, $first->id],
+            'fingerprint'   => 'FAKER' . $this->seed
+        ]);
+        $cid = self::notNull($child->id);
+
+        $load = fn(int $id, array $deps = []): \Galette\Entity\Adherent => $this->container->make(
+            \Galette\Entity\Adherent::class,
+            ['args' => $id, 'deps' => $deps]
+        );
+
+        //both are parents, and both have the child
+        $child = $load($cid, ['parent' => true]);
+        $this->assertEqualsCanonicalizing([$first->id, $second->id], $child->getParentIds());
+        foreach ([$first, $second] as $parent) {
+            $parent = $load(self::notNull($parent->id), ['children' => true]);
+            $this->assertTrue($parent->hasChildren());
+            $this->assertSame([$cid], array_map(fn(\Galette\Entity\Adherent $c): ?int => $c->id, $parent->children));
+            $login = new \Galette\Core\Login($this->zdb, $this->i18n);
+            $login->setId(self::notNull($parent->id));
+            $this->assertTrue($child->isOwnedBy($login));
+        }
+
+        //the child takes the email address of the first parent that has one
+        $ids = $child->getParentIds();
+        $oldest = $load($ids[0]);
+        $this->assertSame($oldest->getEmail(), $child->getEmail());
+        $this->assertSame($ids[0], $child->getEmailParent()?->id);
+        $this->assertNull($oldest->getEmailParent());
+        $update = $this->zdb->update(\Galette\Entity\Adherent::TABLE);
+        $update->set(['email_adh' => ''])->where([\Galette\Entity\Adherent::PK => $ids[0]]);
+        $this->zdb->execute($update);
+        \Galette\Core\RowsCache::clear();
+        $child = $load($cid);
+        $this->assertSame($load($ids[1])->getEmail(), $child->getEmail());
+        $this->assertNotSame('', $child->getEmail());
+        $this->assertSame($ids[1], $child->getEmailParent()?->id);
+
+        //storing the child without posting its parents leaves them as they are
+        $this->assertTrue($child->check(['prenom_adh' => 'John'], [], []));
+        $this->assertTrue($child->store());
+        $this->assertSame($ids, $load($cid)->getParentIds());
+
+        //one parent is removed, the other one is kept
+        //a change of parents alone is a change of the member
+        $update = $this->zdb->update(\Galette\Entity\Adherent::TABLE);
+        $update->set(['date_modif_adh' => '2020-01-01'])->where([\Galette\Entity\Adherent::PK => $cid]);
+        $this->zdb->execute($update);
+        \Galette\Core\RowsCache::clear();
+        $child = $load($cid);
+        $this->assertSame('2020-01-01', $child->modification_date);
+        $this->assertTrue($child->check(['parents_sent' => '1', 'parents' => [$ids[1]]], [], []));
+        $this->assertTrue($child->store());
+        $this->assertSame([$ids[1]], $load($cid)->getParentIds());
+        $this->assertSame(date('Y-m-d'), $load($cid)->modification_date);
+
+        //and added back: the one that was kept is now the oldest
+        $child = $load($cid);
+        $this->assertTrue($child->check(['parents_sent' => '1', 'parents' => [$ids[0], $ids[1]]], [], []));
+        $this->assertSame([$ids[1], $ids[0]], $child->getParentIds());
+        $this->assertSame([$ids[1]], $child->getStoredParentIds());
+        $this->assertTrue($child->store());
+        $this->assertEqualsCanonicalizing($ids, $load($cid)->getParentIds());
+
+        //the parents a list knows are not read again
+        $members = $this->container->make(\Galette\Repository\Members::class);
+        $listed = [$load($cid), $load(self::notNull($first->id))];
+        $members->setListData($listed);
+        $delete = $this->zdb->delete(\Galette\Entity\Adherent::PARENTS_TABLE);
+        $this->zdb->execute($delete);
+        $this->assertEqualsCanonicalizing($ids, $listed[0]->getParentIds());
+        $this->assertFalse($listed[1]->hasParent());
+        $this->assertFalse($load($cid)->hasParent());
     }
 
     /**
@@ -1439,12 +1550,10 @@ class Adherent extends GaletteTestCase
         $child = $this->createMember([
             'nom_adh'       => 'Doe',
             'prenom_adh'    => 'Johny',
-            'parent_id'     => $parent->id,
-            'attach'        => true,
+            'parents'       => [$parent->id],
             'fingerprint'   => 'FAKER' . $this->seed
         ]);
-        $this->assertInstanceOf(\Galette\Entity\Adherent::class, $child->parent);
-        $this->assertSame($parent->id, $child->parent->id);
+        $this->assertSame([$parent->id], $child->getParentIds());
 
         $load = fn(int $id): \Galette\Entity\Adherent => $this->container->make(
             \Galette\Entity\Adherent::class,
@@ -1455,19 +1564,19 @@ class Adherent extends GaletteTestCase
         $member = $load(self::notNull($parent->id));
         $this->assertSame(
             ['A member other members are attached to cannot be attached to another one!'],
-            $member->check(['attach' => true, 'parent_id' => $other->id], [], [])
+            $member->check(['parents' => [$other->id]], [], [])
         );
         $this->expectLogEntry(\Analog\Analog::ERROR, 'Some errors has been thew attempting to edit/store a member');
-        $this->assertNull($load(self::notNull($parent->id))->parent);
+        $this->assertFalse($load(self::notNull($parent->id))->hasParent());
 
         //a member cannot be attached to an attached member
         $member = $load(self::notNull($other->id));
         $this->assertSame(
             ['A member cannot be attached to a member who is attached to another one!'],
-            $member->check(['attach' => true, 'parent_id' => $child->id], [], [])
+            $member->check(['parents' => [$child->id]], [], [])
         );
         $this->expectLogEntry(\Analog\Analog::ERROR, 'Some errors has been thew attempting to edit/store a member');
-        $this->assertNull($load(self::notNull($other->id))->parent);
+        $this->assertFalse($load(self::notNull($other->id))->hasParent());
 
         //nor can an attached member be the parent of a new one
         $member = $this->container->make(\Galette\Entity\Adherent::class);
@@ -1475,8 +1584,7 @@ class Adherent extends GaletteTestCase
             [
                 'nom_adh'       => 'Doe',
                 'prenom_adh'    => 'Jane',
-                'parent_id'     => $child->id,
-                'attach'        => true,
+                'parents'       => [$child->id],
                 'fingerprint'   => 'FAKER' . $this->seed
             ],
             [],
@@ -1485,29 +1593,283 @@ class Adherent extends GaletteTestCase
         $this->assertSame(['A member cannot be attached to a member who is attached to another one!'], $check);
         $this->expectLogEntry(\Analog\Analog::ERROR, 'Some errors has been thew attempting to edit/store a member');
 
+        //nor can whoever adds a child be attached to someone
+        $member = $this->container->make(\Galette\Entity\Adherent::class);
+        $member->setParents([self::notNull($child->id)]);
+        $check = $member->check(['nom_adh' => 'Doe', 'prenom_adh' => 'Jane'], [], []);
+        $this->assertSame(['A member cannot be attached to a member who is attached to another one!'], $check);
+        $this->expectLogEntry(\Analog\Analog::ERROR, 'Some errors has been thew attempting to edit/store a member');
+        $this->assertFalse($member->hasParent());
+
         //an attached member can still be saved, and moved to another parent
         $member = $load(self::notNull($child->id));
-        $this->assertTrue($member->check(['attach' => true, 'parent_id' => $parent->id], [], []));
+        $this->assertTrue($member->check(['parents' => [$parent->id]], [], []));
         $this->assertTrue($member->store());
-        $this->assertSame($parent->id, $load(self::notNull($child->id))->parent_id);
+        $this->assertSame([$parent->id], $load(self::notNull($child->id))->getParentIds());
 
         $member = $load(self::notNull($child->id));
-        $this->assertTrue($member->check(['attach' => true, 'parent_id' => $other->id], [], []));
+        $this->assertTrue($member->check(['parents' => [$other->id]], [], []));
         $this->assertTrue($member->store());
-        $this->assertSame($other->id, $load(self::notNull($child->id))->parent_id);
+        $this->assertSame([$other->id], $load(self::notNull($child->id))->getParentIds());
 
         //existing chains can still be saved
-        $update = $this->zdb->update(\Galette\Entity\Adherent::TABLE);
-        $update->set(['parent_id' => $parent->id])->where([\Galette\Entity\Adherent::PK => $other->id]);
-        $this->zdb->execute($update);
+        $insert = $this->zdb->insert(\Galette\Entity\Adherent::PARENTS_TABLE);
+        $insert->values([
+            \Galette\Entity\Adherent::PK => $other->id,
+            'id_parent' => $parent->id,
+            'creation_date' => date('Y-m-d H:i:s')
+        ]);
+        $this->zdb->execute($insert);
 
         $member = $load(self::notNull($child->id));
-        $this->assertTrue($member->check(['attach' => true, 'parent_id' => $other->id], [], []));
+        $this->assertTrue($member->check(['parents' => [$other->id]], [], []));
         $this->assertTrue($member->store());
-        $member = $load($other->id);
-        $this->assertTrue($member->check(['attach' => true, 'parent_id' => $parent->id], [], []));
+        $member = $load(self::notNull($other->id));
+        $this->assertTrue($member->check(['parents' => [$parent->id]], [], []));
         $this->assertTrue($member->store());
-        $this->assertSame($parent->id, $load($other->id)->parent_id);
+        $this->assertSame([$parent->id], $load(self::notNull($other->id))->getParentIds());
+    }
+
+    /**
+     * Test children set from their parent
+     */
+    public function testChildren(): void
+    {
+        $parent = $this->getMemberOne();
+        $other = $this->getMemberTwo();
+
+        $this->logSuperAdmin();
+        $first = $this->createMember([
+            'nom_adh'       => 'Doe',
+            'prenom_adh'    => 'Johny',
+            'fingerprint'   => 'FAKER' . $this->seed
+        ]);
+        $second = $this->createMember([
+            'nom_adh'       => 'Doe',
+            'prenom_adh'    => 'Jenny',
+            'fingerprint'   => 'FAKER' . $this->seed
+        ]);
+        $pid = self::notNull($parent->id);
+        $load = fn(int $id): \Galette\Entity\Adherent => $this->container->make(
+            \Galette\Entity\Adherent::class,
+            ['args' => $id]
+        );
+
+        //children are attached from their parent, and read from both sides
+        $member = $load($pid);
+        $this->assertSame([], $member->getChildrenIds());
+        $this->assertTrue($member->check(['children' => [$first->id, (string)$second->id, '']], [], []));
+        $this->assertSame([$first->id, $second->id], $member->getChildrenIds());
+        $this->assertSame([], $member->getStoredChildrenIds());
+        $this->assertTrue($member->store());
+        $this->assertSame([$first->id, $second->id], $member->getStoredChildrenIds());
+        $this->assertSame([$pid], $load(self::notNull($first->id))->getParentIds());
+        $this->assertSame([$pid], $load(self::notNull($second->id))->getParentIds());
+        $member = $this->container->make(\Galette\Entity\Adherent::class)->enableDep('children');
+        $this->assertTrue($member->load($pid));
+        $this->assertTrue($member->hasChildren());
+        $this->assertCount(2, $member->children);
+
+        //a list that is not given changes nothing; an empty one detaches all
+        $this->assertTrue($member->check(['nom_adh' => $parent->name], [], []));
+        $this->assertTrue($member->store());
+        $this->assertSame([$first->id, $second->id], $load($pid)->getChildrenIds());
+
+        //what is not a member is reported, others are kept
+        $member = $load($pid);
+        $this->assertSame(
+            [
+                'nope is not the identifier of a member, it cannot be attached!',
+                'Member 999999 does not exist, it cannot be attached!',
+                'A member cannot be its own parent!'
+            ],
+            $member->check(['children' => [$second->id, 'nope', 999999, $pid]], [], [])
+        );
+        $this->expectLogEntry(\Analog\Analog::ERROR, 'Some errors has been thew attempting to edit/store a member');
+        $this->assertSame([$second->id], $member->getChildrenIds());
+
+        //children loaded with the member follow what is stored
+        $member = $this->container->make(\Galette\Entity\Adherent::class)->enableDep('children');
+        $this->assertTrue($member->load($pid));
+        $this->assertTrue($member->check(['children_sent' => '1', 'children' => [$second->id]], [], []));
+        $this->assertTrue($member->store());
+        $this->assertCount(1, $member->children);
+        $this->assertSame($second->id, $member->children[0]->id);
+        $this->assertFalse($load(self::notNull($first->id))->hasParent());
+
+        //a new member is stored along with its children
+        $member = $this->container->make(\Galette\Entity\Adherent::class);
+        $check = $member->check(
+            [
+                'nom_adh'       => 'Doe',
+                'prenom_adh'    => 'Jane',
+                'children'      => [$first->id, $second->id],
+                'fingerprint'   => 'FAKER' . $this->seed
+            ],
+            [],
+            []
+        );
+        $this->assertTrue($check);
+        $this->assertTrue($member->store());
+        $this->assertSame([$first->id, $second->id], $load(self::notNull($member->id))->getChildrenIds());
+        $this->assertSame([$pid, $member->id], $load(self::notNull($second->id))->getParentIds());
+
+        //members are attached on a single level: parents come first when both are given
+        $member = $load(self::notNull($other->id));
+        $this->assertSame(
+            ['A member cannot be attached to a member who is attached to another one!'],
+            $member->check(['parents' => [$pid], 'children' => [$first->id]], [], [])
+        );
+        $this->expectLogEntry(\Analog\Analog::ERROR, 'Some errors has been thew attempting to edit/store a member');
+        $this->assertSame([$pid], $member->getParentIds());
+        $this->assertSame([], $member->getChildrenIds());
+
+        //children that are all detached leave room for parents
+        $member = $load($pid);
+        $this->assertTrue($member->check(['children_sent' => '1', 'parents' => [$other->id]], [], []));
+        $this->assertTrue($member->store());
+        $this->assertSame([], $load($pid)->getChildrenIds());
+        $this->assertSame([$other->id], $load($pid)->getParentIds());
+    }
+
+    /**
+     * Links that have only been read are left as they are, and are read back as they are stored
+     */
+    public function testFamilyLinksOnlyRead(): void
+    {
+        $first = $this->getMemberOne();
+        $second = $this->getMemberTwo();
+
+        $this->logSuperAdmin();
+        $child = $this->createMember([
+            'nom_adh'       => 'Doe',
+            'prenom_adh'    => 'Johny',
+            'parents'       => [$second->id],
+            'fingerprint'   => 'FAKER' . $this->seed
+        ]);
+        $cid = self::notNull($child->id);
+        $load = fn(int $id): \Galette\Entity\Adherent => $this->container->make(
+            \Galette\Entity\Adherent::class,
+            ['args' => $id]
+        );
+        $link = function (int $id, int $parent): void {
+            $insert = $this->zdb->insert(\Galette\Entity\Adherent::PARENTS_TABLE);
+            $insert->values([
+                \Galette\Entity\Adherent::PK => $id,
+                'id_parent' => $parent,
+                'creation_date' => '2026-12-29 10:00:00'
+            ]);
+            $this->zdb->execute($insert);
+        };
+
+        //a parent attached meanwhile, from elsewhere, is kept when the member is stored
+        $member = $load($cid);
+        $this->assertSame([$second->id], $member->getParentIds());
+        $link($cid, self::notNull($first->id));
+        $this->assertTrue($member->check(['nom_adh' => 'Doe'], [], []));
+        $this->assertTrue($member->store());
+        $this->assertEqualsCanonicalizing([$first->id, $second->id], $load($cid)->getParentIds());
+
+        //so are parents a list already knew
+        $delete = $this->zdb->delete(\Galette\Entity\Adherent::PARENTS_TABLE);
+        $delete->where([\Galette\Entity\Adherent::PK => $cid, 'id_parent' => $first->id]);
+        $this->zdb->execute($delete);
+        $member = $load($cid)->setListData(is_sponsor: null, manages_groups: false, parents: [(int)$second->id => true]);
+        $link($cid, self::notNull($first->id));
+        $this->assertTrue($member->store());
+        $this->assertEqualsCanonicalizing([$first->id, $second->id], $load($cid)->getParentIds());
+
+        //as well as children
+        $other = $this->createMember([
+            'nom_adh'       => 'Doe',
+            'prenom_adh'    => 'Jenny',
+            'fingerprint'   => 'FAKER' . $this->seed
+        ]);
+        $parent = $load(self::notNull($second->id));
+        $this->assertSame([$cid], $parent->getChildrenIds());
+        $link(self::notNull($other->id), self::notNull($second->id));
+        $this->assertTrue($parent->check(['nom_adh' => $second->name], [], []));
+        $this->assertTrue($parent->store());
+        $this->assertEqualsCanonicalizing([$cid, $other->id], $load(self::notNull($second->id))->getChildrenIds());
+
+        //links added one after the other are known as they are read back, even within the same second
+        $member = $load(self::notNull($other->id));
+        $this->assertTrue($member->check(['parents' => [$second->id, $first->id]], [], []));
+        $this->assertTrue($member->store());
+        $this->assertSame($load(self::notNull($other->id))->getParentIds(), $member->getParentIds());
+        $this->assertEqualsCanonicalizing([$first->id, $second->id], $member->getParentIds());
+    }
+
+    /**
+     * Who manages members of a group only attaches members they manage, to parents they can see
+     */
+    public function testFamilyLinksScope(): void
+    {
+        $manager = $this->getMemberOne();
+        $member_two = $this->getMemberTwo();
+        $this->logSuperAdmin();
+        $inside = $this->createMember([
+            'nom_adh'       => 'Doe',
+            'prenom_adh'    => 'Johny',
+            'fingerprint'   => 'FAKER' . $this->seed
+        ]);
+        $outside = $this->createMember([
+            'nom_adh'       => 'Doe',
+            'prenom_adh'    => 'Jenny',
+            'fingerprint'   => 'FAKER' . $this->seed
+        ]);
+        $this->login->logOut();
+
+        $group = $this->logGroupManager();
+        $this->assertTrue($group->setMembers([$member_two, $inside]));
+        $this->grantToRole(\Galette\Access\Roles::MANAGER, ['member:read', 'member:edit', 'member:manage']);
+        $load = fn(int $id): \Galette\Entity\Adherent => $this->container->make(
+            \Galette\Entity\Adherent::class,
+            ['args' => $id]
+        );
+        $refused = function (\Galette\Entity\Adherent $member, array $values, array $errors): void {
+            $this->assertSame($errors, $member->check($values, [], []));
+            $this->expectLogEntry(\Analog\Analog::ERROR, 'Some errors has been thew attempting to edit/store a member');
+        };
+
+        try {
+            //parents are picked among members that can be seen
+            $member = $load(self::notNull($inside->id));
+            $refused(
+                $member,
+                ['parents' => [$outside->id, 999999]],
+                [
+                    'You are not allowed to attach a member to member ' . $outside->id . '!',
+                    'You are not allowed to attach a member to member 999999!'
+                ]
+            );
+            $this->assertSame([], $member->getParentIds());
+            $this->assertTrue($member->check(['parents' => [$member_two->id]], [], []));
+            $this->assertTrue($member->store());
+            $this->assertSame([$member_two->id], $load(self::notNull($inside->id))->getParentIds());
+
+            //a link gives rights on the child: it has to be a member the manager manages
+            $member = $load(self::notNull($member_two->id));
+            $refused(
+                $member,
+                ['children' => [$inside->id, $outside->id]],
+                ['You are not allowed to attach member ' . $outside->id . '!']
+            );
+            $this->assertSame([$inside->id], $member->getChildrenIds());
+            $this->assertTrue($member->store());
+            $this->assertFalse($load(self::notNull($outside->id))->hasParent());
+
+            //the manager cannot take a member either
+            $this->assertTrue($member->check(['children_sent' => '1'], [], []));
+            $this->assertTrue($member->store());
+            $member = $load(self::notNull($manager->id));
+            $this->assertTrue($member->check(['children' => [$outside->id]], [], []));
+            $this->assertTrue($member->store());
+            $this->assertFalse($load(self::notNull($outside->id))->hasParent());
+        } finally {
+            $this->revokeFromRole(\Galette\Access\Roles::MANAGER, ['member:read', 'member:edit', 'member:manage']);
+            $this->login->logOut();
+        }
     }
 
     /**
@@ -1522,12 +1884,10 @@ class Adherent extends GaletteTestCase
         $child = $this->createMember([
             'nom_adh'       => 'Doe',
             'prenom_adh'    => 'Johny',
-            'parent_id'     => $parent->id,
-            'attach'        => true,
+            'parents'       => [$parent->id],
             'fingerprint'   => 'FAKER' . $this->seed
         ]);
-        $this->assertInstanceOf(\Galette\Entity\Adherent::class, $child->parent);
-        $this->assertSame($parent->id, $child->parent->id);
+        $this->assertSame([$parent->id], $child->getParentIds());
         $this->login->logout();
 
         $load = fn(int $id): \Galette\Entity\Adherent => $this->container->make(
@@ -1542,9 +1902,9 @@ class Adherent extends GaletteTestCase
         $this->assertFalse($this->login->isStaff());
 
         $member = $load(self::notNull($other->id));
-        $this->assertTrue($member->check(['attach' => true, 'parent_id' => $parent->id], [], []));
+        $this->assertTrue($member->check(['parents_sent' => '1', 'parents' => [$parent->id]], [], []));
         $this->assertTrue($member->store());
-        $this->assertNull($load(self::notNull($other->id))->parent);
+        $this->assertFalse($load(self::notNull($other->id))->hasParent());
 
         //nor can it create an attached member
         $member = $this->container->make(\Galette\Entity\Adherent::class);
@@ -1552,7 +1912,7 @@ class Adherent extends GaletteTestCase
             [
                 'nom_adh'       => 'Doe',
                 'prenom_adh'    => 'Jane',
-                'parent_id'     => $parent->id,
+                'parents'       => [$parent->id],
                 'fingerprint'   => 'FAKER' . $this->seed
             ],
             [],
@@ -1560,7 +1920,7 @@ class Adherent extends GaletteTestCase
         );
         $this->assertTrue($check);
         $this->assertTrue($member->store());
-        $this->assertNull($load(self::notNull($member->id))->parent);
+        $this->assertFalse($load(self::notNull($member->id))->hasParent());
         $this->login->logout();
 
         //a parent cannot detach its child
@@ -1569,15 +1929,15 @@ class Adherent extends GaletteTestCase
         $this->assertFalse($this->login->isStaff());
 
         $member = $load(self::notNull($child->id));
-        $this->assertTrue($member->check(['detach_parent' => true], [], []));
+        $this->assertTrue($member->check(['parents_sent' => '1'], [], []));
         $this->assertTrue($member->store());
-        $this->assertSame($parent->id, $load(self::notNull($child->id))->parent_id);
+        $this->assertSame([$parent->id], $load(self::notNull($child->id))->getParentIds());
 
         //nor attach it to someone else
         $member = $load(self::notNull($child->id));
-        $this->assertTrue($member->check(['attach' => true, 'parent_id' => $other->id], [], []));
+        $this->assertTrue($member->check(['parents_sent' => '1', 'parents' => [$parent->id, $other->id]], [], []));
         $this->assertTrue($member->store());
-        $this->assertSame($parent->id, $load(self::notNull($child->id))->parent_id);
+        $this->assertSame([$parent->id], $load(self::notNull($child->id))->getParentIds());
         $this->login->logout();
 
         //staff members can do both
@@ -1592,14 +1952,14 @@ class Adherent extends GaletteTestCase
         $this->assertTrue($this->login->isStaff());
 
         $member = $load(self::notNull($child->id));
-        $this->assertTrue($member->check(['detach_parent' => true], [], []));
+        $this->assertTrue($member->check(['parents_sent' => '1'], [], []));
         $this->assertTrue($member->store());
-        $this->assertNull($load(self::notNull($child->id))->parent);
+        $this->assertFalse($load(self::notNull($child->id))->hasParent());
 
         $member = $load(self::notNull($child->id));
-        $this->assertTrue($member->check(['attach' => true, 'parent_id' => $parent->id], [], []));
+        $this->assertTrue($member->check(['parents' => [$parent->id]], [], []));
         $this->assertTrue($member->store());
-        $this->assertSame($parent->id, $load(self::notNull($child->id))->parent_id);
+        $this->assertSame([$parent->id], $load(self::notNull($child->id))->getParentIds());
     }
 
     /**
@@ -1687,8 +2047,7 @@ class Adherent extends GaletteTestCase
         $child_data = [
             'nom_adh'       => 'Doe',
             'prenom_adh'    => 'Johny',
-            'parent_id'     => $member->id,
-            'attach'        => true,
+            'parents'       => [$member->id],
             'login_adh'     => 'child.johny.doe',
             'fingerprint' => 'FAKER' . $this->seed
         ];
@@ -1702,8 +2061,7 @@ class Adherent extends GaletteTestCase
         $this->assertTrue($child->load($cid));
 
         $this->assertSame($child_data['nom_adh'], $child->name);
-        $this->assertInstanceOf(\Galette\Entity\Adherent::class, $child->parent);
-        $this->assertSame($member->id, $child->parent->id);
+        $this->assertSame([$member->id], $child->getParentIds());
         $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
 
         $mdata = $this->dataAdherentOne();

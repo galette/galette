@@ -53,6 +53,7 @@ class TablesCsv extends CsvOut
         Status::TABLE => null,
         Title::TABLE => null,
         Social::TABLE => 'member:read',
+        Adherent::PARENTS_TABLE => 'member:read',
         Contribution::TABLE => 'contribution:read',
         ContributionsTypes::TABLE => null,
         Transaction::TABLE => 'transaction:read',
@@ -114,6 +115,10 @@ class TablesCsv extends CsvOut
             ),
             $this->isGrantedOnAll(...)
         );
+        if (!$this->isMemberColumnVisible('parent_id')) {
+            //links to parents follow the visibility of the field that names them
+            unset($tables[Adherent::PARENTS_TABLE]);
+        }
         return array_map(static fn(string $table): string => PREFIX_DB . $table, array_keys($tables));
     }
 

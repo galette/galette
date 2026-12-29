@@ -171,7 +171,7 @@ abstract class GaletteTestCase extends BaseGaletteTestCase
     /**
      * Create member from data
      *
-     * @param array<string, string|int|bool|null> $data Data to use to create member
+     * @param array<string, mixed> $data Data to use to create member
      */
     public function createMember(array $data): \Galette\Entity\Adherent
     {
@@ -764,11 +764,6 @@ abstract class GaletteTestCase extends BaseGaletteTestCase
         $this->zdb->execute($delete);
 
         $delete = $this->zdb->delete(\Galette\Entity\Group::TABLE);
-        $this->zdb->execute($delete);
-
-        $delete = $this->zdb->delete(\Galette\Entity\Adherent::TABLE);
-        $delete->where(['fingerprint' => 'FAKER' . $this->seed]);
-        $delete->where('parent_id IS NOT NULL');
         $this->zdb->execute($delete);
 
         $delete = $this->zdb->delete(\Galette\Entity\Adherent::TABLE);

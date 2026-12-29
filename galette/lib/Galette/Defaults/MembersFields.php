@@ -303,12 +303,13 @@ final class MembersFields
                 'category' => FieldsCategories::ADH_CATEGORY_CONTACT
             ],
             'parent_id'     => [
-                'label'    => _T("Parent:"),
+                'label'    => _T("Parents:"),
                 'propname' => 'parent',
                 'required' => false,
                 'visible'  => FieldsConfig::NOBODY,
                 'position' => 26,
-                'category' => FieldsCategories::ADH_CATEGORY_CONTACT
+                'category' => FieldsCategories::ADH_CATEGORY_CONTACT,
+                'db_column' => false //a member may have several parents, stored apart
             ],
             'num_adh'       => [
                 'label'    => _T("Member number:"),

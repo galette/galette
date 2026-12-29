@@ -40,8 +40,7 @@ class MembersScopeTest extends GaletteTestCase
         $this->child = $this->createMember([
             'nom_adh' => 'Doe',
             'prenom_adh' => 'Johny',
-            'parent_id' => $this->member_one->id,
-            'attach' => true,
+            'parents' => [$this->member_one->id],
             'login_adh' => 'child.johny.doe',
             'fingerprint' => 'FAKER' . $this->seed
         ]);

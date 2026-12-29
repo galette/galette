@@ -75,7 +75,7 @@ final readonly class Ownership
         if ($member->id !== null && (int)$member->id === $login_id) {
             return true;
         }
-        return $member->hasParent() && (int)$member->parent_id === $login_id;
+        return in_array($login_id, $member->getParentIds(), strict: true);
     }
 
     /**
@@ -117,8 +117,8 @@ final readonly class Ownership
      */
     public function childrenOf(int $parent_id): Select
     {
-        $select = $this->zdb->select(Adherent::TABLE, 'children');
-        $select->columns([Adherent::PK])->where(['children.parent_id' => $parent_id]);
+        $select = $this->zdb->select(Adherent::PARENTS_TABLE, 'children');
+        $select->columns([Adherent::PK])->where(['children.id_parent' => $parent_id]);
         return $select;
     }
 

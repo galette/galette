@@ -85,6 +85,13 @@
                     }
                 ]) %}
             {% endif %}
+        {% elseif column.field_id == 'parent_id' %}
+            {# a list of parents, not a column to order by #}
+            {% set columns = columns|merge([
+                {
+                    label: column.label
+                }
+            ]) %}
         {% elseif column.field_id starts with 'date_' %}
             {% set columns = columns|merge([
                 {
@@ -404,6 +411,9 @@
                 {% set value = member.sdue_free %}
             {% elseif column.field_id == 'sexe_adh' %}
                 {% set value = member.sgender %}
+            {% elseif column.field_id == 'parent_id' %}
+                {# parents are listed below #}
+                {% set value = member.getParentIds()|join(',') %}
             {% elseif propname == 'contribstatus' %}
                 {% set value = '<span class="dues-state">' ~ member.contribstatus ~ '</span>' %}
                 {% if member.isSponsor() %}
@@ -413,7 +423,7 @@
             {% endif %}
 
             {# If value has not been set, take the generic value #}
-            {% if not value %}
+            {% if not value and column.field_id != 'parent_id' %}
                 {% set propvalue = attribute(member, propname) %}
                 {% if propvalue %}
                     {% set value = propvalue|e('html') %}
@@ -435,7 +445,9 @@
                 {% elseif column.field_id == 'tel_adh' or column.field_id == 'gsm_adh' %}
                                 <a href="tel:{{ value }}">{{ value }}</a>
                 {% elseif column.field_id == 'parent_id' %}
-                                <a href="{{ url_for("member", {"id": member.parent}) }}">{{ memberName({"id": member.parent}) }}</a>
+                    {% for parent_id in member.getParentIds() %}
+                                <a href="{{ url_for("member", {"id": parent_id}) }}">{{ memberName({"id": parent_id}) }}</a>{% if not loop.last %}, {% endif %}
+                    {% endfor %}
                 {% elseif column.field_id == 'ddn_adh' %}
                                 {{ value }} {{ member.getAge() }}
                 {% else %}

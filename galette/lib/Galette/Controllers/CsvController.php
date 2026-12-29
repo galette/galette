@@ -823,6 +823,9 @@ class CsvController extends AbstractController
             }
         }
 
+        //parents pseudo field: identifiers of the members each row is attached to
+        $import_fields[CsvIn::PARENTS_FIELD] = ['label' => _T('Parents')];
+
         return $import_fields;
     }
 

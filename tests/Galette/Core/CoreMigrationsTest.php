@@ -14,9 +14,11 @@ use Analog\Analog;
 use Galette\Core\Db\Migrations\CoreMigrations;
 use Galette\Core\Db\Migrations\Migrator;
 use Galette\Core\Install;
+use Galette\Entity\Adherent;
 use Galette\Entity\PaymentType;
 use Galette\Migrations\Version202612281030;
 use Galette\Migrations\Version202612281060;
+use Galette\Migrations\Version202612291000;
 use Galette\Tests\BaseGaletteTestCase;
 use Galette\Tests\MigrationHelper;
 
@@ -287,6 +289,87 @@ class CoreMigrationsTest extends BaseGaletteTestCase
     }
 
     /**
+     * The parent of a member becomes the first of its parents
+     */
+    public function testMembersParents(): void
+    {
+        $members = PREFIX_DB . Adherent::TABLE;
+        $links = PREFIX_DB . Adherent::PARENTS_TABLE;
+        $has_column = fn(): bool => (int)$this->zdb->dbal->fetchOne(
+            'SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = '
+            . ($this->zdb->isPostgres() ? 'current_schema()' : 'DATABASE()') . ' AND table_name = ? AND column_name = ?',
+            [$members, 'parent_id']
+        ) === 1;
+        $get_links = fn(): array => array_map(
+            static fn(array $link): array => array_map(intval(...), $link),
+            $this->zdb->dbal->fetchAllNumeric(
+                'SELECT id_adh, id_parent FROM ' . $links . ' WHERE id_adh >= 99990 ORDER BY id_adh, id_parent'
+            )
+        );
+        $this->assertFalse($has_column());
+
+        //as it was: same type as the identifier it refers to
+        $this->zdb->dbal->executeStatement(
+            'ALTER TABLE ' . $members . ' ADD parent_id ' . ($this->zdb->isPostgres() ? 'INT' : 'INT UNSIGNED') . ' DEFAULT NULL'
+        );
+        $this->zdb->dbal->executeStatement(
+            'ALTER TABLE ' . $members . ' ADD CONSTRAINT ' . $members . '_parent_test FOREIGN KEY (parent_id)'
+            . ' REFERENCES ' . $members . ' (id_adh)'
+        );
+        try {
+            //a parent, its child, a member attached to that child, another one to itself, and a second child
+            $parents = [99990 => null, 99991 => 99990, 99992 => 99991, 99993 => 99993, 99994 => 99990];
+            foreach (array_keys($parents) as $id) {
+                $this->zdb->dbal->insert(
+                    $members,
+                    [
+                        Adherent::PK => $id,
+                        'id_statut' => 9,
+                        'nom_adh' => 'Migrated',
+                        'login_adh' => 'migrated.' . $id,
+                        'sexe_adh' => 0,
+                        'adresse_adh' => '',
+                        'date_crea_adh' => '2026-12-29',
+                        'date_modif_adh' => '2026-12-29'
+                    ]
+                );
+            }
+            foreach (array_filter($parents) as $id => $parent) {
+                $this->zdb->dbal->update($members, ['parent_id' => $parent], [Adherent::PK => $id]);
+            }
+            //an interrupted migration has left a link
+            $this->zdb->dbal->insert(
+                $links,
+                [Adherent::PK => 99994, 'id_parent' => 99990, 'creation_date' => '2026-12-29 00:00:00']
+            );
+
+            $this->migrate(Version202612291000::class);
+            $this->assertFalse($has_column());
+            $expected = [[99991, 99990], [99992, 99991], [99994, 99990]];
+            $this->assertSame($expected, $get_links());
+            //parents could change their children, they still can
+            $this->assertSame(
+                3,
+                (int)$this->zdb->dbal->fetchOne(
+                    'SELECT COUNT(*) FROM ' . $links . ' WHERE id_adh >= 99990 AND can_edit = '
+                    . $this->zdb->dbal->getDatabasePlatform()->convertBooleans(item: true)
+                )
+            );
+
+            //nothing more to do
+            $this->migrate(Version202612291000::class);
+            $this->assertSame($expected, $get_links());
+
+            //links follow members
+            $this->zdb->dbal->delete($members, [Adherent::PK => 99990]);
+            $this->assertSame([[99992, 99991]], $get_links());
+        } finally {
+            $this->migrate(Version202612291000::class, 'dropColumn', 'adherents', 'parent_id');
+            $this->zdb->dbal->executeStatement('DELETE FROM ' . $members . ' WHERE ' . Adherent::PK . ' >= 99990');
+        }
+    }
+
+    /**
      * Drop foreign keys of schedules, and their indexes
      */
     private function dropSchedulesKeys(): void
@@ -337,7 +420,7 @@ class CoreMigrationsTest extends BaseGaletteTestCase
         $this->zdb->dbal->executeStatement('DROP TABLE ' . PREFIX_DB . Migrator::TABLE);
         try {
             $this->migrations->prepare('1.300');
-            $this->assertCount(7, $this->migrations->getMissing());
+            $this->assertCount(8, $this->migrations->getMissing());
             $this->assertSame(CoreMigrations::STARTED_VERSION, $this->zdb->getDbVersion());
         } finally {
             $this->getInstall()->updateDbVersion($this->zdb, GALETTE_DB_VERSION);

@@ -18,6 +18,7 @@ New features
 - Webhooks (experimental, disabled by default): external services are notified when members, contributions, transactions or groups change
 - Caches can be inspected and cleared from the advanced configuration, or with the cache:clear command
 - Emergency tab in the advanced configuration, to sign everybody out or revoke every API access; the sessions:close and api:token:revoke commands do the same
+- Members can be attached to several parents: managers choose them from the form of the member, or attach children from the form of a parent; CSV files, the API and webhooks give parents as a list
 
 Improvements
 
@@ -33,7 +34,7 @@ Improvements
 - PDF are generated with tc-lib-pdf instead of TCPDF; default PDF models use standard HTML
 - Advanced search finds members from a past membership period, or from the date of their first membership; charts show the number of members per membership period
 - Groups list has been reworked: it shows members count and managers, can be searched and folded, and groups are moved from a dialog; several persons can be added to a group at once
-- Members are attached on a single level, existing chains are left as they are; a member others are attached to can only be removed along with them
+- Members are attached on a single level, existing chains are left as they are; the only parent of a member can only be removed along with it
 - Warn about members with the same name when adding, renaming or importing members
 - Contribution types are either membership fees or donations, and the contributions list can be filtered on either of them
 - A renewal paid a few months late can continue the previous membership, up to a number of months set in the preferences (none by default)
