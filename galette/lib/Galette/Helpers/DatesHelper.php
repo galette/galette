@@ -124,7 +124,8 @@ trait DatesHelper
                     return $this;
                 }
 
-                $ym = \DateTime::createFromFormat(__("Y-m"), $value);
+                //"!" to not use the current day, that may not exist in the wanted month
+                $ym = \DateTime::createFromFormat('!' . __("Y-m"), $value);
                 if ($ym !== false) {
                     $derrors = \DateTime::getLastErrors();
                     if (!empty($derrors['warning_count'])) {
