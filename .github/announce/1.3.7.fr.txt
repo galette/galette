@@ -1,0 +1,12 @@
+Galette 1.3.7 sort du four juste à temps pour les rois ! 👑
+
+Une petite fournée, surtout côté langues :
+
+🌍 Les messages restés en anglais sont enfin traduits
+🇸🇪 Le suédois est presque complet, le catalan avance à grands pas
+🔗 Le réglage de l'URL de Galette est plus clair
+📓 Les journaux ne gardent que l'essentiel
+
+https://galette.eu/site/fr/post/2027/01/05/galette-1-3-7/
+
+#Galette #LogicielLibre #Associations

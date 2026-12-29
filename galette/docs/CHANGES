@@ -76,6 +76,9 @@ Plugins
 
 1.3.6 -> 1.3.7
 
+- Some strings were missing from the translation catalogs, and displayed in English whatever the language
+- Translations update
+- Galette base URL detected by Galette was displayed as if it was already set in the preferences
 - Logging level (GALETTE_LOG_LVL) was never applied: logs received all messages, debug ones included
 
 1.3.5 -> 1.3.6
