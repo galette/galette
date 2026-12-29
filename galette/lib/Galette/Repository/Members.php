@@ -738,14 +738,12 @@ class Members
         global $zdb, $login, $preferences;
 
         try {
-            if ($fields != null && !in_array('id_adh', $fields)) {
+            //an empty list is not all fields
+            if ($fields !== null && !in_array('id_adh', $fields)) {
                 $fields[] = 'id_adh';
             }
 
-            $fieldsList = ['*'];
-            if (is_array($fields) && count($fields)) {
-                $fieldsList = $fields;
-            }
+            $fieldsList = $fields ?? ['*'];
 
             $select = $zdb->select(self::TABLE, 'a');
 

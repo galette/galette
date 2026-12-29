@@ -976,6 +976,74 @@ class CsvController extends GaletteRoutingTestCase
     }
 
     /**
+     * Test members export only contains the fields of the local export list
+     */
+    public function testMembersExportLocalFields(): void
+    {
+        $fc = $this->container->get(\Galette\Entity\FieldsConfig::class);
+        $fc->installInit();
+        $controller = $this->container->get(\Galette\Controllers\CsvController::class);
+        $filter_name = $controller->getFilterName(\Galette\Controllers\Crud\MembersController::getDefaultFilterName());
+        $local_file = GALETTE_CONFIG_PATH . 'local_export_fields.inc.php';
+        $this->assertFileDoesNotExist($local_file);
+
+        $managed = $this->logGroupManager();
+        $member_one = $this->getMemberOne();
+        $filters = new \Galette\Filters\MembersList();
+        $filters->selected = [$member_one->id];
+        $this->session->$filter_name = $filters;
+        $request = $this->createRequest('csv-memberslist', [], 'POST');
+
+        try {
+            //no member field at all
+            $this->writeLocalExportFields($local_file, ['groups', 'groups_managed']);
+            $test_response = $this->app->handle($request);
+            $this->assertSame(200, $test_response->getStatusCode());
+            $this->assertSame(
+                \Galette\IO\CsvOut::UTF8_BOM . '"Groups";"Managed groups"' . "\r\n"
+                . '"";"' . $managed->getName() . '"' . "\r\n",
+                (string)$test_response->getBody()
+            );
+
+            //a member field, without the identifier
+            $this->writeLocalExportFields($local_file, ['nom_adh', 'groups']);
+            $test_response = $this->app->handle($request);
+            $this->assertSame(200, $test_response->getStatusCode());
+            $this->assertSame(
+                \Galette\IO\CsvOut::UTF8_BOM . '"Name";"Groups"' . "\r\n"
+                . '"' . $member_one->name . '";""' . "\r\n",
+                (string)$test_response->getBody()
+            );
+        } finally {
+            unlink($local_file);
+        }
+        //members cannot be ordered on fields that are not exported
+        $this->expectLogEntry(\Analog\Analog::WARNING, 'Trying to order by nom_adh while it is not in selected fields.');
+        $this->expectLogEntry(
+            \Analog\Analog::WARNING,
+            'Trying to order by prenom_adh while it is not in selected fields.'
+        );
+
+        unset($this->session->$filter_name);
+        $this->login->logOut();
+    }
+
+    /**
+     * Write the local export fields list
+     *
+     * @param string        $path   File path
+     * @param array<string> $fields Fields names
+     */
+    private function writeLocalExportFields(string $path, array $fields): void
+    {
+        file_put_contents($path, "<?php\n\$fields = " . var_export($fields, return: true) . ";\n");
+        if (function_exists('opcache_invalidate')) {
+            //file changes within the same second
+            opcache_invalidate($path, force: true);
+        }
+    }
+
+    /**
      * Test members groups in CSV export
      */
     public function testMembersExportGroups(): void
