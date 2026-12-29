@@ -15,6 +15,7 @@
 #   site     complete and merge the website pull request
 #   docker   ask the Docker repository for its own release
 #   roadmap  move the Done cards of the version to Released
+#   next     open the next patch version: milestone, roadmap version and card
 #
 # Environment: VERSION; GH_TOKEN (the workflow token for draft and release,
 # the advisories bot one for advisories, the release bot one for the others); OWNER, the organisation; WEBSITE_REPO,
@@ -22,7 +23,9 @@
 # bot, for the commits; ARCHIVE and NOTES for draft; DOC_URL, the published
 # changelog of the documentation; REHEARSAL, true outside galette/galette
 # to rehearse a release with copies of the repositories; ADVISORIES_DRY_RUN,
-# true to count the advisories without publishing them.
+# true to count the advisories without publishing them; for next, ISSUES_TOKEN,
+# the workflow token, for the milestones, and NEXT_DRY_RUN, true to only say
+# what it would do.
 #
 
 # GraphQL queries are single-quoted on purpose: $variables are theirs.
@@ -374,10 +377,10 @@ step_docker() {
     echo "- $DOCKER_REPO asked for its release" >>"${GITHUB_STEP_SUMMARY:-/dev/null}"
 }
 
-# Roadmap (organisation project): the Done cards of the version go to
-# Released, and the Version field gets an option for the next patch release.
-step_roadmap() {
-    local project fields project_id status_id version_id done_id released_id option_id next
+# The roadmap (organisation project): sets ROADMAP_ID, and ROADMAP_FIELDS, its
+# single select fields with their options.
+load_roadmap() {
+    local project
     project="$(gh api graphql -f query='
         query($owner: String!, $number: Int!) {
           organization(login: $owner) {
@@ -391,78 +394,249 @@ step_roadmap() {
             }
           }
         }' -f owner="$OWNER" -F number="$PROJECT_NUMBER")" || fail "cannot read the roadmap project"
-    project_id="$(jq -r .data.organization.projectV2.id <<<"$project")"
-    fields="$(jq -c '.data.organization.projectV2.fields.nodes' <<<"$project")"
-    status_id="$(jq -r '.[] | select(.name == "Status") | .id' <<<"$fields")"
-    version_id="$(jq -r '.[] | select(.name == "Version") | .id' <<<"$fields")"
-    done_id="$(jq -r '.[] | select(.name == "Status") | .options[] | select(.name == "Done") | .id' <<<"$fields")"
-    released_id="$(jq -r '.[] | select(.name == "Status") | .options[] | select(.name == "Released") | .id' <<<"$fields")"
-    option_id="$(jq -r --arg v "$VERSION" '.[] | select(.name == "Version") | .options[] | select(.name == $v) | .id' <<<"$fields")"
-    [[ -n $status_id && -n $version_id && -n $done_id && -n $released_id ]] \
-        || fail "the roadmap has no Status (Done, Released) or Version field"
+    ROADMAP_ID="$(jq -r .data.organization.projectV2.id <<<"$project")"
+    ROADMAP_FIELDS="$(jq -c '.data.organization.projectV2.fields.nodes' <<<"$project")"
+}
 
-    if [[ -z $option_id ]]; then
-        echo "::warning::the roadmap has no $VERSION version: no card to move"
-    else
-        local cursor='' page items moved=0 item
-        while :; do
-            page="$(gh api graphql -f query='
-                query($id: ID!, $cursor: String) {
-                  node(id: $id) {
-                    ... on ProjectV2 {
-                      items(first: 100, after: $cursor) {
-                        pageInfo { hasNextPage endCursor }
-                        nodes {
-                          id
-                          status: fieldValueByName(name: "Status") { ... on ProjectV2ItemFieldSingleSelectValue { optionId } }
-                          version: fieldValueByName(name: "Version") { ... on ProjectV2ItemFieldSingleSelectValue { optionId } }
-                        }
+# Identifiers of a field, and of one of its options; empty when not found.
+roadmap_field() {
+    jq -r --arg f "$1" '.[] | select(.name == $f) | .id' <<<"$ROADMAP_FIELDS"
+}
+
+roadmap_option() {
+    jq -r --arg f "$1" --arg o "$2" \
+        '.[] | select(.name == $f) | .options[] | select(.name == $o) | .id' <<<"$ROADMAP_FIELDS"
+}
+
+# Every card, one JSON object per line: id, title, and the names of its status,
+# version and area.
+roadmap_cards() {
+    local cursor='' page
+    while :; do
+        page="$(gh api graphql -f query='
+            query($id: ID!, $cursor: String) {
+              node(id: $id) {
+                ... on ProjectV2 {
+                  items(first: 100, after: $cursor) {
+                    pageInfo { hasNextPage endCursor }
+                    nodes {
+                      id
+                      content {
+                        ... on DraftIssue { title }
+                        ... on Issue { title }
+                        ... on PullRequest { title }
                       }
+                      status: fieldValueByName(name: "Status") { ... on ProjectV2ItemFieldSingleSelectValue { name } }
+                      version: fieldValueByName(name: "Version") { ... on ProjectV2ItemFieldSingleSelectValue { name } }
+                      area: fieldValueByName(name: "Area") { ... on ProjectV2ItemFieldSingleSelectValue { name } }
                     }
                   }
-                }' -f id="$project_id" ${cursor:+-f cursor="$cursor"})" || fail "cannot read the roadmap cards"
-            items="$(jq -r --arg d "$done_id" --arg v "$option_id" \
-                '.data.node.items.nodes[] | select(.status.optionId == $d and .version.optionId == $v) | .id' <<<"$page")"
-            for item in $items; do
-                gh api graphql -f query='
-                    mutation($project: ID!, $item: ID!, $field: ID!, $option: String!) {
-                      updateProjectV2ItemFieldValue(input: {projectId: $project, itemId: $item, fieldId: $field, value: {singleSelectOptionId: $option}}) {
-                        projectV2Item { id }
-                      }
-                    }' -f project="$project_id" -f item="$item" -f field="$status_id" -f option="$released_id" \
-                    --silent || fail "cannot move card $item to Released"
-                moved=$((moved + 1))
-            done
-            [[ $(jq -r .data.node.items.pageInfo.hasNextPage <<<"$page") == true ]] || break
-            cursor="$(jq -r .data.node.items.pageInfo.endCursor <<<"$page")"
+                }
+              }
+            }' -f id="$ROADMAP_ID" ${cursor:+-f cursor="$cursor"})" || return 1
+        jq -c '.data.node.items.nodes[]
+            | {id, title: .content.title, Status: .status.name, Version: .version.name, Area: .area.name}' <<<"$page"
+        [[ $(jq -r .data.node.items.pageInfo.hasNextPage <<<"$page") == true ]] || break
+        cursor="$(jq -r .data.node.items.pageInfo.endCursor <<<"$page")"
+    done
+}
+
+# set_card <card> <field> <option>, by names
+set_card() {
+    local item="$1" field option
+    field="$(roadmap_field "$2")"
+    option="$(roadmap_option "$2" "$3")"
+    [[ -n $field && -n $option ]] || fail "the roadmap has no $3 in a $2 field"
+    gh api graphql -f query='
+        mutation($project: ID!, $item: ID!, $field: ID!, $option: String!) {
+          updateProjectV2ItemFieldValue(input: {projectId: $project, itemId: $item, fieldId: $field, value: {singleSelectOptionId: $option}}) {
+            projectV2Item { id }
+          }
+        }' -f project="$ROADMAP_ID" -f item="$item" -f field="$field" -f option="$option" \
+        --silent || fail "cannot set $2 to $3 on the card $item"
+}
+
+# The Done cards of the version go to Released; its "Bug fixes" one, that
+# stands for the version itself, does whatever its status.
+step_roadmap() {
+    local cards items item moved=0
+    load_roadmap
+    [[ -n $(roadmap_option Status Done) && -n $(roadmap_option Status Released) && -n $(roadmap_field Version) ]] \
+        || fail "the roadmap has no Status (Done, Released) or Version field"
+
+    if [[ -z $(roadmap_option Version "$VERSION") ]]; then
+        echo "::warning::the roadmap has no $VERSION version: no card to move"
+    else
+        cards="$(roadmap_cards)" || fail "cannot read the roadmap cards"
+        items="$(jq -r --arg v "$VERSION" --arg t "Bug fixes for $VERSION" '
+            select(.Version == $v and .Status != "Released" and (.Status == "Done" or .title == $t)) | .id' <<<"$cards")"
+        for item in $items; do
+            set_card "$item" Status Released
+            moved=$((moved + 1))
         done
         echo "$moved card(s) of $VERSION moved to Released."
         echo "- roadmap: $moved card(s) of $VERSION moved to Released" >>"${GITHUB_STEP_SUMMARY:-/dev/null}"
     fi
-
-    # The options are given back with their ids, or the cards would lose
-    # their version; the new one goes right after the released one.
-    next="$MAJOR.$MINOR.$((PATCH + 1))"
-    if jq -e --arg n "$next" '.[] | select(.name == "Version") | .options | any(.name == $n)' <<<"$fields" >/dev/null; then
-        echo "The roadmap has a $next version already."
-    else
-        local options
-        options="$(jq -c --arg v "$VERSION" --arg n "$next" '
-            [.[] | select(.name == "Version") | .options[]] as $o
-            | ($o | map(.name) | index($v)) as $i
-            | ($o | map({id, name, color, description})) as $all
-            | if $i == null then $all + [{name: $n, color: "GRAY", description: ""}]
-              else $all[0:$i + 1] + [{name: $n, color: $all[$i].color, description: ""}] + $all[$i + 1:]
-              end' <<<"$fields")"
-        jq -n --arg id "$version_id" --argjson options "$options" \
-            '{query: "mutation($id: ID!, $options: [ProjectV2SingleSelectFieldOptionInput!]!) { updateProjectV2Field(input: {fieldId: $id, singleSelectOptions: $options}) { projectV2Field { ... on ProjectV2SingleSelectField { id } } } }", variables: {id: $id, options: $options}}' \
-            | gh api graphql --input - --silent || fail "cannot add the $next version to the roadmap"
-        echo "Version $next added to the roadmap."
-    fi
     notice "Hide the $VERSION column of the Roadmap view by hand: the API does not reach the views."
 }
 
+# The next patch version, once this one is out: its milestone, its version on
+# the roadmap and its "Bug fixes" card. Everything is looked for by its name
+# before it is created. The changelog section is opened by 'git galette
+# release', which can push to the protected branches.
+step_next() {
+    local next="$MAJOR.$MINOR.$((PATCH + 1))" out
+    NEXT_DRY_RUN="${NEXT_DRY_RUN:-false}"
+    [[ -n ${ISSUES_TOKEN:-} ]] || fail "no token for the milestones (ISSUES_TOKEN)"
+
+    # matching-refs answers with the tags starting with the one asked for
+    out="$(gh api "repos/$GH_REPO/git/matching-refs/tags/$MAJOR.$MINOR." --jq '.[].ref')" || fail "cannot read the tags"
+    if ! grep -qxF "refs/tags/$VERSION" <<<"$out"; then
+        [[ $NEXT_DRY_RUN == true ]] || fail "there is no tag $VERSION: the next version is opened once it is released"
+        echo "::warning::there is no tag $VERSION yet"
+    fi
+    # An old version run again (a check of the workflow, a late step).
+    if grep -qxF "refs/tags/$next" <<<"$out"; then
+        notice "$next is released already: there is no next version to open."
+        return 0
+    fi
+    next_milestone "$next"
+    next_roadmap "$next"
+    [[ $NEXT_DRY_RUN == true ]] || echo "- $next opened: milestone, roadmap" >>"${GITHUB_STEP_SUMMARY:-/dev/null}"
+}
+
+# Run a command that writes, or only say so.
+next_run() {
+    local what="$1"
+    shift
+    if [[ $NEXT_DRY_RUN == true ]]; then
+        echo "dry run: $what"
+        return 0
+    fi
+    "$@" || fail "failed: $what"
+    echo "$what"
+}
+
+# The issues left open go to the next milestone, then the released one is
+# closed. After an X.Y.0, they are mostly features, that a patch version does
+# not take: they stay, with their milestone, for somebody to sort them.
+next_milestone() {
+    local next="$1" milestones released released_state number issues issue old
+    milestones="$(GH_TOKEN="$ISSUES_TOKEN" gh api --paginate "repos/$GH_REPO/milestones?state=all&per_page=100" \
+        --jq '.[] | {number, title, state}')" || fail "cannot read the milestones"
+    number="$(jq -r --arg t "$next" 'select(.title == $t) | .number' <<<"$milestones")"
+    if [[ -n $number ]]; then
+        echo "The milestone $next is there already."
+    else
+        next_run "milestone $next created" create_milestone "$next"
+        number="${CREATED_MILESTONE:-}"
+    fi
+
+    released="$(jq -r --arg t "$VERSION" 'select(.title == $t) | .number' <<<"$milestones")"
+    released_state="$(jq -r --arg t "$VERSION" 'select(.title == $t) | .state' <<<"$milestones")"
+    if [[ -z $released ]]; then
+        echo "::warning::there is no milestone $VERSION to close"
+    else
+        issues="$(GH_TOKEN="$ISSUES_TOKEN" gh api --paginate \
+            "repos/$GH_REPO/issues?milestone=$released&state=open&per_page=100" --jq '.[].number')" \
+            || fail "cannot read the issues of the milestone $VERSION"
+        if [[ -n $issues && $PATCH -eq 0 ]]; then
+            echo "::warning::the milestone $VERSION has $(wc -l <<<"$issues") open issue(s): sort them, then close it by hand"
+        else
+            for issue in $issues; do
+                next_run "#$issue moved to the milestone $next" move_issue "$issue" "$number"
+            done
+            if [[ $released_state == closed ]]; then
+                echo "The milestone $VERSION is closed already."
+            else
+                next_run "milestone $VERSION closed" close_milestone "$released"
+            fi
+        fi
+    fi
+
+    # The patch version of the previous series, opened but never released.
+    if [[ $PATCH -eq 0 ]]; then
+        old="$(jq -r 'select(.state == "open") | .title' <<<"$milestones" \
+            | grep -E '^[0-9]+\.[0-9]+\.[1-9][0-9]*$' | while read -r title; do
+                [[ $title != "$VERSION" && $(printf '%s\n%s\n' "$title" "$VERSION" | sort -V | head -n1) == "$title" ]] \
+                    && echo "$title"
+            done || true)"
+        [[ -z $old ]] || echo "::warning::opened but never released: ${old//$'\n'/, }. Remove the milestone, the roadmap version and its card by hand, if they are of no use"
+    fi
+}
+
+create_milestone() {
+    CREATED_MILESTONE="$(GH_TOKEN="$ISSUES_TOKEN" gh api --method POST "repos/$GH_REPO/milestones" \
+        -f title="$1" --jq .number)"
+}
+
+close_milestone() {
+    GH_TOKEN="$ISSUES_TOKEN" gh api --method PATCH "repos/$GH_REPO/milestones/$1" -f state=closed --silent
+}
+
+move_issue() {
+    GH_TOKEN="$ISSUES_TOKEN" gh api --method PATCH "repos/$GH_REPO/issues/$1" -F milestone="$2" --silent
+}
+
+next_roadmap() {
+    local next="$1" title="Bug fixes for $1" cards card item field value
+    load_roadmap
+    [[ -n $(roadmap_field Version) ]] || fail "the roadmap has no Version field"
+    if [[ -n $(roadmap_option Version "$next") ]]; then
+        echo "The roadmap has a $next version already."
+    else
+        next_run "version $next added to the roadmap" add_roadmap_version "$next"
+    fi
+
+    cards="$(roadmap_cards)" || fail "cannot read the roadmap cards"
+    card="$(jq -c --arg t "$title" 'select(.title == $t)' <<<"$cards" | head -n1)"
+    if [[ -n $card ]]; then
+        echo "The roadmap has a '$title' card already."
+        item="$(jq -r .id <<<"$card")"
+    else
+        next_run "card '$title' created" create_card "$title"
+        card='{}'
+        item="${CREATED_CARD:-}"
+    fi
+    [[ $NEXT_DRY_RUN == true ]] && return 0
+    # What is set already is left alone; a card left half done is completed.
+    for field in "Status:In progress" "Version:$next" "Area:Core"; do
+        value="${field#*:}"
+        field="${field%%:*}"
+        [[ -z $(jq -r --arg f "$field" '.[$f] // empty' <<<"$card") ]] || continue
+        set_card "$item" "$field" "$value"
+    done
+}
+
+# The options are given back with their ids, or the cards would lose their
+# version; the new one goes right after the released one.
+add_roadmap_version() {
+    local options
+    options="$(jq -c --arg v "$VERSION" --arg n "$1" '
+        [.[] | select(.name == "Version") | .options[]] as $o
+        | ($o | map(.name) | index($v)) as $i
+        | ($o | map({id, name, color, description})) as $all
+        | if $i == null then $all + [{name: $n, color: "GRAY", description: ""}]
+          else $all[0:$i + 1] + [{name: $n, color: $all[$i].color, description: ""}] + $all[$i + 1:]
+          end' <<<"$ROADMAP_FIELDS")"
+    jq -n --arg id "$(roadmap_field Version)" --argjson options "$options" \
+        '{query: "mutation($id: ID!, $options: [ProjectV2SingleSelectFieldOptionInput!]!) { updateProjectV2Field(input: {fieldId: $id, singleSelectOptions: $options}) { projectV2Field { ... on ProjectV2SingleSelectField { id } } } }", variables: {id: $id, options: $options}}' \
+        | gh api graphql --input - --silent || return 1
+    # the new option has an id now
+    load_roadmap
+}
+
+create_card() {
+    CREATED_CARD="$(gh api graphql -f query='
+        mutation($project: ID!, $title: String!, $body: String!) {
+          addProjectV2DraftIssue(input: {projectId: $project, title: $title, body: $body}) {
+            projectItem { id }
+          }
+        }' -f project="$ROADMAP_ID" -f title="$1" -f body="Maintenance release, bug fixes only." \
+        --jq .data.addProjectV2DraftIssue.projectItem.id)" && [[ -n $CREATED_CARD ]]
+}
+
 case "${1:-}" in
-    draft | doc | release | advisories | site | docker | roadmap) "step_$1" ;;
-    *) fail "usage: $0 draft|doc|release|advisories|site|docker|roadmap" ;;
+    draft | doc | release | advisories | site | docker | roadmap | next) "step_$1" ;;
+    *) fail "usage: $0 draft|doc|release|advisories|site|docker|roadmap|next" ;;
 esac
