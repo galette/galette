@@ -117,9 +117,6 @@
                         {% if entry.field_id == 'bool_exempt_adh' %}
                             {% set checked = member.isDueFree() %}
                         {% endif %}
-                        {% if entry.field_id == 'parent_id' %}
-                            {% set value = member.parent.id %}
-                        {% endif %}
                         {% if entry.field_id == 'activite_adh' %}
                             {% set value = member.isActive() %}
                         {% endif %}

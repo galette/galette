@@ -310,6 +310,43 @@ whether to commit it or not: do not ignore the failure.
 In tests, integers are now read from the database as integers, as they are in
 production: `assertSame('12', $row->id)` becomes `assertSame(12, $row->id)`.
 
+## Parents of members {#upgrade20_members_parents}
+
+A member can be attached to several parents. The `parent_id` column of the
+members table is removed: each link is a row of `Adherent::PARENTS_TABLE`
+(`members_parents`), with the member in `id_adh` and its parent in
+`id_parent`. Queries that read `parent_id`, or join on it, have to be
+rewritten.
+
+| Before | After |
+|--------|-------|
+| `$member->parent` | `$member->getParents()`, members by identifier |
+| `$member->parent_id` | `$member->getParentIds()` |
+| `$member->setParent($id)` | `$member->setParents([$id])` |
+
+The three still work and are deprecated. Both properties give the parent the
+member was attached to first, and log a warning; `setParent()` leaves the
+member with that only parent. `hasParent()` and the `parent` dependency are
+unchanged.
+
+To know whether a user is a member or one of its parents, do not read links:
+inject `Galette\Access\Ownership`.
+
+```php
+// Before
+if ($member->id === $login->id || $member->parent_id === $login->id) {
+    // own card, or the card of a child
+}
+
+// After
+if ($this->ownership->owns($this->login, $member->id)) {
+    // own card, or the card of a child
+}
+```
+
+`ownedIds()` gives the identifiers of these members, and `predicate()`
+restricts a query to them.
+
 ## Pictures
 
 Pictures are no longer stored in the database: the file on disk is the only

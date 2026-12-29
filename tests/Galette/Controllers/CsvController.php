@@ -220,10 +220,22 @@ class CsvController extends GaletteRoutingTestCase
             $body = $this->exportTable(\Galette\Entity\Adherent::TABLE);
             $this->assertStringStartsWith(CsvOut::UTF8_BOM . '"id_adh";', $body);
             $this->assertStringContainsString('"info_adh"', $body);
-            $this->assertStringContainsString('"parent_id"', $body);
             $this->assertStringContainsString('"' . $mdata['login_adh'] . '"', $body);
             $this->assertStringNotContainsString('mdp_adh', $body);
             $this->assertStringNotContainsString('$2y$', $body);
+            //parents of members are a table of their own
+            $this->assertStringNotContainsString('parent_id', $body);
+            $member_two = $this->getMemberTwo();
+            $insert = $this->zdb->insert(\Galette\Entity\Adherent::PARENTS_TABLE);
+            $insert->values([
+                \Galette\Entity\Adherent::PK => $member_one->id,
+                'id_parent' => $member_two->id,
+                'creation_date' => '2026-12-29 10:00:00'
+            ]);
+            $this->zdb->execute($insert);
+            $body = $this->exportTable(\Galette\Entity\Adherent::PARENTS_TABLE);
+            $this->assertStringStartsWith(CsvOut::UTF8_BOM . '"id_adh";"id_parent";"can_edit";"creation_date"', $body);
+            $this->assertStringContainsString('"' . $member_one->id . '";"' . $member_two->id . '";', $body);
             $body = $this->exportTable(\Galette\Entity\DynamicFieldsHandle::TABLE);
             $this->assertStringContainsString('"staff value"', $body);
             $this->assertStringContainsString('"administrators value"', $body);
@@ -239,7 +251,6 @@ class CsvController extends GaletteRoutingTestCase
             $body = $this->exportTable(\Galette\Entity\Adherent::TABLE);
             $this->assertStringStartsWith(CsvOut::UTF8_BOM . '"id_adh";', $body);
             $this->assertStringContainsString('"info_public_adh"', $body);
-            $this->assertStringContainsString('"parent_id"', $body);
             $this->assertStringNotContainsString('"info_adh"', $body);
             $this->assertStringNotContainsString('mdp_adh', $body);
             $this->assertStringNotContainsString('$2y$', $body);
@@ -286,7 +297,7 @@ class CsvController extends GaletteRoutingTestCase
         $tables_csv = $this->container->get(\Galette\IO\TablesCsv::class);
         $values = PREFIX_DB . \Galette\Entity\DynamicFieldsHandle::TABLE;
         $tables = [
-            'member:read' => ['adherents', 'socials'],
+            'member:read' => ['adherents', 'socials', 'members_parents'],
             'contribution:read' => ['cotisations', 'payments_schedules'],
             'transaction:read' => ['transactions'],
             'group:read' => ['groups', 'groups_members', 'groups_managers'],
@@ -961,12 +972,12 @@ class CsvController extends GaletteRoutingTestCase
 
         $body = (string)$test_response->getBody();
         $this->assertStringContainsString(
-            '"Member id";"Status";"Name";"First name";"Company";"Nickname";"Title";"Birth date";"Gender";"Address";"Zip Code";"City";"Region";"Country";"Phone";"Mobile phone";"E-Mail";"Other information (admin)";"Other information";"Profession";"Username";"Creation date";"Modification date";"Account";"Galette Admin";"Freed of dues";"Be visible on public pages";"Due date";"Language";"Birthplace";"Id GNUpg (GPG)";"fingerprint";"Parent";"Member number"',
+            '"Member id";"Status";"Name";"First name";"Company";"Nickname";"Title";"Birth date";"Gender";"Address";"Zip Code";"City";"Region";"Country";"Phone";"Mobile phone";"E-Mail";"Other information (admin)";"Other information";"Profession";"Username";"Creation date";"Modification date";"Account";"Galette Admin";"Freed of dues";"Be visible on public pages";"Due date";"Language";"Birthplace";"Id GNUpg (GPG)";"fingerprint";"Member number";"Groups";"Managed groups";"Parents"' . "\r\n",
             $body
         );
         $now = new DateTime();
         $this->assertStringContainsString(
-            '"' . $member_one->id . '";"Non-member";"' . $member_one->name . '";"' . $member_one->surname . '";"";"' . $member_one->nickname . '";"";"' . $member_one->birthdate . '";"Unspecified";"' . $member_one->address . '";"' . $member_one->zipcode . '";"' . $member_one->town . '";"' . $member_one->region . '";"' . $member_one->country . '";"0439153432";"";"' . $member_one->email . '";"";"";"Chef de fabrication";"' . $member_one->login . '";"2020-06-10";"' . $now->format('Y-m-d') . '";"Yes";"No";"No";"Yes";"";"' . $member_one->language . '";"' . $member_one->birth_place . '";"";"' . $member_one->fingerprint . '";"";""',
+            '"' . $member_one->id . '";"Non-member";"' . $member_one->name . '";"' . $member_one->surname . '";"";"' . $member_one->nickname . '";"";"' . $member_one->birthdate . '";"Unspecified";"' . $member_one->address . '";"' . $member_one->zipcode . '";"' . $member_one->town . '";"' . $member_one->region . '";"' . $member_one->country . '";"0439153432";"";"' . $member_one->email . '";"";"";"Chef de fabrication";"' . $member_one->login . '";"2020-06-10";"' . $now->format('Y-m-d') . '";"Yes";"No";"No";"Yes";"";"' . $member_one->language . '";"' . $member_one->birth_place . '";"";"' . $member_one->fingerprint . '";"";"";"";""' . "\r\n",
             $body
         );
     }
@@ -1244,6 +1255,66 @@ class CsvController extends GaletteRoutingTestCase
     }
 
     /**
+     * Test parents of members in CSV export
+     */
+    public function testMembersExportParents(): void
+    {
+        $fc = $this->container->get(\Galette\Entity\FieldsConfig::class);
+        $fc->installInit();
+        $controller = $this->container->get(\Galette\Controllers\CsvController::class);
+        $filter_name = $controller->getFilterName(\Galette\Controllers\Crud\MembersController::getDefaultFilterName());
+        $member_one = $this->getMemberOne();
+        $member_two = $this->getMemberTwo();
+
+        $this->logSuperAdmin();
+        $child = $this->createMember([
+            'nom_adh'       => 'Doe',
+            'prenom_adh'    => 'Johny',
+            'parents'       => [$member_two->id, $member_one->id],
+            'fingerprint'   => 'FAKER' . $this->seed
+        ]);
+        $parents = [$member_one->id, $member_two->id];
+        sort($parents);
+
+        $filters = new \Galette\Filters\MembersList($this->preferences);
+        $filters->selected = [self::notNull($child->id), self::notNull($member_one->id)];
+        $this->session->$filter_name = $filters;
+        $request = $this->createRequest('csv-memberslist', [], 'POST');
+
+        $test_response = $this->app->handle($request);
+        $this->assertSame(200, $test_response->getStatusCode());
+        $body = (string)$test_response->getBody();
+        $this->assertStringContainsString('"Managed groups";"Parents"' . "\r\n", $body);
+        $this->assertStringContainsString('"";"";"' . implode('|', $parents) . '"' . "\r\n", $body);
+        $this->assertStringContainsString('"";"";""' . "\r\n", $body);
+
+        //parents are not exported to who cannot see them
+        $update = $this->zdb->update(\Galette\Entity\FieldsConfig::TABLE);
+        $update->set(['visible' => \Galette\Entity\FieldsConfig::ADMIN])->where(['field_id' => 'parent_id']);
+        $this->zdb->execute($update);
+        $fc->load();
+        $this->login->logOut();
+        $this->getStaffMember($member_one);
+        $mdata = $this->dataAdherentOne();
+        $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
+        $this->assertTrue($this->login->isStaff());
+        try {
+            $this->session->$filter_name = $filters;
+            $test_response = $this->app->handle($request);
+            $this->assertSame(200, $test_response->getStatusCode());
+            $body = (string)$test_response->getBody();
+            $this->assertStringContainsString('"Managed groups"' . "\r\n", $body);
+            $this->assertStringNotContainsString('"Parents"', $body);
+            $this->assertStringNotContainsString(implode('|', $parents), $body);
+        } finally {
+            $fc->installInit();
+            $fc->load();
+            unset($this->session->$filter_name);
+            $this->login->logOut();
+        }
+    }
+
+    /**
      * Test members groups in CSV export
      */
     public function testMembersExportGroups(): void
@@ -1281,9 +1352,9 @@ class CsvController extends GaletteRoutingTestCase
         $test_response = $this->app->handle($request);
         $this->assertSame(200, $test_response->getStatusCode());
         $body = (string)$test_response->getBody();
-        $this->assertStringContainsString('"Member number";"Groups";"Managed groups"' . "\r\n", $body);
+        $this->assertStringContainsString('"Member number";"Groups";"Managed groups";"Parents"' . "\r\n", $body);
         $this->assertStringEndsWith(
-            '"Fédé / Section 33|Managed by member one";"Managed by member one"' . "\r\n",
+            '"Fédé / Section 33|Managed by member one";"Managed by member one";""' . "\r\n",
             $body
         );
         $this->login->logOut();
@@ -1297,7 +1368,7 @@ class CsvController extends GaletteRoutingTestCase
         $body = (string)$test_response->getBody();
         $this->assertStringNotContainsString('Section 33', $body);
         $this->assertStringEndsWith(
-            '"Managed by member one";"Managed by member one"' . "\r\n",
+            '"Managed by member one";"Managed by member one";""' . "\r\n",
             $body
         );
 
@@ -1374,7 +1445,7 @@ class CsvController extends GaletteRoutingTestCase
         $this->assertSame(200, $test_response->getStatusCode());
         $body = (string)$test_response->getBody();
         $this->assertStringContainsString(
-            '"Managed groups";"Phones (occurrence 1)";"Phones (occurrence 2)";"Size";"Certificate";'
+            '"Managed groups";"Parents";"Phones (occurrence 1)";"Phones (occurrence 2)";"Size";"Certificate";'
             . '"Volunteer";"Notes";"ID card";"Internal"' . "\r\n",
             $body
         );

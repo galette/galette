@@ -1,0 +1,153 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+
+{#
+ # Member's parents and children lists, see components/forms/family_links.html.twig:
+ # each is changed from a window, components/forms/family.html.twig, opened from
+ # the card of the member, elements/member_family.html.twig.
+ #
+ # Nothing is stored here: rows are added, marked as removed and restored,
+ # and the form posts the inputs that are left enabled. The card shows them.
+ #
+ # Windows are moved to the end of the page once shown: nothing is looked for
+ # from an element that contains them.
+ #
+ # Members are attached on a single level: one list is closed as long as the
+ # other one has members.
+ #
+ # Fields a member takes from its parents are required only when it has none:
+ # required_selector names them.
+ #}
+                var $family = $('.family-links');
+                if ($family.length) {
+                    var _parentRequired = '{{ (required_selector ?? '')|e('js') }}';
+
+                    var _familyMembers = function($links) {
+                        return $links.find('.list input[type="hidden"]:enabled').length;
+                    };
+
+                    var _refreshFamily = function() {
+                        var _pending = false;
+                        $family.each(function() {
+                            var $links = $(this),
+                                _kind = $links.data('kind'),
+                                _locked = _familyMembers($family.not($links)) > 0,
+                                $names = $('<div/>');
+                            $links.find('.list > .item').each(function() {
+                                var $row = $(this),
+                                    _removed = $row.data('removed') == 1,
+                                    _added = $row.data('linked') == 0;
+                                $row.toggleClass('warning', _removed || _added);
+                                if (!_added) {
+                                    $row.find('.family-state').toggleClass('displaynone', !_removed);
+                                }
+                                _pending = _pending || _removed || _added;
+                                if (!_removed) {
+                                    if ($names.contents().length) {
+                                        $names.append(document.createTextNode(', '));
+                                    }
+                                    $names.append($row.find('.content > a, .family-name').first().clone().removeAttr('class'));
+                                }
+                            });
+                            var _named = $names.contents().length > 0;
+                            var _empty = $links.find('.list > .item').length === 0;
+                            $links.children('.list').toggleClass('displaynone', _empty);
+                            $links.find('.family-add').toggleClass('displaynone', _locked);
+                            $links.toggleClass('displaynone', _locked && _empty);
+
+                            //what the card of the member shows
+                            $('.family-summary[data-kind="' + _kind + '"]')
+                                .toggleClass('displaynone', !_named)
+                                .find('.description').empty().append($names.contents());
+                            //a list that has members is changed from the button beside it
+                            $('.family-manage button[data-kind="' + _kind + '"]')
+                                .toggleClass('displaynone', _named || (_locked && _empty));
+                        });
+                        $('.family-manage').each(function() {
+                            $(this).toggleClass('displaynone', $(this).children('button:not(.displaynone)').length === 0);
+                        });
+                        $('#member_family_status .message').toggleClass('displaynone', !_pending);
+
+                        if (_parentRequired !== '') {
+                            if (_familyMembers($family.filter('[data-kind="parents"]')) > 0) {
+                                $(_parentRequired).removeAttr('required');
+                            } else {
+                                $(_parentRequired).attr('required', 'required');
+                            }
+                        }
+                    };
+
+                    $('.family-manage-btn').on('click', function() {
+                        var _kind = $(this).data('kind');
+                        $('#family_' + _kind + '_modal').modal({
+                            context: 'body',
+                            onHidden: function() {
+                                //the button the window was opened from may be gone, for the other one
+                                $('.family-manage-btn[data-kind="' + _kind + '"]:visible').first().trigger('focus');
+                            }
+                        }).modal('show');
+                    });
+
+                    $family.on('click', '.family-remove', function() {
+                        var $row = $(this).closest('.item'),
+                            $links = $row.closest('.family-links');
+                        if ($row.data('linked') == 1) {
+                            $row.data('removed', 1);
+                            $row.find('input[type="hidden"]').prop('disabled', true);
+                            $(this).addClass('displaynone');
+                            $row.find('.family-undo').removeClass('displaynone').trigger('focus');
+                        } else {
+                            //a member added during this edition is simply dropped
+                            $row.remove();
+                            $links.find('.family-add input.search').trigger('focus');
+                        }
+                        _refreshFamily();
+                    });
+
+                    $family.on('click', '.family-undo', function() {
+                        var $row = $(this).closest('.item');
+                        $row.data('removed', 0);
+                        $row.find('input[type="hidden"]').prop('disabled', false);
+                        $(this).addClass('displaynone');
+                        $row.find('.family-remove').removeClass('displaynone').trigger('focus');
+                        _refreshFamily();
+                    });
+
+                    $family.on('click', '.family-add-btn', function() {
+                        var $links = $(this).closest('.family-links'),
+                            $add = $links.find('.family-add .ui.dropdown'),
+                            _member = $add.dropdown('get value');
+                        if (!_member) {
+                            $add.find('input.search').trigger('focus');
+                            return;
+                        }
+                        var $existing = $links.find('.list > .item').filter(function() {
+                                return $(this).find('input[type="hidden"]').val() === String(_member);
+                            });
+                        if ($existing.length) {
+                            //already listed: restore it if it was removed, and show it
+                            $existing.find('.family-undo:not(.displaynone)').trigger('click');
+                            $existing.find('button:visible').first().trigger('focus');
+                            $add.dropdown('clear');
+                            return;
+                        }
+
+                        //the list tells nickname and identifier apart from the name: "NAME First name (nick, 12)"
+                        var _name = $add.dropdown('get text').replace(new RegExp('\\s*\\((?:.*, )?' + _member + '\\)\\s*$'), '').trim(),
+                            $row = $($links.children('template').html()),
+                            $remove = $row.find('.family-remove');
+                        $row.find('.family-name').text(_name);
+                        $row.find('input[type="hidden"]').val(_member);
+                        $remove.attr('aria-label', $remove.data('label').replace('%1$s', _name));
+                        $links.children('.list').append($row);
+                        $add.dropdown('clear');
+                        _refreshFamily();
+                        $remove.trigger('focus');
+                    });
+
+                    //a submission displayed again may carry changes
+                    _refreshFamily();
+                }

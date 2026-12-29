@@ -28,36 +28,6 @@
             {% include "elements/member_card.html.twig" %}
             {% include "elements/maps/member_minimap.html.twig" %}
 
-        {% if member.hasParent() or member.hasChildren() %}
-                <div class="ui basic fitted segment">
-                    <div class="ui styled fluid accordion row">
-                        <div class="active title">
-                            <i class="icon dropdown" aria-hidden="true"></i>
-                            {{ _T("Family") }}
-                        </div>
-                        <div class="active content field">
-                            <table class="ui very basic definition striped collapsing stackable padded table">
-                {% if member.hasParent() %}
-                                <tr>
-                                    <th scope="row">{{ _T("Attached to:") }}</th>
-                                    <td><a href="{{ url_for("member", {"id": member.parent.id}) }}">{{ member.parent.sfullname }}</a></td>
-                                </tr>
-                {% endif %}
-                {% if member.hasChildren() %}
-                                <tr>
-                                    <th scope="row">{{ _T("Parent of:") }}</th>
-                                    <td>
-                    {% for child in member.children %}
-                                        <a href="{{ url_for("member", {"id": child.id}) }}">{{ child.sfullname }}</a>{% if not loop.last %}, {% endif %}
-                    {% endfor %}
-                                    </td>
-                                </tr>
-                {% endif %}
-                            </table>
-                        </div>
-                    </div>
-                </div>
-        {% endif %}
             </div>
         </div>
 

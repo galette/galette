@@ -53,6 +53,7 @@ class TablesCsv extends CsvOut
         Status::TABLE => null,
         Title::TABLE => null,
         Social::TABLE => 'member:read',
+        Adherent::PARENTS_TABLE => 'member:read',
         Contribution::TABLE => 'contribution:read',
         ContributionsTypes::TABLE => null,
         Transaction::TABLE => 'transaction:read',
@@ -218,7 +219,7 @@ class TablesCsv extends CsvOut
     private function isMemberColumnVisible(string $column): bool
     {
         $visibility = (int)($this->fields_config->getVisibilities()[$column] ?? FieldsConfig::NOBODY);
-        if ($visibility === FieldsConfig::NOBODY && in_array($column, [Adherent::PK, 'parent_id'], strict: true)) {
+        if ($visibility === FieldsConfig::NOBODY && $column === Adherent::PK) {
             //links between rows are kept
             $visibility = FieldsConfig::MANAGER;
         }

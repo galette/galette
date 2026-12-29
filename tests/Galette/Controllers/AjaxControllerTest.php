@@ -314,12 +314,10 @@ class AjaxControllerTest extends GaletteRoutingTestCase
         $child = $this->createMember([
             'nom_adh'       => 'Doe',
             'prenom_adh'    => 'Johny',
-            'parent_id'     => $parent->id,
-            'attach'        => true,
+            'parents'       => [$parent->id],
             'fingerprint'   => 'FAKER' . $this->seed
         ]);
-        $this->assertInstanceOf(\Galette\Entity\Adherent::class, $child->parent);
-        $this->assertSame($parent->id, $child->parent->id);
+        $this->assertSame([$parent->id], $child->getParentIds());
 
         $values = fn(array $post): array => array_column(
             $this->getJson($this->createRequest('contributionMembers', [], 'POST')->withParsedBody($post))['results'],
@@ -346,6 +344,18 @@ class AjaxControllerTest extends GaletteRoutingTestCase
 
         //search is restricted the same way
         $this->assertSame([], $values(['parent_for' => '', 'search' => (string)$child->id]));
+
+        //children of a new member, and of an existing one
+        $candidates = $values(['child_for' => '']);
+        $this->assertNotContains($parent->id, $candidates);
+        $this->assertContains($other->id, $candidates);
+        $this->assertContains($child->id, $candidates);
+
+        $candidates = $values(['child_for' => (string)$other->id]);
+        $this->assertNotContains($parent->id, $candidates);
+        $this->assertNotContains($other->id, $candidates);
+        $this->assertContains($child->id, $candidates);
+        $this->assertSame([], $values(['child_for' => '', 'search' => (string)$parent->id]));
     }
 
     /**

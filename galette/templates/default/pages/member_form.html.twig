@@ -47,7 +47,7 @@
         </div>
     </div>
     {% endif %}
-    {% if member.id or not self_adh and members.list is defined and members.list|length > 0 %}
+    {% if member.id or show_family %}
 <div class="ui stackable grid">
     <div class="row">
         <div class="sixteen wide tablet six wide computer five wide widescreen column order-2">
@@ -68,67 +68,22 @@
         {% endif %}
     {% endif %}
 
-    {% if not self_adh and members.list is defined and members.list|length > 0 %}
-                <div class="ui basic horizontally fitted segment">
-                    <div class="ui segment">
-        {% if member.hasParent() and not member.isDuplicate() %}
-                        <div class="field">
-                            <div class="ui label">
-                                <i class="linkify icon" aria-hidden="true"></i>
-                                {{ _T("Attached to:") }}
-                            </div>
-                            <div class="ui celled list">
-                                <a href="{{ url_for("member", {"id": member.parent.id}) }}" class="item">{{ member.parent.sfullname }}</a>
-                            </div>
-            {% if not member.id %}
-                            <input type="hidden" name="parent_id" value="{{ member.parent.id }}"/>
-            {% endif %}
-                        </div>
-            {% if can('member:manage') and (addchild is not defined or not addchild) %}
-                        <div class="field">
-                            <div class="ui toggle checkbox">
-                                <input type="checkbox" name="detach_parent" id="detach_parent" value="1"/>
-                                <label for="detach_parent">{{ _T("Detach?") }}</label>
-                            </div>
-                        </div>
-            {% endif %}
-        {% elseif can('member:manage') and not member.hasChildren() %}
-                        <div class="field">
-                            <div id="attach-checkbox" class="ui{% if member.isDuplicate() %} checked{% endif %} toggle checkbox">
-                                <input type="checkbox" name="attach" id="attach" value="1"{% if member.isDuplicate() %} checked="checked"{% endif %}/>
-                                <label for="attach"><i class="linkify icon" aria-hidden="true"></i> {{ _T("Attach member") }}</label>
-                            </div>
-                        </div>
-                        <span id="parent_id_elt" class="">
-                            {% include 'components/forms/member_dropdown.html.twig' with {
-                                'component_id': 'parent_id_elt',
-                                'id': 'parent_id',
-                                'label': _T("Parent member"),
-                                'value': member.isDuplicate() and member.parent is defined and member.parent is not null ? member.parent.id,
-                                'notag': true
-                            } %}
-                        </span>
-            {% if member.isDuplicate() %}
-                        <input type="hidden" name="duplicate" value="1" />
-            {% endif %}
-        {% elseif member.hasChildren() %}
-                        <div class="field">
-                            <div class="ui label">
-                                <i class="linkify icon" aria-hidden="true"></i>
-                                {{ _T("Parent of:") }}
-                            </div>
-                            <div class="ui celled list">
-            {% for child in member.children %}
-                                <a href="{{ url_for("member", {"id": child.id}) }}" class="item">{{ child.sfullname }}</a>
-            {% endfor %}
-                            </div>
-                        </div>
-        {% endif %}
+    {% if show_family and not member.id %}
+                {# no card yet: parents and children are listed on their own #}
+                <div class="ui segment">
+                    <div class="ui relaxed divided list">
+                        {% include "elements/member_family.html.twig" %}
                     </div>
                 </div>
     {% endif %}
+    {% if edit_family %}
+                {% include "components/forms/family.html.twig" with {form_id: 'form'} %}
+    {% endif %}
+    {% if member.isDuplicate() %}
+                <input type="hidden" name="duplicate" value="1" />
+    {% endif %}
 
-    {% if member.id or not self_adh and members.list is defined and members.list|length > 0 %}
+    {% if member.id or show_family %}
             </div>
         </div>
         <div class="sixteen wide tablet ten wide computer eleven wide widescreen column">
@@ -223,7 +178,7 @@
                     {% set checked = null %}
                     {% set description = null %}
 
-                    {% if value != '' and entry.field_id != 'parent_id' %}
+                    {% if value != '' %}
                         {% include "components/forms/hidden.html.twig" with {
                                 name: entry.field_id,
                                 id: entry.field_id,
@@ -234,7 +189,7 @@
             {% endfor %}
             </div>
 
-    {% if member.id or not self_adh and members.list is defined and members.list|length > 0 %}
+    {% if member.id or show_family %}
         </div>
     </div>
 </div>
@@ -250,10 +205,17 @@
         {% include 'elements/maps/libraries.html.twig' with {lazy_gl: true} %}
     {% endif %}
         <script nonce="{{ csp_nonce() }}" type="text/javascript">
+    {% if edit_family %}
             {% include "elements/js/choose_adh.js.twig" with {
-                "js_chosen_id": "#parent_id",
+                "js_chosen_id": "#parent_add",
                 "js_chosen_data": {"parent_for": member.id ?? ''}
             } %}
+            {% include "elements/js/choose_adh.js.twig" with {
+                "js_chosen_id": "#child_add",
+                "js_chosen_data": {"child_for": member.id ?? ''},
+                "members": children_candidates
+            } %}
+    {% endif %}
             {% include "elements/js/choose_social.js.twig" %}
 
             $(function() {
@@ -268,55 +230,11 @@
                 {# Member's roles #}
                 {% include "elements/js/member_roles.js.twig" %}
 
-    {% if not self_adh and not member.hasChildren() %}
-                {# Parent selection #}
-        {% if not member.isDuplicate() %}
-                $('#parent_id_elt').addClass('displaynone');
-        {% endif %}
-                $('#attach-checkbox').checkbox({
-                    onChecked: function() {
-                        $('#parent_id_elt').removeClass('displaynone');
-                    },
-                    onUnchecked: function() {
-                        $('#parent_id_elt').addClass('displaynone');
-                    }
-                });
-    {% endif %}
-
-    {% if not self_adh %}
-        {% if parent_fields|length > 0 %}
-                $('#detach_parent').on('change', function(){
-                    var _checked = $(this).is(':checked');
-                    var _changes = '';
-            {% for req in parent_fields %}
-                    _changes += '#{{ req }}';
-                {% if not loop.last %}
-                    _changes += ',';
-                {% endif %}
-            {% endfor %}
-                    if (_checked) {
-                        $(_changes).attr('required', 'required');
-                    } else {
-                        $(_changes).removeAttr('required');
-                    }
-                });
-
-                $('#parent_id').on('change', function(){
-                    var _hasParent = $(this).attr('value') != '';
-                    var _changes = '';
-            {% for req in parent_fields %}
-                    _changes += '#{{ req }}';
-                {% if not loop.last %}
-                    _changes += ',';
-                {% endif %}
-            {% endfor %}
-                    if (_hasParent) {
-                        $(_changes).removeAttr('required');
-                    } else {
-                        $(_changes).attr('required', 'required');
-                    }
-                });
-        {% endif %}
+    {% if edit_family %}
+                {# Member's parents and children #}
+                {% include "elements/js/member_family.js.twig" with {
+                    "required_selector": parent_fields|map(f => '#' ~ f)|join(',')
+                } %}
     {% endif %}
 
                 $('#ddn_adh').on('blur', function() {

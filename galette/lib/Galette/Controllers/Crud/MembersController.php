@@ -177,9 +177,7 @@ class MembersController extends CrudController
 
         // members
         $m = $this->factory->make(Members::class);
-        $members = $m->getDropdownMembers(
-            $member->parent instanceof Adherent ? $member->parent->id : $member->parent
-        );
+        $members = $m->getDropdownMembers();
 
         $params = [
             'members' => [
@@ -216,6 +214,8 @@ class MembersController extends CrudController
                 'kept_files'           => $kept_files,
                 'warning_detected'     => $this->keptFilesWarnings($kept_files),
                 //self_adh specific
+                'show_family'          => false,
+                'edit_family'          => false,
                 'gaptcha'              => $gaptcha,
                 'confirmed_email'      => $confirmed_email
             ] + $params
@@ -1372,11 +1372,13 @@ class MembersController extends CrudController
 
         //if adding a child, force parent here
         if ($this->isAddChild()) {
-            $member->setParent((int)$this->login->id);
+            $member->setParents([(int)$this->login->id]);
         }
 
         $submitted = $this->replayFormValues($member, 'member_' . ($id ?? 'new'));
         $kept_files = $this->pullFormFiles('member_' . ($id ?? 'new'));
+        // parents, or children
+        $route_params = $this->getFamilyParams($member);
         $homonyms = $this->pullFormValues('homonyms_member_' . ($id ?? 'new'));
         if ($homonyms !== null) {
             $route_params['homonyms'] = $homonyms;
@@ -1415,9 +1417,6 @@ class MembersController extends CrudController
             $this->login,
             $id === null
         );
-
-        // members
-        $route_params['members'] = $this->getParentsDropdownParams($member);
 
         if ($action === 'edit') {
             $route_params['navigate'] = $this->handleNavigationLinks(
@@ -1580,20 +1579,76 @@ class MembersController extends CrudController
     }
 
     /**
-     * Get members that can be chosen as parent
+     * Get what the form shows of the family of a member: its parents and its children
+     *
+     * Both are chosen by those who manage the member; a child is added to its parent only.
      *
      * @param Adherent $member Member
      *
      * @return array<string, mixed>
      */
-    private function getParentsDropdownParams(Adherent $member): array
+    private function getFamilyParams(Adherent $member): array
+    {
+        $edit = !$this->isAddChild() && $this->accessControl->can('member:manage', $member);
+        if (!$edit) {
+            return [
+                'edit_family'   => false,
+                'show_family'   => $member->hasChildren() || $member->hasParent()
+            ];
+        }
+
+        return [
+            'edit_family'           => true,
+            'show_family'           => true,
+            'members'               => $this->getFamilyDropdownParams($member, parents: true),
+            'children_candidates'   => $this->getFamilyDropdownParams($member, parents: false),
+            'parents_rows'          => $this->getFamilyRows($member->getParentIds(), $member->getStoredParentIds()),
+            'children_rows'         => $this->getFamilyRows($member->getChildrenIds(), $member->getStoredChildrenIds())
+        ];
+    }
+
+    /**
+     * Get parents or children to list in the form: stored ones, and those a submission displayed again
+     * or a duplication adds; "removed" ones are stored, and were not posted
+     *
+     * @param list<int> $current Identifiers of members, as they are set
+     * @param list<int> $stored  Identifiers of members, as they are stored
+     *
+     * @return list<array{id: int, name: string, state: ?string}>
+     */
+    private function getFamilyRows(array $current, array $stored): array
+    {
+        $ids = array_values(array_unique([...$stored, ...$current]));
+        $names = Adherent::getSNames($this->zdb, $ids);
+        $rows = [];
+        foreach ($ids as $id) {
+            $rows[] = [
+                'id'    => $id,
+                'name'  => trim($names[$id] ?? '#' . $id),
+                'state' => match (true) {
+                    !in_array($id, $stored, strict: true) => 'added',
+                    !in_array($id, $current, strict: true) => 'removed',
+                    default => null
+                }
+            ];
+        }
+        return $rows;
+    }
+
+    /**
+     * Get members that can be chosen as parent, or as child
+     *
+     * @param Adherent $member  Member
+     * @param bool     $parents Whether parents are chosen, children otherwise
+     *
+     * @return array<string, mixed>
+     */
+    private function getFamilyDropdownParams(Adherent $member, bool $parents): array
     {
         $m = $this->factory->make(Members::class);
-        $pid = null;
-        if ($member->hasParent()) {
-            $pid = ($member->parent instanceof Adherent ? $member->parent->id : $member->parent);
-        }
-        $members = $m->getDropdownMembers($pid, parents: true, child: $member->id);
+        $members = $parents
+            ? $m->getDropdownMembers(parents: true, child: $member->id)
+            : $m->getDropdownMembers(children: true, parent: $member->id);
 
         $params = [
             'filters'   => $m->getFilters(),
@@ -2082,7 +2137,7 @@ class MembersController extends CrudController
 
         //if adding a child, force parent here
         if ($this->isAddChild()) {
-            $member->setParent((int)$this->login->id);
+            $member->setParents([(int)$this->login->id]);
         }
 
         $this->loadStoredMember($request, $member, $post);
@@ -2279,10 +2334,11 @@ class MembersController extends CrudController
             $fc->setNotRequired('mdp_adh');
         }
 
-        if (
-            $member->hasParent() && !isset($post['detach_parent'])
-            || isset($post['parent_id']) && !empty($post['parent_id'])
-        ) {
+        //posted parents are only read from those who manage the member, see Adherent::check()
+        $has_parents = isset($post['parents_sent']) && $this->accessControl->can('member:manage', $member)
+            ? !empty($post['parents'])
+            : $member->hasParent();
+        if ($has_parents) {
             $parent_fields = $member->getParentFields();
             foreach ($parent_fields as $field) {
                 if ($fc->isRequired($field)) {

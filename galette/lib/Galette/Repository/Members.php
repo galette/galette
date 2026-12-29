@@ -25,6 +25,7 @@ use Galette\Events\GaletteEvent;
 use Laminas\Db\ResultSet\ResultSet;
 use Laminas\Db\Sql\Predicate\In;
 use Laminas\Db\Sql\Predicate\IsNull;
+use Laminas\Db\Sql\Predicate\Literal;
 use Laminas\Db\Sql\Predicate\NotIn;
 use Throwable;
 use Galette\DynamicFields\DynamicField;
@@ -140,6 +141,8 @@ class Members
     private ?DynamicField $order_dynamic = null;
     /** @var ?int Member to list possible parents for; 0 for a new member */
     private ?int $parents_for = null;
+    /** @var ?int Member to list possible children for; 0 for a new member */
+    private ?int $children_for = null;
     /** @var ?array<int> Groups to restrict managed members list to */
     private ?array $groups_scope = null;
     /** Login groups scope applies to */
@@ -365,11 +368,14 @@ class Members
         }
 
         try {
-            //members attached to a removed one must be detached or removed along with it
-            $select = $this->zdb->select(self::TABLE);
-            $select->columns([self::PK])->where->in('parent_id', $list)->notIn(self::PK, $list);
+            //members must keep a parent: those attached to removed ones only are to be detached or removed first
+            $kept = $this->zdb->select(Adherent::PARENTS_TABLE, 'kept');
+            $kept->columns([self::PK])->where->notIn('kept.id_parent', $list);
+            $select = $this->zdb->select(Adherent::PARENTS_TABLE, 'links');
+            $select->columns([self::PK])->where->in('links.id_parent', $list)->notIn('links.' . self::PK, $list);
+            $select->where(new NotIn('links.' . self::PK, $kept));
             if ($this->zdb->execute($select)->count() > 0) {
-                $this->errors[] = _T("Cannot remove a member other members are attached to: detach or remove them first");
+                $this->errors[] = _T("Cannot remove the only parent of a member: detach or remove that member first");
                 return false;
             }
 
@@ -430,12 +436,6 @@ class Members
 
             //delete geographic positions
             (new Positions($this->zdb))->remove(Coordinates::TYPE, $list);
-
-            //detach members removed along with their parent, whatever the order rows are deleted in
-            $update = $this->zdb->update(self::TABLE);
-            $update->set(['parent_id' => new Expression('NULL')])
-                ->where->in(self::PK, $list)->isNotNull('parent_id');
-            $this->zdb->execute($update);
 
             //delete members
             $del_qry = $this->zdb->delete(self::TABLE);
@@ -905,7 +905,7 @@ class Members
     }
 
     /**
-     * Set sponsoring and groups management of listed members, rather than queries per row
+     * Set sponsoring, groups management and parents of listed members, rather than queries per row
      *
      * @param array<int, Adherent> $members Listed members
      */
@@ -931,10 +931,20 @@ class Members
             $sponsors = null;
         }
 
+        $select = $this->zdb->select(Adherent::PARENTS_TABLE);
+        $select->columns([Adherent::PK, 'id_parent', 'can_edit'])
+            ->where([Adherent::PK => $ids])
+            ->order(['creation_date ASC', 'id_parent ASC']);
+        $parents = [];
+        foreach ($this->zdb->execute($select) as $row) {
+            $parents[(int)$row->{Adherent::PK}][(int)$row->id_parent] = $row->can_edit == 1;
+        }
+
         foreach ($members as $member) {
             $member->setListData(
                 $sponsors !== null ? isset($sponsors[(int)$member->id]) : null,
-                isset($managers[(int)$member->id])
+                isset($managers[(int)$member->id]),
+                $parents[(int)$member->id] ?? []
             );
         }
     }
@@ -970,13 +980,6 @@ class Members
             $select->join(
                 name: ['so' => PREFIX_DB . Social::TABLE],
                 on: 'a.' . Adherent::PK . '=so.' . Adherent::PK,
-                columns: [],
-                type: $select::JOIN_LEFT
-            );
-
-            $select->join(
-                name: ['parent' => PREFIX_DB . self::TABLE],
-                on: 'a.parent_id=parent.' . self::PK,
                 columns: [],
                 type: $select::JOIN_LEFT
             );
@@ -1368,8 +1371,8 @@ class Members
             self::ORDERBY_MODIFDATE => ['date_modif_adh'],
             'list_adh_contribstatus', self::ORDERBY_FEE_STATUS => ['bool_exempt_adh', 'date_echeance'],
             self::ORDERBY_ID => ['id_adh'],
-            //defaults
-            'list_adh_name', 'nom_adh', 'prenom_adh', self::ORDERBY_NAME => [],
+            //defaults; parents are a list, not a column to order by
+            'list_adh_name', 'nom_adh', 'prenom_adh', 'parent_id', self::ORDERBY_NAME => [],
             default => null
         };
 
@@ -1543,10 +1546,10 @@ class Members
                 $this->getUsableFields($select, ['email_adh']);
             }
             if ($this->filters->email_filter == self::FILTER_W_EMAIL) {
-                $select->where('(a.email_adh != \'\' OR a.parent_id IS NOT NULL AND parent.email_adh != \'\')');
+                $this->filterOnEmail($select, with: true);
             }
             if ($this->filters->email_filter == self::FILTER_WO_EMAIL) {
-                $select->where('(a.email_adh = \'\' OR a.email_adh IS NULL) AND (parent.email_adh = \'\' OR parent.email_adh IS NULL)');
+                $this->filterOnEmail($select, with: false);
             }
 
             if ($this->filters->filter_str != '') {
@@ -1558,8 +1561,19 @@ class Members
             }
 
             if ($this->parents_for !== null) {
-                //members are attached on a single level
-                $select->where->isNull('a.parent_id')->notEqualTo('a.' . self::PK, $this->parents_for);
+                //members are attached on a single level: one that has parents cannot be a parent
+                $children = $this->zdb->select(Adherent::PARENTS_TABLE);
+                $children->columns([self::PK]);
+                $select->where(new NotIn('a.' . self::PK, $children));
+                $select->where->notEqualTo('a.' . self::PK, $this->parents_for);
+            }
+
+            if ($this->children_for !== null) {
+                //the other way round: a member others are attached to cannot be attached
+                $parents = $this->zdb->select(Adherent::PARENTS_TABLE);
+                $parents->columns(['id_parent']);
+                $select->where(new NotIn('a.' . self::PK, $parents));
+                $select->where->notEqualTo('a.' . self::PK, $this->children_for);
             }
 
             if ($this->filters->filter_account) {
@@ -2719,13 +2733,6 @@ class Members
             ]
         );
 
-        $select->join(
-            name: ['parent' => PREFIX_DB . self::TABLE],
-            on: 'a.parent_id=parent.' . self::PK,
-            columns: [],
-            type: $select::JOIN_LEFT
-        );
-
         $select
             ->where('a.activite_adh=true')
             ->where('a.bool_exempt_adh=false');
@@ -2740,12 +2747,8 @@ class Members
 
         $select_wo_mail = clone $select;
         //per default, limit to members who have an email address
-        $select->where(
-            '(a.email_adh != \'\' OR a.parent_id IS NOT NULL AND parent.email_adh != \'\')'
-        );
-        $select_wo_mail->where(
-            '(a.email_adh = \'\' OR a.email_adh IS NULL) AND (parent.email_adh = \'\' OR parent.email_adh IS NULL)'
-        );
+        $this->filterOnEmail($select, with: true);
+        $this->filterOnEmail($select_wo_mail, with: false);
 
         $res = $this->zdb->executeRow($select);
         $reminders['impending'] = $res->cnt;
@@ -2761,13 +2764,6 @@ class Members
             ]
         );
 
-        $select->join(
-            name: ['parent' => PREFIX_DB . self::TABLE],
-            on: 'a.parent_id=parent.' . self::PK,
-            columns: [],
-            type: $select::JOIN_LEFT
-        );
-
         $select
             ->where('a.activite_adh=true')
             ->where('a.bool_exempt_adh=false');
@@ -2777,12 +2773,8 @@ class Members
 
         $select_wo_mail = clone $select;
         //per default, limit to members who have an email address
-        $select->where(
-            '(a.email_adh != \'\' OR a.parent_id IS NOT NULL AND parent.email_adh != \'\')'
-        );
-        $select_wo_mail->where(
-            '(a.email_adh = \'\' OR a.email_adh IS NULL) AND (parent.email_adh = \'\' OR parent.email_adh IS NULL)'
-        );
+        $this->filterOnEmail($select, with: true);
+        $this->filterOnEmail($select_wo_mail, with: false);
 
         $res = $this->zdb->executeRow($select);
         $reminders['late'] = $res->cnt;
@@ -2791,6 +2783,36 @@ class Members
         $reminders['nomail']['late'] = $res_wo_mail->cnt;
 
         return $reminders;
+    }
+
+    /**
+     * Keep members that can be reached by email, or those that cannot
+     *
+     * A member with no email address is reached through its parents, when one of them has one.
+     *
+     * @param Select $select Select on members, as "a"
+     * @param bool   $with   Keep members that can be reached, those that cannot otherwise
+     */
+    private function filterOnEmail(Select $select, bool $with): void
+    {
+        $reached = $this->zdb->select(Adherent::PARENTS_TABLE, 'links');
+        $reached->columns([self::PK])
+            ->join(
+                name: ['parents' => PREFIX_DB . self::TABLE],
+                on: 'links.id_parent=parents.' . self::PK,
+                columns: []
+            )
+            ->where('parents.email_adh != \'\'');
+
+        if ($with) {
+            $select->where(new PredicateSet(
+                [new Literal('a.email_adh != \'\''), new In('a.' . self::PK, $reached)],
+                PredicateSet::OP_OR
+            ));
+        } else {
+            $select->where('(a.email_adh = \'\' OR a.email_adh IS NULL)');
+            $select->where(new NotIn('a.' . self::PK, $reached));
+        }
     }
 
     /**
@@ -2845,14 +2867,21 @@ class Members
     /**
      * Get members list to instantiate dropdowns
      *
-     * @param ?int $current Current member
-     * @param bool $parents Only members another one can be attached to
-     * @param ?int $child   Member parents are listed for, if it exists
+     * @param ?int $current  Current member
+     * @param bool $parents  Only members another one can be attached to
+     * @param ?int $child    Member parents are listed for, if it exists
+     * @param bool $children Only members that can be attached to another one
+     * @param ?int $parent   Member children are listed for, if it exists
      *
      * @return array<int, string>
      */
-    public function getDropdownMembers(?int $current = null, bool $parents = false, ?int $child = null): array
-    {
+    public function getDropdownMembers(
+        ?int $current = null,
+        bool $parents = false,
+        ?int $child = null,
+        bool $children = false,
+        ?int $parent = null
+    ): array {
         $members = [];
         $required_fields = [
             'id_adh',
@@ -2866,6 +2895,7 @@ class Members
         $list_members = [];
         if ($this->getGroupScope('member:read', $this->login) !== []) {
             $this->parents_for = $parents ? (int)$child : null;
+            $this->children_for = $children ? (int)$parent : null;
             try {
                 $list_members = $this->getVisibleMembersList(
                     as_members: false,
@@ -2874,6 +2904,7 @@ class Members
                 );
             } finally {
                 $this->parents_for = null;
+                $this->children_for = null;
             }
         }
 

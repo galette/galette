@@ -347,7 +347,6 @@ class Install extends BaseGaletteTestCase
             //query to retrieve FKEY from information schema fails on updated database (while everything is OK looking at "\d table" command... :/
             $fail_mapping = [
                 'FOREIGN KEY-galette_adherents-id_statut--' => 'FOREIGN KEY-galette_adherents-id_statut-galette_statuts-id_statut',
-                'FOREIGN KEY-galette_adherents-parent_id--' => 'FOREIGN KEY-galette_adherents-parent_id-galette_adherents-id_adh',
                 'FOREIGN KEY-galette_api_tokens-id_adh--' => 'FOREIGN KEY-galette_api_tokens-id_adh-galette_adherents-id_adh',
                 'FOREIGN KEY-galette_api_tokens-id_client--' => 'FOREIGN KEY-galette_api_tokens-id_client-galette_oauth_clients-id_client',
                 'FOREIGN KEY-galette_oauth_codes-id_client--' => 'FOREIGN KEY-galette_oauth_codes-id_client-galette_oauth_clients-id_client',
@@ -363,6 +362,8 @@ class Install extends BaseGaletteTestCase
                 'FOREIGN KEY-galette_groups_managers-id_adh--' => 'FOREIGN KEY-galette_groups_managers-id_adh-galette_adherents-id_adh',
                 'FOREIGN KEY-galette_groups_members-id_adh--' => 'FOREIGN KEY-galette_groups_members-id_adh-galette_adherents-id_adh',
                 'FOREIGN KEY-galette_mailing_history-mailing_sender--' => 'FOREIGN KEY-galette_mailing_history-mailing_sender-galette_adherents-id_adh',
+                'FOREIGN KEY-galette_members_parents-id_adh--' => 'FOREIGN KEY-galette_members_parents-id_adh-galette_adherents-id_adh',
+                'FOREIGN KEY-galette_members_parents-id_parent--' => 'FOREIGN KEY-galette_members_parents-id_parent-galette_adherents-id_adh',
                 'FOREIGN KEY-galette_members_roles-id_adh--' => 'FOREIGN KEY-galette_members_roles-id_adh-galette_adherents-id_adh',
                 'FOREIGN KEY-galette_payments_schedules-id_cotis--' => 'FOREIGN KEY-galette_payments_schedules-id_cotis-galette_cotisations-id_cotis',
                 'FOREIGN KEY-galette_reminders-reminder_dest--' => 'FOREIGN KEY-galette_reminders-reminder_dest-galette_adherents-id_adh',

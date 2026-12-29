@@ -57,3 +57,4 @@ are.
 - **Bender Rodriguez** — veteran status, donation only (no fee)
 - Children (attached to parents): Ben Skywalker, Jacen Solo, Rickon Stark,
   Yancy Jr Fry, Tao Doré, Junior Anderson, Télémaque Ulysse, Zéro Skellington
+- Jacen Solo is attached to two parents: Han Solo, then Leia Organa

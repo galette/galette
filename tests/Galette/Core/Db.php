@@ -642,6 +642,7 @@ class Db extends BaseGaletteTestCase
             'galette_twofactor_codes',
             'galette_roles',
             'galette_roles_permissions',
+            'galette_members_parents',
             'galette_members_roles',
             'galette_migrations',
             'galette_known_permissions',

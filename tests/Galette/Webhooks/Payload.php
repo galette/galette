@@ -73,6 +73,22 @@ class Payload extends GaletteTestCase
         $this->assertArrayHasKey('others_infos_admin', $data);
         $this->assertArrayNotHasKey('password', $data);
         $this->assertArrayNotHasKey('mdp_adh', $data);
+        //parents are always sent, the one attached first comes first
+        $this->assertSame([], $data['parents']);
+        $this->assertArrayNotHasKey('parent_id', $data);
+        $member_two = $this->getMemberTwo();
+        $insert = $this->zdb->insert(Adherent::PARENTS_TABLE);
+        $insert->values([
+            Adherent::PK => $member->id,
+            'id_parent' => $member_two->id,
+            'creation_date' => '2026-12-29 10:00:00'
+        ]);
+        $this->zdb->execute($insert);
+        $data = $builder->build(WebhookEvent::MemberUpdated, $member, Authentication::ACCESS_MANAGER)->data;
+        $this->assertSame([['id' => $member_two->id]], $data['parents']);
+        $delete = $this->zdb->delete(Adherent::PARENTS_TABLE);
+        $delete->where([Adherent::PK => $member->id]);
+        $this->zdb->execute($delete);
 
         $data = $builder->build(WebhookEvent::MemberCreated, $member, Authentication::ACCESS_ADMIN)->data;
         $this->assertFalse($data['admin']);

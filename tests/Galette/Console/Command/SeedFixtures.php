@@ -427,14 +427,25 @@ class SeedFixtures extends GaletteTestCase
     {
         $this->runSeed();
 
-        $select = $this->zdb->select(Adherent::TABLE);
-        $select->where([
-            'fingerprint' => SeedFixturesCommand::FIXTURE_FINGERPRINT,
-        ]);
-        $select->where->isNotNull('parent_id');
-        $results = $this->zdb->execute($select);
+        $select = $this->zdb->select(Adherent::PARENTS_TABLE, 'links');
+        $select->join(
+            ['children' => PREFIX_DB . Adherent::TABLE],
+            'links.' . Adherent::PK . '=children.' . Adherent::PK,
+            ['login_adh']
+        )->where(['children.fingerprint' => SeedFixturesCommand::FIXTURE_FINGERPRINT]);
+        $parents = [];
+        foreach ($this->zdb->execute($select) as $row) {
+            $parents[$row->login_adh][] = (int)$row->id_parent;
+        }
 
-        $this->assertGreaterThanOrEqual(8, $results->count());
+        $this->assertGreaterThanOrEqual(8, count($parents));
+        //one child has two parents, attached in the order they are listed
+        $this->assertCount(2, $parents['jacen.solo']);
+        $jacen = $this->container->make(Adherent::class, ['args' => 'jacen.solo']);
+        $this->assertSame(
+            ['han.solo', 'leia.organa'],
+            array_values(array_map(static fn(Adherent $parent): string => (string)$parent->login, $jacen->getParents()))
+        );
     }
 
     /**

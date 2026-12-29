@@ -36,7 +36,6 @@ use Throwable;
 use Analog\Analog;
 use Galette\Core\Logs;
 use Laminas\Db\Sql\Expression;
-use Laminas\Db\Sql\Predicate\IsNotNull;
 use Galette\Core\Db;
 use Galette\Core\EmailCheck;
 use Galette\Core\Picture;
@@ -49,6 +48,8 @@ use Galette\Repository\Groups;
 use Galette\Core\Login;
 use Galette\Repository\Members;
 use Galette\Features\Dynamics;
+
+use function Safe\preg_match;
 
 /**
  * Member class for galette
@@ -91,7 +92,7 @@ use Galette\Features\Dynamics;
  * @property      ?Picture          $picture
  * @property      Group[]           $groups
  * @property      Group[]           $managed_groups
- * @property      int|Adherent|null $parent             Parent id if parent dep is not loaded, Adherent instance otherwise
+ * @property-read ?Adherent         $parent             First parent, deprecated: use getParents()
  * @property      Adherent[]        $children
  * @property      bool              $admin              better to rely on isAdmin()
  * @property      bool              $staff              better to rely on isStaff()
@@ -109,7 +110,7 @@ use Galette\Features\Dynamics;
  * @property      string            $saddress
  * @property      string            $contribstatus      State of member contributions
  * @property      int               $days_remaining
- * @property-read int               $parent_id
+ * @property-read int               $parent_id          First parent identifier, deprecated: use getParentIds()
  * @property      Social            $social             Social networks/Contact
  * @property      string            $number             Member number
  * @property-read bool              $self_adh
@@ -125,6 +126,8 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
 
     public const string TABLE = 'adherents';
     public const string PK = 'id_adh';
+    /** Links between members and their parents */
+    public const string PARENTS_TABLE = 'members_parents';
     /** Column of the key members with the same name share, see Text::nameKey() */
     public const string NAME_KEY = 'dedup_key';
 
@@ -212,9 +215,14 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
     //known from the list the member belongs to
     private ?bool $is_sponsor = null;
     private ?bool $manages_groups = null;
-    private int|Adherent|null $parent = null;
+    /** @var ?array<int, bool> Whether each parent can edit the member, by parent identifier, oldest link first; null until read */
+    private ?array $parents = null;
+    /** @var array<int, Adherent> Parents that have been loaded, by identifier */
+    private array $parents_members = [];
     /** @var array<int, Adherent>|null */
     private ?array $children = null;
+    /** @var ?list<int> Identifiers of children, the one attached first comes first; null until read */
+    private ?array $children_ids = null;
     private bool $duplicate = false;
     /** @var array<int,Social> */
     private array $socials;
@@ -352,7 +360,6 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
                 'staff' => false,
                 'due_free' => false,
                 'appears_in_list' => false,
-                'parent' => null,
             ];
         }
 
@@ -497,12 +504,12 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
         $this->others_infos_admin = $r->info_adh;
         $this->number = $r->num_adh;
 
-        $this->parent = null;
-        if ($r->parent_id !== null) {
-            $this->parent = (int)$r->parent_id;
-            if ($this->deps['parent'] === true) {
-                $this->loadParent();
-            }
+        //links are read when asked for, see getParentIds()
+        $this->parents = null;
+        $this->parents_members = [];
+        $this->children_ids = null;
+        if ($this->deps['parent'] === true) {
+            $this->getParents();
         }
 
         if ($this->deps['children'] === true) {
@@ -531,31 +538,130 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
     }
 
     /**
-     * Load member parent
+     * Get links to parents: whether each one can edit the member, by parent identifier, oldest link first
      *
-     * @return ?Adherent Parent member, null if there is none
+     * @return array<int, bool>
      */
-    private function loadParent(): ?Adherent
+    private function getParentsLinks(): array
     {
-        if (isset($this->parent) && !$this->parent instanceof Adherent) {
-            $deps = array_fill_keys(array_keys($this->deps), value: false);
-            $this->parent = $this->newMember((int)$this->parent, $deps);
-        }
-        return $this->parent instanceof Adherent ? $this->parent : null;
+        $this->parents ??= $this->getStoredParentsLinks();
+        return $this->parents;
     }
 
     /**
-     * Count attached members matching conditions
+     * Get links to parents as they are stored
      *
-     * @param array<int|string, mixed> $where Conditions
+     * @return array<int, bool>
      */
-    private function countAttached(array $where): int
+    private function getStoredParentsLinks(): array
     {
-        if (in_array(needle: null, haystack: $where, strict: true)) {
-            //not stored yet
-            return 0;
+        $links = [];
+        if (empty($this->id)) {
+            return $links;
         }
-        $select = $this->zdb->select(self::TABLE);
+        $select = $this->zdb->select(self::PARENTS_TABLE);
+        $select->columns(['id_parent', 'can_edit'])
+            ->where([self::PK => $this->id])
+            ->order(['creation_date ASC', 'id_parent ASC']);
+        foreach ($this->zdb->execute($select) as $row) {
+            $links[(int)$row->id_parent] = $row->can_edit == 1;
+        }
+        return $links;
+    }
+
+    /**
+     * Get identifiers of the parents of the member, the one attached first comes first
+     *
+     * @return list<int>
+     */
+    public function getParentIds(): array
+    {
+        return array_keys($this->getParentsLinks());
+    }
+
+    /**
+     * Get identifiers of the parents of the member as they are stored, whatever has been set since
+     *
+     * @return list<int>
+     */
+    public function getStoredParentIds(): array
+    {
+        return array_keys($this->getStoredParentsLinks());
+    }
+
+    /**
+     * Get identifiers of the children of the member, the one attached first comes first
+     *
+     * @return list<int>
+     */
+    public function getChildrenIds(): array
+    {
+        $this->children_ids ??= $this->getStoredChildrenIds();
+        return $this->children_ids;
+    }
+
+    /**
+     * Get identifiers of the children of the member as they are stored, whatever has been set since
+     *
+     * @return list<int>
+     */
+    public function getStoredChildrenIds(): array
+    {
+        $ids = [];
+        if (empty($this->id)) {
+            return $ids;
+        }
+        $select = $this->zdb->select(self::PARENTS_TABLE);
+        $select->columns([self::PK])
+            ->where(['id_parent' => $this->id])
+            ->order(['creation_date ASC', self::PK . ' ASC']);
+        foreach ($this->zdb->execute($select) as $row) {
+            $ids[] = (int)$row->{self::PK};
+        }
+        return $ids;
+    }
+
+    /**
+     * Get the parents of the member, the one attached first comes first
+     *
+     * @return array<int, Adherent> Parents by identifier
+     */
+    public function getParents(): array
+    {
+        $parents = [];
+        foreach ($this->getParentIds() as $id) {
+            if (!isset($this->parents_members[$id])) {
+                $deps = array_fill_keys(array_keys($this->deps), value: false);
+                $this->parents_members[$id] = $this->newMember($id, $deps);
+            }
+            $parents[$id] = $this->parents_members[$id];
+        }
+        return $parents;
+    }
+
+    /**
+     * Get the first parent that has a value the member can take when it has none
+     *
+     * @param string $property Property name
+     */
+    private function getParentWith(string $property): ?Adherent
+    {
+        foreach ($this->getParents() as $parent) {
+            if (!empty($parent->$property)) {
+                return $parent;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Count links between members and their parents matching conditions
+     *
+     * @param array<string, int> $where Conditions
+     */
+    private function countLinks(array $where): int
+    {
+        $select = $this->zdb->select(self::PARENTS_TABLE);
         $select->columns([self::PK])->where($where);
         return $this->zdb->execute($select)->count();
     }
@@ -566,21 +672,11 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
     private function loadChildren(): void
     {
         $this->children = [];
-        $id = self::PK;
-        $select = $this->zdb->select(self::TABLE);
-        $select->columns(
-            [$id]
-        )->where(['parent_id' => $this->id]);
-
-        $results = $this->zdb->execute($select);
-
-        if ($results->count() > 0) {
-            foreach ($results as $row) {
-                $deps = $this->deps;
-                $deps['children'] = false;
-                $deps['parent'] = false;
-                $this->children[] = $this->newMember((int)$row->$id, $deps);
-            }
+        $deps = $this->deps;
+        $deps['children'] = false;
+        $deps['parent'] = false;
+        foreach ($this->getStoredChildrenIds() as $id) {
+            $this->children[] = $this->newMember($id, $deps);
         }
     }
 
@@ -842,7 +938,7 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
      */
     public function hasParent(): bool
     {
-        return !empty($this->parent);
+        return $this->getParentsLinks() !== [];
     }
 
     /**
@@ -1347,10 +1443,7 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
         $this->checkRequiredFields($required, $disabled);
         $this->checkRequiredPicture(values: $values, required: $required, disabled: $disabled, files: $files);
 
-        //attach to/detach from parent
-        if (isset($values['detach_parent'])) {
-            $this->parent = null;
-        }
+        $this->checkFamily($values);
 
         $this->checkManagedGroup($values);
 
@@ -1369,7 +1462,7 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
     }
 
     /**
-     * Drop parent values current login cannot post, and strip tags from posted strings
+     * Drop parents and children current login cannot post, and strip tags from posted strings
      *
      * @param array<string,mixed> $values Posted values
      *
@@ -1377,10 +1470,9 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
      */
     private function sanitizeCheckedValues(array $values): array
     {
-        //only those who manage members can attach a member to a parent, or detach it.
-        //Silently ignored: the form to add a child legitimately posts its parent.
+        //only those who manage members can attach a member to parents or children, or detach it; silently ignored
         if (!$this->isGranted('member:manage', $this->current_login)) {
-            unset($values['attach'], $values['parent_id'], $values['detach_parent']);
+            unset($values['parents'], $values['parents_sent'], $values['children'], $values['children_sent']);
         }
 
         //Sanitize
@@ -1394,7 +1486,7 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
     }
 
     /**
-     * Reset company name and parent when their checkbox is unchecked, keep a trace of duplication
+     * Reset company name when its checkbox is unchecked, keep a trace of duplication
      *
      * @param array<string,mixed> $values Posted values
      *
@@ -1406,15 +1498,6 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
         if (!isset($values['is_company'])) {
             unset($values['is_company']);
             $values['societe_adh'] = '';
-        }
-
-        //no parent if checkbox was unchecked
-        if (
-            !isset($values['attach'])
-            && !empty($this->id)
-            && isset($values['parent_id'])
-        ) {
-            unset($values['parent_id']);
         }
 
         if (isset($values['duplicate'])) {
@@ -1480,7 +1563,7 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
                 //values that are set at object instantiation
                 'activite_adh' => true,
                 //values that are set at object instantiation
-                'date_crea_adh', 'sexe_adh', 'titre_adh', 'id_statut', 'pref_lang', 'parent_id' => $this->$prop,
+                'date_crea_adh', 'sexe_adh', 'titre_adh', 'id_statut', 'pref_lang' => $this->$prop,
                 self::PK => null,
                 default => '',
             };
@@ -1603,6 +1686,11 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
      */
     public function validate(string $field, mixed $value, array $values): void
     {
+        if ($field === 'parent_id') {
+            //parents are a list, this field only names it in fields configuration
+            $this->checkParents(is_array($value) ? $value : [$value]);
+            return;
+        }
 
         $prop = $this->fields[$field]['propname'];
 
@@ -1620,7 +1708,6 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
             'mdp_adh' => $this->validatePassword($prop, $value, $values),
             'id_statut' => $this->validateStatus($prop, $value),
             'sexe_adh' => $this->validateGender($prop, $value),
-            'parent_id' => $this->validateParent($prop, $value),
             'bool_admin_adh' => $this->validateAdminFlag($prop, $value),
             'info_adh' => $this->validateAdminInfo($prop, $value),
             default => $this->validateTyped($field, $prop, $value),
@@ -1635,11 +1722,6 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
      */
     private function getEmptyValue(string $field, mixed $value): mixed
     {
-        if ($field == 'parent_id') {
-            //parent_id cannot be a string
-            $value = null;
-        }
-
         if (in_array($field, self::BOOL_FIELDS) && $value !== null) {
             $value = false;
         }
@@ -1949,31 +2031,138 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
     }
 
     /**
-     * Validate parent
+     * Set parents and children from posted values
      *
-     * @param string $prop  Property name
-     * @param mixed  $value Value we want to set
+     * @param array<string,mixed> $values Posted values
      */
-    private function validateParent(string $prop, mixed $value): void
+    private function checkFamily(array $values): void
     {
-        $pid = ($value instanceof Adherent) ? (int)$value->id : (int)$value;
-        $current = $this->parent instanceof Adherent ? (int)$this->parent->id : $this->parent;
-        if ($pid === $this->id) {
-            $this->errors[] = _T("A member cannot be its own parent!");
-            $this->$prop = null;
-        } elseif ($pid > 0 && $pid !== $current && $this->countAttached(['parent_id' => $this->id]) > 0) {
-            //members are attached on a single level; existing chains are left as they are
-            $this->errors[] = _T("A member other members are attached to cannot be attached to another one!");
-        } elseif (
-            $pid > 0
-            && $pid !== $current
-            && $this->countAttached([self::PK => $pid, new IsNotNull('parent_id')]) > 0
-        ) {
-            $this->errors[] = _T("A member cannot be attached to a member who is attached to another one!");
-        } else {
-            $this->$prop = $pid;
-            $this->loadParent();
+        $children = isset($values['children_sent']) || isset($values['children'])
+            ? $this->getGivenMemberIds($values['children'] ?? [], parents: false)
+            : null;
+        if ($children !== null) {
+            //children that are kept tell whether the member can be attached to parents
+            $this->children_ids = array_values(array_intersect($this->getStoredChildrenIds(), $children));
         }
+        if (isset($values['parents_sent']) || isset($values['parents'])) {
+            $this->checkParents($values['parents'] ?? []);
+        } elseif ($this->parents !== null) {
+            //parents set otherwise, as when adding a child, follow the same rules
+            $this->checkParents(array_keys($this->parents));
+        }
+        if ($children !== null) {
+            $this->checkChildren($children);
+        }
+    }
+
+    /**
+     * Set parents from a list of identifiers, keeping those that can be
+     *
+     * Rules apply to parents the member is not attached to yet: stored links are left as they are.
+     *
+     * @param mixed $values Parents identifiers
+     */
+    private function checkParents(mixed $values): void
+    {
+        $ids = $this->getGivenMemberIds($values, parents: true);
+        $stored = $this->getStoredParentsLinks();
+        $current = $this->getParentsLinks();
+        //stored links keep their order, then come new ones
+        $links = array_intersect_key($stored, $ids);
+        foreach (array_diff_key($ids, $stored) as $id) {
+            if ($this->canLink($id, parent: true)) {
+                $links[$id] = $current[$id] ?? true;
+            }
+        }
+        $this->parents = $links;
+    }
+
+    /**
+     * Set children from identifiers, keeping those that can be: same rules as parents
+     *
+     * @param array<int, int> $ids Children identifiers
+     */
+    private function checkChildren(array $ids): void
+    {
+        $stored = $this->getStoredChildrenIds();
+        //stored links keep their order, then come new ones
+        $children = array_values(array_intersect($stored, $ids));
+        foreach (array_diff($ids, $stored) as $id) {
+            if ($this->canLink($id, parent: false)) {
+                $children[] = $id;
+            }
+        }
+        $this->children_ids = $children;
+    }
+
+    /**
+     * Get identifiers of members from what was given as parents or children; reports what is not one
+     *
+     * @param mixed $values  Members identifiers
+     * @param bool  $parents Whether parents are given, children otherwise
+     *
+     * @return array<int, int> Identifiers, by identifier
+     */
+    private function getGivenMemberIds(mixed $values, bool $parents): array
+    {
+        $error = $parents
+            //TRANS: %1$s is what was given as the identifier of a member
+            ? _T('%1$s is not the identifier of a member, it cannot be a parent!')
+            //TRANS: %1$s is what was given as the identifier of a member
+            : _T('%1$s is not the identifier of a member, it cannot be attached!');
+        $ids = [];
+        foreach (is_array($values) ? $values : [] as $value) {
+            if ($value === null || $value === '') {
+                continue;
+            }
+            $id = is_int($value) || is_string($value) && preg_match('/^\d+\z/', $value) === 1 ? (int)$value : 0;
+            if ($id > 0) {
+                $ids[$id] = $id;
+                continue;
+            }
+            $this->errors[] = sprintf($error, is_scalar($value) ? (string)$value : gettype($value));
+        }
+        return $ids;
+    }
+
+    /**
+     * Can the member be linked to a new parent, or to a new child? Reports why if it cannot.
+     *
+     * Members are attached on a single level; chains that already exist are left as they are.
+     *
+     * @param int  $id     Identifier of the other member
+     * @param bool $parent Whether the other member is to be the parent, the child otherwise
+     */
+    private function canLink(int $id, bool $parent): bool
+    {
+        if ($id === (int)($this->id ?? 0)) {
+            $this->errors[] = _T("A member cannot be its own parent!");
+            return false;
+        }
+        $child_has_children = $parent ? $this->getChildrenIds() !== [] : $this->countLinks(['id_parent' => $id]) > 0;
+        if ($child_has_children) {
+            $this->errors[] = _T("A member other members are attached to cannot be attached to another one!");
+            return false;
+        }
+        $parent_has_parents = $parent ? $this->countLinks([self::PK => $id]) > 0 : $this->getParentsLinks() !== [];
+        if ($parent_has_parents) {
+            $this->errors[] = _T("A member cannot be attached to a member who is attached to another one!");
+            return false;
+        }
+        $select = $this->zdb->select(self::TABLE);
+        $select->columns([self::PK])->where([self::PK => $id]);
+        if ($this->zdb->execute($select)->count() === 0) {
+            $this->errors[] = sprintf(
+                $parent
+                    //TRANS: %1$s is a member identifier
+                    ? _T('Member %1$s does not exist, it cannot be a parent!')
+                    //TRANS: %1$s is a member identifier
+                    : _T('Member %1$s does not exist, it cannot be attached!'),
+                (string)$id
+            );
+            return false;
+        }
+        return true;
     }
 
     /**
@@ -2032,7 +2221,7 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
 
         $this->applyDefaultValues();
         if ($this->id == '' && !$this->isGranted('member:create', $this->current_login) && $this->isGranted('member:create-child', $this->current_login)) {
-            $this->parent = $this->current_login->id;
+            $this->parents = [(int)$this->current_login->id => true];
         }
 
         try {
@@ -2080,10 +2269,7 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
                 continue;
             }
             $prop = $this->fields[$field]['propname'];
-            if ($field === 'parent_id') {
-                //handle parents
-                $values['parent_id'] = $this->getStoredParent();
-            } elseif (isset($this->$prop)) {
+            if (isset($this->$prop)) {
                 $values[$field] = $this->$prop;
             }
         }
@@ -2115,10 +2301,6 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
             $values['titre_adh'] = new Expression('NULL');
         }
 
-        if (!($this->parent ?? null)) {
-            $values['parent_id'] = new Expression('NULL');
-        }
-
         if (!($this->number ?? null)) {
             $values['num_adh'] = new Expression('NULL');
         }
@@ -2136,17 +2318,80 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
     }
 
     /**
-     * Parent value to store in database
+     * Store links to parents: remove those that are gone, add new ones
+     *
+     * @return bool Whether links have changed
      */
-    private function getStoredParent(): mixed
+    private function storeParents(): bool
     {
-        if (!isset($this->parent)) {
-            return new Expression('NULL');
+        if ($this->parents === null) {
+            //never read nor set: nothing can have changed
+            return false;
         }
-        if ($this->parent instanceof Adherent) {
-            return $this->parent->id;
+
+        $stored = $this->getStoredParentsLinks();
+        $removed = array_keys(array_diff_key($stored, $this->parents));
+        $added = array_diff_key($this->parents, $stored);
+        //links added together are read back ordered by parent
+        ksort($added);
+        if ($removed !== []) {
+            $delete = $this->zdb->delete(self::PARENTS_TABLE);
+            $delete->where([self::PK => $this->id, 'id_parent' => $removed]);
+            $this->zdb->execute($delete);
         }
-        return $this->parent;
+        foreach ($added as $id => $can_edit) {
+            $insert = $this->zdb->insert(self::PARENTS_TABLE);
+            $insert->values([
+                self::PK        => $this->id,
+                'id_parent'     => $id,
+                'can_edit'      => $can_edit,
+                'creation_date' => date('Y-m-d H:i:s')
+            ]);
+            $this->zdb->execute($insert);
+        }
+        //as stored: former links first
+        $this->parents = array_intersect_key($stored, $this->parents) + $added;
+        return $removed !== [] || $added !== [];
+    }
+
+    /**
+     * Store links to children: remove those that are gone, add new ones
+     *
+     * @return bool Whether links have changed
+     */
+    private function storeChildren(): bool
+    {
+        if ($this->children_ids === null) {
+            //never read nor set: nothing can have changed
+            return false;
+        }
+
+        $stored = $this->getStoredChildrenIds();
+        $removed = array_values(array_diff($stored, $this->children_ids));
+        $added = array_values(array_diff($this->children_ids, $stored));
+        //links added together are read back ordered by child
+        sort($added);
+        if ($removed !== []) {
+            $delete = $this->zdb->delete(self::PARENTS_TABLE);
+            $delete->where(['id_parent' => $this->id, self::PK => $removed]);
+            $this->zdb->execute($delete);
+        }
+        foreach ($added as $id) {
+            $insert = $this->zdb->insert(self::PARENTS_TABLE);
+            $insert->values([
+                self::PK        => $id,
+                'id_parent'     => $this->id,
+                'can_edit'      => true,
+                'creation_date' => date('Y-m-d H:i:s')
+            ]);
+            $this->zdb->execute($insert);
+        }
+        //as stored: former links first
+        $this->children_ids = [...array_values(array_intersect($stored, $this->children_ids)), ...$added];
+        if ($this->children !== null) {
+            $this->loadChildren();
+        }
+        return $removed !== [] || $added !== [];
     }
 
     /**
@@ -2174,15 +2419,26 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
 
         $insert = $this->zdb->insert(self::TABLE);
         $insert->values($values);
-        $add = $this->zdb->execute($insert);
-        if ($add->count() === 0) {
-            $this->history->add(_T("Fail to add new member."));
-            throw new \Exception(
-                'An error occurred inserting new member!'
-            );
-        }
+        //all or nothing: a member must not be stored without its family
+        $this->zdb->beginTransaction();
+        try {
+            $add = $this->zdb->execute($insert);
+            if ($add->count() === 0) {
+                $this->history->add(_T("Fail to add new member."));
+                throw new \Exception(
+                    'An error occurred inserting new member!'
+                );
+            }
 
-        $this->id = $this->zdb->getLastGeneratedValue($this);
+            $this->id = $this->zdb->getLastGeneratedValue($this);
+            $this->storeParents();
+            $this->storeChildren();
+            $this->zdb->commit();
+        } catch (Throwable $e) {
+            $this->zdb->rollback();
+            $this->id = null;
+            throw $e;
+        }
         $this->picture = new Picture($this->id);
         // logging
         if ($this->self_adh) {
@@ -2251,13 +2507,15 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
         $update->set($values);
         $update->where([self::PK => $this->id]);
 
-        //all or nothing: applications must not outlive the former password
+        //all or nothing: applications must not outlive the former password, nor the member its former family
         $this->zdb->beginTransaction();
         try {
             $edit = $this->zdb->execute($update);
             if ($this->password_changed || !$this->isActive()) {
                 (new Consents($this->zdb))->endAccesses((int)$this->id);
             }
+            $links_changed = $this->storeParents();
+            $links_changed = $this->storeChildren() || $links_changed;
             $this->zdb->commit();
         } catch (Throwable $e) {
             $this->zdb->rollback();
@@ -2266,7 +2524,7 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
 
         //edit == 0 does not mean there were an error, but that there
         //were nothing to change
-        if ($edit->count() > 0) {
+        if ($edit->count() > 0 || $links_changed) {
             $this->updateModificationDate();
             $this->history->add(
                 _T("Member card updated"),
@@ -2527,6 +2785,26 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
     }
 
     /**
+     * Get what a member with a single parent had: its first parent, or the identifier of that parent
+     *
+     * @param string $name Either parent or parent_id
+     *
+     * @return Adherent|int|null No parent is null, and 0 as an identifier
+     */
+    private function getDeprecatedParent(string $name): Adherent|int|null
+    {
+        Analog::log(
+            'Property "' . $name . '" is deprecated: a member may have several parents, see getParents().',
+            Analog::WARNING
+        );
+        $first = $this->getParentIds()[0] ?? null;
+        if ($name === 'parent_id') {
+            return (int)$first;
+        }
+        return $first !== null ? $this->getParents()[$first] : null;
+    }
+
+    /**
      * Global getter method
      *
      * @param string $name name of the property we want to retrieve
@@ -2577,8 +2855,9 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
             case 'modification_date':
             case 'due_date':
                 return $this->getFormattedDate($name);
+            case 'parent':
             case 'parent_id':
-                return ($this->parent instanceof Adherent) ? $this->parent->id : (int)$this->parent;
+                return $this->getDeprecatedParent($name);
             default:
                 if (!property_exists($this, $name)) {
                     Analog::log(
@@ -2689,7 +2968,7 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
         }
 
         //for backward compatibility
-        $socials = ['website', 'msn', 'jabber', 'icq'];
+        $socials = ['website', 'msn', 'jabber', 'icq', 'parent', 'parent_id'];
         if (in_array($name, $socials)) {
             return true;
         }
@@ -2704,12 +2983,21 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
      */
     public function getEmail(): string
     {
-        $email = $this->email ?? '';
-        if (empty($email) && $this->hasParent()) {
-            $email = $this->loadParent()?->email;
+        if (!empty($this->email)) {
+            return $this->email;
         }
+        return $this->getEmailParent()->email ?? '';
+    }
 
-        return $email ?? '';
+    /**
+     * Get the parent the email address is taken from, when the member has none of its own
+     */
+    public function getEmailParent(): ?Adherent
+    {
+        if (!empty($this->email) || !$this->hasParent()) {
+            return null;
+        }
+        return $this->getParentWith('email');
     }
 
     /**
@@ -2720,7 +3008,7 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
     {
         $address = $this->address;
         if (empty($address) && $this->hasParent()) {
-            $address = $this->loadParent()?->address;
+            $address = $this->getParentWith('address')?->address;
         }
 
         return $address ?? '';
@@ -2735,7 +3023,7 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
         $address = $this->address;
         $zip = $this->zipcode;
         if (empty($address) && $this->hasParent()) {
-            $zip = $this->loadParent()?->zipcode;
+            $zip = $this->getParentWith('address')?->zipcode;
         }
 
         return $zip ?? '';
@@ -2750,7 +3038,7 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
         $address = $this->address;
         $town = $this->town;
         if (empty($address) && $this->hasParent()) {
-            $town = $this->loadParent()?->town;
+            $town = $this->getParentWith('address')?->town;
         }
 
         return $town ?? '';
@@ -2765,7 +3053,7 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
         $address = $this->address;
         $region = $this->region;
         if (empty($address) && $this->hasParent()) {
-            $region = $this->loadParent()?->region;
+            $region = $this->getParentWith('address')?->region;
         }
 
         return $region ?? '';
@@ -2780,7 +3068,7 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
         $address = $this->address;
         $country = $this->country;
         if (empty($address) && $this->hasParent()) {
-            $country = $this->loadParent()?->country;
+            $country = $this->getParentWith('address')?->country;
         }
 
         return $country ?? '';
@@ -2887,6 +3175,8 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
     {
         //mark as duplicated
         $this->duplicate = true;
+        //same parents, read while the member is known
+        $this->getParentsLinks();
         $infos = $this->others_infos_admin;
         $this->others_infos_admin = sprintf(
             //TRANS: first parameter is member name, second his id
@@ -2972,13 +3262,18 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
     /**
      * Set what a list already knows about the member
      *
-     * @param ?bool $is_sponsor     Whether member is a sponsor for current period, null when unknown
-     * @param bool  $manages_groups Whether member manages any group
+     * @param ?bool             $is_sponsor     Whether member is a sponsor for current period, null when unknown
+     * @param bool              $manages_groups Whether member manages any group
+     * @param ?array<int, bool> $parents        Whether each parent can edit the member, by parent identifier,
+     *                                          oldest link first; null when unknown
      */
-    public function setListData(?bool $is_sponsor, bool $manages_groups): self
+    public function setListData(?bool $is_sponsor, bool $manages_groups, ?array $parents = null): self
     {
         $this->is_sponsor = $is_sponsor;
         $this->manages_groups = $manages_groups;
+        if ($parents !== null) {
+            $this->parents = $parents;
+        }
         return $this;
     }
 
@@ -3182,17 +3477,34 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
     }
 
     /**
-     * Set member parent
+     * Set member parents, as they are: check() tells whether the member can be attached to them
+     *
+     * @param array<int> $ids Parents identifiers
+     *
+     * @return $this
+     */
+    public function setParents(array $ids): self
+    {
+        $current = $this->getParentsLinks();
+        $this->parents = [];
+        foreach ($ids as $id) {
+            $this->parents[(int)$id] = $current[(int)$id] ?? true;
+        }
+        return $this;
+    }
+
+    /**
+     * Set the only parent of the member
      *
      * @param int $id Parent identifier
      *
      * @return $this
+     *
+     * @deprecated 2.0.0 a member may have several parents, use setParents()
      */
     public function setParent(int $id): self
     {
-        $this->parent = $id;
-        $this->loadParent();
-        return $this;
+        return $this->setParents([$id]);
     }
 
     /**

@@ -84,11 +84,9 @@ class MeChildren extends AbstractAction
         $select->where($where)->order(['nom_adh', 'prenom_adh', Adherent::PK]);
         $filters->setLimits($select);
 
-        $data = [];
-        foreach ($this->zdb->execute($select) as $row) {
-            /** @var ArrayObject<string, mixed> $row */
-            $data[] = $this->normalizer->normalize($row, $this->login->getAccessLevel(), Me::DUES);
-        }
+        /** @var iterable<ArrayObject<string, mixed>> $rows */
+        $rows = $this->zdb->execute($select);
+        $data = $this->normalizer->normalizeList($rows, $this->login->getAccessLevel(), Me::DUES);
 
         return $this->listPage(
             response: $response,

@@ -565,8 +565,7 @@ class RoleResolverTest extends GaletteTestCase
         $child = $this->createMember([
             'nom_adh'       => 'Doe',
             'prenom_adh'    => 'Johny',
-            'parent_id'     => $member_one->id,
-            'attach'        => true,
+            'parents'       => [$member_one->id],
             'fingerprint'   => 'FAKER' . $this->seed
         ]);
         $this->login->logOut();

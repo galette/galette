@@ -53,8 +53,7 @@ class MembersController extends GaletteRoutingTestCase
         $child_data = [
             'nom_adh'       => 'Doe',
             'prenom_adh'    => 'Johny',
-            'parent_id'     => $member_one->id,
-            'attach'        => true,
+            'parents'       => [$member_one->id],
             'login_adh'     => 'child.johny.doe',
             'fingerprint' => 'FAKER' . $this->seed
         ];
@@ -676,8 +675,7 @@ class MembersController extends GaletteRoutingTestCase
         $child_data = [
             'nom_adh'       => 'Doe',
             'prenom_adh'    => 'Johny',
-            'parent_id'     => $member_one->id,
-            'attach'        => true,
+            'parents'       => [$member_one->id],
             'login_adh'     => 'child.johny.doe',
             'fingerprint' => 'FAKER' . $this->seed
         ];
@@ -1643,10 +1641,16 @@ class MembersController extends GaletteRoutingTestCase
 
         $this->expectOK($test_response);
         $body  = (string)$test_response->getBody();
+        //the child is attached to who adds it
         $this->assertStringContainsString(
-            sprintf('<input type="hidden" name="parent_id" value="%1$s"/>', $member_one->id),
+            sprintf(
+                '<a href="%1$s">%2$s</a>',
+                $this->routeparser->urlFor('member', ['id' => (string)$member_one->id]),
+                $member_one->sname
+            ),
             $body
         );
+        $this->assertStringNotContainsString('name="parents[]"', $body);
         //child form is stored from the child route, other ones require member:create
         $this->assertStringContainsString(
             sprintf('<form action="%1$s"', $this->routeparser->urlFor('doAddMemberChild')),
@@ -1685,9 +1689,14 @@ class MembersController extends GaletteRoutingTestCase
         $this->expectOK($test_response);
         $body = (string)$test_response->getBody();
         $this->assertStringContainsString(
-            sprintf('<input type="hidden" name="parent_id" value="%1$s"/>', $member_two->id),
+            sprintf(
+                '<a href="%1$s">%2$s</a>',
+                $this->routeparser->urlFor('member', ['id' => (string)$member_two->id]),
+                $member_two->sname
+            ),
             $body
         );
+        $this->assertStringNotContainsString('name="parents[]"', $body);
     }
 
     /**
@@ -2038,6 +2047,280 @@ class MembersController extends GaletteRoutingTestCase
     }
 
     /**
+     * Test attaching a member to parents and detaching it from the member edition form
+     */
+    public function testEditParents(): void
+    {
+        $member_one = $this->getMemberOne();
+        $member_two = $this->getMemberTwo();
+        $this->logSuperAdmin();
+        $child = $this->createMember([
+            'nom_adh'       => 'Doe',
+            'prenom_adh'    => 'Johny',
+            'login_adh'     => 'child.johny.doe',
+            'fingerprint'   => 'FAKER' . $this->seed
+        ]);
+        $cid = self::notNull($child->id);
+        $cdata = ['id_adh' => $cid, 'nom_adh' => 'Doe', 'prenom_adh' => 'Johny', 'login_adh' => 'child.johny.doe'];
+        $edit_args = ['id' => (string)$cid];
+        $stored = fn(): array => $this->container->make(\Galette\Entity\Adherent::class, ['args' => $cid])->getParentIds();
+        $row = fn(\Galette\Entity\Adherent $parent): string => sprintf(
+            '<input type="hidden" name="parents[]" value="%1$s" form="form"/>',
+            $parent->id
+        );
+        $link = fn(\Galette\Entity\Adherent $parent): string => sprintf(
+            '<a href="%1$s">%2$s</a>',
+            $this->routeparser->urlFor('member', ['id' => (string)$parent->id]),
+            $parent->sname
+        );
+
+        //managers attach a member to several parents
+        $test_response = $this->app->handle($this->createRequest('editMember', $edit_args));
+        $this->expectOK($test_response);
+        $body = (string)$test_response->getBody();
+        $this->assertStringContainsString('<div class="family-links" data-kind="parents">', $body);
+        $this->assertStringContainsString('<input type="hidden" name="parents_sent" value="1" form="form"/>', $body);
+        $this->assertStringNotContainsString($row($member_one), $body);
+        $this->assertStringNotContainsString('name="attach"', $body);
+
+        $request = $this->createRequest('doEditMember', $edit_args, 'POST');
+        $request = $request->withParsedBody($cdata + ['parents_sent' => '1', 'parents' => [$member_one->id, $member_two->id]]);
+        $test_response = $this->app->handle($request);
+        $this->assertSame(
+            ['Location' => [$this->routeparser->urlFor('member', $edit_args)]],
+            $test_response->getHeaders()
+        );
+        $this->expectFlashData(['success_detected' => ['Member account has been modified.']]);
+        $this->assertEqualsCanonicalizing([$member_one->id, $member_two->id], $stored());
+
+        $body = (string)$this->app->handle($this->createRequest('editMember', $edit_args))->getBody();
+        $this->assertStringContainsString($row($member_one), $body);
+        $this->assertStringContainsString($row($member_two), $body);
+
+        //all of them are told on the member page
+        $body = (string)$this->app->handle($this->createRequest('member', $edit_args))->getBody();
+        $this->assertStringContainsString($link($member_one), $body);
+        $this->assertStringContainsString($link($member_two), $body);
+        $this->assertStringNotContainsString('family-manage', $body);
+        //as well as the one its email address is taken from
+        $email_parent = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $cid])->getEmailParent();
+        $this->assertNotNull($email_parent);
+        $this->assertStringContainsString('Email of ' . $email_parent->sname, $body);
+        $this->assertStringContainsString($email_parent->getEmail(), $body);
+
+        //parents not posted are kept
+        $request = $this->createRequest('doEditMember', $edit_args, 'POST');
+        $this->app->handle($request->withParsedBody($cdata));
+        $this->expectFlashData(['success_detected' => ['Member account has been modified.']]);
+        $this->assertEqualsCanonicalizing([$member_one->id, $member_two->id], $stored());
+
+        //a refused parent is displayed again with the ones that are kept, as posted
+        $request = $this->createRequest('doEditMember', $edit_args, 'POST');
+        $test_response = $this->app->handle(
+            $request->withParsedBody($cdata + ['parents_sent' => '1', 'parents' => [$member_two->id, $cid]])
+        );
+        $this->assertSame(
+            ['Location' => [$this->routeparser->urlFor('editMember', $edit_args)]],
+            $test_response->getHeaders()
+        );
+        $this->expectFlashData(['error_detected' => ['A member cannot be its own parent!']]);
+        $this->expectLogEntry(\Analog\Analog::ERROR, 'A member cannot be its own parent!');
+        $this->assertEqualsCanonicalizing([$member_one->id, $member_two->id], $stored());
+        $body = (string)$this->app->handle($this->createRequest('editMember', $edit_args))->getBody();
+        $this->assertStringContainsString($row($member_two), $body);
+        $this->assertStringContainsString(
+            sprintf('<input type="hidden" name="parents[]" value="%1$s" form="form" disabled="disabled"/>', $member_one->id),
+            $body
+        );
+
+        //parents see their child, but not who else it is attached to in a way they could change
+        $this->login->logout();
+        $mdata = $this->dataAdherentOne();
+        $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
+        $test_response = $this->app->handle($this->createRequest('editMember', $edit_args));
+        $this->expectOK($test_response);
+        $body = (string)$test_response->getBody();
+        $this->assertStringNotContainsString('data-kind="parents"', $body);
+        $this->assertStringNotContainsString('name="parents[]"', $body);
+        $this->assertStringContainsString($link($member_one), $body);
+        $this->assertStringNotContainsString($link($member_two), $body);
+        $this->assertStringContainsString($member_two->sname, $body);
+        $this->assertStringNotContainsString('family-manage', $body);
+
+        //and cannot detach it
+        $request = $this->createRequest('doEditMember', $edit_args, 'POST');
+        $this->app->handle($request->withParsedBody($cdata + ['parents_sent' => '1']));
+        $this->expectFlashData(['success_detected' => ['Member account has been modified.']]);
+        $this->assertEqualsCanonicalizing([$member_one->id, $member_two->id], $stored());
+
+        //their own form tells who is attached to them
+        $body = (string)$this->app->handle($this->createRequest('editMember', ['id' => (string)$member_one->id]))->getBody();
+        $this->assertStringContainsString('<div class="item" id="member_children">', $body);
+        $this->assertStringContainsString($link($child), $body);
+        $this->assertStringNotContainsString('data-kind="parents"', $body);
+        $this->assertStringNotContainsString('name="children[]"', $body);
+        $this->login->logout();
+
+        //managers detach from one parent, then from all
+        $this->logSuperAdmin();
+        $request = $this->createRequest('doEditMember', $edit_args, 'POST');
+        $this->app->handle($request->withParsedBody($cdata + ['parents_sent' => '1', 'parents' => [$member_two->id]]));
+        $this->expectFlashData(['success_detected' => ['Member account has been modified.']]);
+        $this->assertSame([$member_two->id], $stored());
+
+        $request = $this->createRequest('doEditMember', $edit_args, 'POST');
+        $this->app->handle($request->withParsedBody($cdata + ['parents_sent' => '1']));
+        $this->expectFlashData(['success_detected' => ['Member account has been modified.']]);
+        $this->assertSame([], $stored());
+
+        //a member other members are attached to cannot be attached: parents are not proposed
+        $body = (string)$this->app->handle($this->createRequest('editMember', ['id' => (string)$member_two->id]))->getBody();
+        $this->assertStringContainsString('<div class="family-links" data-kind="parents">', $body);
+        $this->assertStringContainsString('<div class="family-links" data-kind="children">', $body);
+        $request = $this->createRequest('doEditMember', $edit_args, 'POST');
+        $this->app->handle($request->withParsedBody($cdata + ['parents_sent' => '1', 'parents' => [$member_two->id]]));
+        $this->expectFlashData(['success_detected' => ['Member account has been modified.']]);
+        $body = (string)$this->app->handle($this->createRequest('editMember', ['id' => (string)$member_two->id]))->getBody();
+        $this->assertStringContainsString('<div class="family-links displaynone" data-kind="parents">', $body);
+        $this->assertStringContainsString('<div class="family-links" data-kind="children">', $body);
+        $this->assertStringContainsString(sprintf('<input type="hidden" name="children[]" value="%1$s" form="form"/>', $cid), $body);
+
+        //and the other way round
+        $body = (string)$this->app->handle($this->createRequest('editMember', $edit_args))->getBody();
+        $this->assertStringContainsString('<div class="family-links" data-kind="parents">', $body);
+        $this->assertStringContainsString('<div class="family-links displaynone" data-kind="children">', $body);
+    }
+
+    /**
+     * Test attaching children to a member and detaching them from the member edition form
+     */
+    public function testEditChildren(): void
+    {
+        $member_one = $this->getMemberOne();
+        $member_two = $this->getMemberTwo();
+        $this->logSuperAdmin();
+        $first = $this->createMember([
+            'nom_adh'       => 'Doe',
+            'prenom_adh'    => 'Johny',
+            'login_adh'     => 'child.johny.doe',
+            'fingerprint'   => 'FAKER' . $this->seed
+        ]);
+        $second = $this->createMember([
+            'nom_adh'       => 'Doe',
+            'prenom_adh'    => 'Jenny',
+            'login_adh'     => 'child.jenny.doe',
+            'fingerprint'   => 'FAKER' . $this->seed
+        ]);
+        $pid = self::notNull($member_one->id);
+        $pdata = ['id_adh' => $pid, 'nom_adh' => $member_one->name, 'prenom_adh' => $member_one->surname, 'login_adh' => $member_one->login];
+        $edit_args = ['id' => (string)$pid];
+        $load = fn(int $id): \Galette\Entity\Adherent => $this->container->make(\Galette\Entity\Adherent::class, ['args' => $id]);
+        $children = fn(): array => $load($pid)->getChildrenIds();
+        $post = function (array $values) use ($edit_args, $pdata): void {
+            $request = $this->createRequest('doEditMember', $edit_args, 'POST');
+            $this->app->handle($request->withParsedBody($pdata + $values));
+        };
+        $row = fn(\Galette\Entity\Adherent $child): string => sprintf(
+            '<input type="hidden" name="children[]" value="%1$s" form="form"/>',
+            $child->id
+        );
+
+        //managers attach children from the form of their parent
+        $body = (string)$this->app->handle($this->createRequest('editMember', $edit_args))->getBody();
+        $this->assertStringContainsString('<input type="hidden" name="children_sent" value="1" form="form"/>', $body);
+        $this->assertStringNotContainsString($row($first), $body);
+
+        $post(['children_sent' => '1', 'children' => [$first->id, $second->id]]);
+        $this->expectFlashData(['success_detected' => ['Member account has been modified.']]);
+        $this->assertSame([$first->id, $second->id], $children());
+        $this->assertSame([$pid], $load(self::notNull($first->id))->getParentIds());
+
+        $body = (string)$this->app->handle($this->createRequest('editMember', $edit_args))->getBody();
+        $this->assertStringContainsString($row($first), $body);
+        $this->assertStringContainsString($row($second), $body);
+
+        //children not posted are kept
+        $post([]);
+        $this->expectFlashData(['success_detected' => ['Member account has been modified.']]);
+        $this->assertSame([$first->id, $second->id], $children());
+
+        //they may have another parent, attached from its own form
+        $request = $this->createRequest('doEditMember', ['id' => (string)$member_two->id], 'POST');
+        $this->app->handle($request->withParsedBody([
+            'id_adh'        => $member_two->id,
+            'nom_adh'       => $member_two->name,
+            'prenom_adh'    => $member_two->surname,
+            'login_adh'     => $member_two->login,
+            'children_sent' => '1',
+            'children'      => [$first->id]
+        ]));
+        $this->expectFlashData(['success_detected' => ['Member account has been modified.']]);
+        $this->assertSame([$pid, $member_two->id], $load(self::notNull($first->id))->getParentIds());
+
+        //a refused child is displayed again with the ones that are kept, as posted
+        $post(['children_sent' => '1', 'children' => [$second->id, $member_two->id, $pid]]);
+        $this->expectFlashData(['error_detected' => [
+            'A member other members are attached to cannot be attached to another one!',
+            'A member cannot be its own parent!'
+        ]]);
+        $this->expectLogEntry(
+            \Analog\Analog::ERROR,
+            'A member other members are attached to cannot be attached to another one!'
+        );
+        $this->assertSame([$first->id, $second->id], $children());
+        $body = (string)$this->app->handle($this->createRequest('editMember', $edit_args))->getBody();
+        $this->assertStringContainsString($row($second), $body);
+        $this->assertStringContainsString(
+            sprintf('<input type="hidden" name="children[]" value="%1$s" form="form" disabled="disabled"/>', $first->id),
+            $body
+        );
+
+        //a member attached to parents has no children
+        $request = $this->createRequest('doEditMember', ['id' => (string)$second->id], 'POST');
+        $this->app->handle($request->withParsedBody([
+            'id_adh'        => $second->id,
+            'nom_adh'       => 'Doe',
+            'prenom_adh'    => 'Jenny',
+            'login_adh'     => 'child.jenny.doe',
+            'children_sent' => '1',
+            'children'      => [$first->id]
+        ]));
+        $this->expectFlashData(['error_detected' => [
+            'A member cannot be attached to a member who is attached to another one!'
+        ]]);
+        $this->expectLogEntry(
+            \Analog\Analog::ERROR,
+            'A member cannot be attached to a member who is attached to another one!'
+        );
+        $this->assertSame([], $load(self::notNull($second->id))->getChildrenIds());
+
+        //parents cannot change their children list
+        $this->login->logout();
+        $mdata = $this->dataAdherentOne();
+        $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
+        $body = (string)$this->app->handle($this->createRequest('editMember', $edit_args))->getBody();
+        $this->assertStringNotContainsString('name="children_sent"', $body);
+        $post(['children_sent' => '1']);
+        $this->expectFlashData(['success_detected' => ['Member account has been modified.']]);
+        $this->assertSame([$first->id, $second->id], $children());
+        $this->login->logout();
+
+        //managers detach one child, then all; children are kept, with their other parents
+        $this->logSuperAdmin();
+        $post(['children_sent' => '1', 'children' => [$second->id]]);
+        $this->expectFlashData(['success_detected' => ['Member account has been modified.']]);
+        $this->assertSame([$second->id], $children());
+        $this->assertSame([$member_two->id], $load(self::notNull($first->id))->getParentIds());
+
+        //once it has no children left, a member can be attached to a parent, all at once
+        $post(['children_sent' => '1', 'parents_sent' => '1', 'parents' => [$member_two->id]]);
+        $this->expectFlashData(['success_detected' => ['Member account has been modified.']]);
+        $this->assertSame([], $children());
+        $this->assertSame([], $load(self::notNull($second->id))->getParentIds());
+        $this->assertSame([$member_two->id], $load($pid)->getParentIds());
+    }
+
+    /**
      * Test giving and taking back roles from the member edition form
      */
     public function testEditRoles(): void
@@ -2335,8 +2618,7 @@ class MembersController extends GaletteRoutingTestCase
         $child = $this->createMember([
             'nom_adh'       => 'Doe',
             'prenom_adh'    => 'Johny',
-            'parent_id'     => $member_one->id,
-            'attach'        => true,
+            'parents'       => [$member_one->id],
             'login_adh'     => 'child.johny.doe',
             'fingerprint'   => 'FAKER' . $this->seed
         ]);
@@ -2899,8 +3181,7 @@ class MembersController extends GaletteRoutingTestCase
         $child_data = [
             'nom_adh'       => 'Doe',
             'prenom_adh'    => 'Johny',
-            'parent_id'     => $member_one->id,
-            'attach'        => true,
+            'parents'       => [$member_one->id],
             'login_adh'     => 'child.johny.doe',
             'fingerprint' => 'FAKER' . $this->seed
         ];
@@ -2924,7 +3205,7 @@ class MembersController extends GaletteRoutingTestCase
         $this->expectFlashData(['success_detected' => ['New member has been successfully added.']]);
 
         $member = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $new_adh_id]);
-        $this->assertSame($member_one->id, $member->parent_id);
+        $this->assertSame([$member_one->id], $member->getParentIds());
 
         //groups managers using addMemberChild route must be set as parent, as every other member
         $this->logSuperAdmin();
@@ -2975,7 +3256,7 @@ class MembersController extends GaletteRoutingTestCase
         $this->expectFlashData(['success_detected' => ['New member has been successfully added.']]);
 
         $member = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $new_adh_id]);
-        $this->assertSame($member_two->id, $member->parent_id);
+        $this->assertSame([$member_two->id], $member->getParentIds());
 
         //creating another member goes back to the child form, the only one managers can reach
         $this->grantToRole(\Galette\Access\Roles::MEMBER, 'member:create-child');
@@ -3172,8 +3453,8 @@ class MembersController extends GaletteRoutingTestCase
         $self_member_data = $this->dataAdherentOne();
         unset($self_member_data['mdp_adh'], $self_member_data['mdp_adh2']);
         $self_member_data['gaptcha'] = 8;
-        $self_member_data['attach'] = 1;
-        $self_member_data['parent_id'] = $parent->id;
+        $self_member_data['parents_sent'] = 1;
+        $self_member_data['parents'] = [$parent->id];
         $request = $this->createRequest('storeselfmembers', [], 'POST');
         $request = $request->withParsedBody($self_member_data);
         $test_response = $this->app->handle($request);
@@ -3189,7 +3470,7 @@ class MembersController extends GaletteRoutingTestCase
         $rs = $this->adhOneExists();
         $this->assertNotFalse($rs);
         $member = $this->container->make(\Galette\Entity\Adherent::class, ['args' => (int)self::notNull($rs->current())->id_adh]);
-        $this->assertNull($member->parent);
+        $this->assertSame([], $member->getParentIds());
     }
 
     /**
@@ -3919,8 +4200,7 @@ class MembersController extends GaletteRoutingTestCase
         $child_data = [
             'nom_adh'       => 'Doe',
             'prenom_adh'    => 'Johny',
-            'parent_id'     => $member_one->id,
-            'attach'        => true,
+            'parents'       => [$member_one->id],
             'login_adh'     => 'child.johny.doe',
             'fingerprint' => 'FAKER' . $this->seed
         ];
@@ -5707,12 +5987,10 @@ class MembersController extends GaletteRoutingTestCase
         $child = $this->createMember([
             'nom_adh'       => 'Doe',
             'prenom_adh'    => 'Johny',
-            'parent_id'     => $parent->id,
-            'attach'        => true,
+            'parents'       => [$parent->id],
             'fingerprint'   => 'FAKER' . $this->seed
         ]);
-        $this->assertInstanceOf(\Galette\Entity\Adherent::class, $child->parent);
-        $this->assertSame($parent->id, $child->parent->id);
+        $this->assertSame([$parent->id], $child->getParentIds());
 
         $request = $this->createRequest('doRemoveMember', [], 'POST');
         $request = $request->withParsedBody(['id' => [$parent->id], 'confirm' => true]);
@@ -5720,7 +5998,7 @@ class MembersController extends GaletteRoutingTestCase
         $this->assertSame(301, $test_response->getStatusCode());
         $this->expectNoLogEntry();
         $this->expectFlashData([
-            'error_detected' => ['Cannot remove a member other members are attached to: detach or remove them first']
+            'error_detected' => ['Cannot remove the only parent of a member: detach or remove that member first']
         ]);
 
         $select = $this->zdb->select(\Galette\Entity\Adherent::TABLE);

@@ -40,8 +40,7 @@ class OwnershipTest extends GaletteTestCase
         $this->child = $this->createMember([
             'nom_adh' => 'Doe',
             'prenom_adh' => 'Johny',
-            'parent_id' => $this->member_one->id,
-            'attach' => true,
+            'parents' => [$this->member_one->id],
             'login_adh' => 'child.johny.doe',
             'fingerprint' => 'FAKER' . $this->seed
         ]);
@@ -155,7 +154,7 @@ class OwnershipTest extends GaletteTestCase
         //a member that is not stored yet: owned once attached, in memory only
         $new = $this->container->make(Adherent::class);
         $this->assertFalse($this->ownership->ownsMember($parent, $new));
-        $new->setParent((int)$this->member_one->id);
+        $new->setParents([(int)$this->member_one->id]);
         $this->assertTrue($this->ownership->ownsMember($parent, $new));
         $this->assertFalse($this->ownership->ownsMember($other, $new));
 

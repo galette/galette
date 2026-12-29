@@ -7,6 +7,7 @@
 {% set qrcodes = member.getQrCodes() %}
 {% set phone = member.canShowField('tel_adh', login) ? member.phone : null %}
 {% set gsm = member.canShowField('gsm_adh', login) ? member.gsm : null %}
+{% set email_parent = member.getEmailParent() %}
 <div id="member_card" class="ui horizontal fluid card">
     {% if (show_photo ?? true) and not (member.picture.path ends with '/default/images/default.png') %}
     <div class="image">
@@ -38,6 +39,7 @@
         </div>
         <div class="description">
             <div class="ui relaxed divided list">
+                {% include "elements/member_family.html.twig" %}
                 {% if phone or gsm %}
                     <div class="item">
                         <div class="content">
@@ -69,7 +71,14 @@
                 {% if member.getEmail() and member.canShowField('email_adh', login) %}
                     <div class="item">
                         <div class="content">
-                            <span class="blue header">{{ _T("Email") }}</span>
+                            <span class="blue header">
+                    {%- if email_parent -%}
+                                {# TRANS: %1$s is the name of the parent the email address is taken from #}
+                                {{ _T("Email of %1$s")|format(email_parent.sname|trim) }}
+                    {%- else -%}
+                                {{ _T("Email") }}
+                    {%- endif -%}
+                            </span>
                             <div class="description">
                                 {{ member.getEMail() }}
                                 {% if qrcodes.email is defined %}

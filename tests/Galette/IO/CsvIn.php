@@ -200,7 +200,12 @@ class CsvIn extends GaletteTestCase
     private function checkImportedMember(mixed $member, array $created, array $fields, array $values): void
     {
         foreach ($fields as $field) {
-            if (in_array($field, [\Galette\IO\CsvIn::GROUPS_FIELD, \Galette\IO\CsvIn::MANAGED_GROUPS_FIELD])) {
+            if (
+                in_array(
+                    $field,
+                    [\Galette\IO\CsvIn::GROUPS_FIELD, \Galette\IO\CsvIn::MANAGED_GROUPS_FIELD, \Galette\IO\CsvIn::PARENTS_FIELD]
+                )
+            ) {
                 //checked by the test itself
                 continue;
             }
@@ -1221,6 +1226,87 @@ class CsvIn extends GaletteTestCase
             count_after: $count_after
         );
         $this->expectLogEntry(\Analog\Analog::ERROR, 'File is empty!');
+    }
+
+    /**
+     * Test members are attached to their parents
+     */
+    public function testImportParents(): void
+    {
+        $this->seed = 95842354;
+        $one = self::notNull($this->getMemberOne()->id);
+        $two = self::notNull($this->getMemberTwo()->id);
+        $fields = ['nom_adh', 'fingerprint', \Galette\IO\CsvIn::PARENTS_FIELD];
+
+        //parents are members that exist
+        $file_name = 'test-import-parents-unknown.csv';
+        $errors = [
+            'someone is not the identifier of a member, it cannot be a parent!',
+            'Member 999999 does not exist, it cannot be a parent!'
+        ];
+        $this->doImportFileTest(
+            fields: $fields,
+            file_name: $file_name,
+            flash_messages: [
+                'error_detected' => ['File does not comply with requirements.', ...$errors]
+            ],
+            members_list: [
+                'FAKER_PARENTS_1' => [
+                    'nom_adh' => 'Unknown parents',
+                    'fingerprint' => 'FAKER_PARENTS_1',
+                    'parents' => $one . '|someone|999999'
+                ]
+            ],
+            count_before: 2,
+            count_after: 2
+        );
+        foreach ($errors as $error) {
+            $this->expectLogEntry(\Analog\Analog::ERROR, $error);
+        }
+
+        $file_name = 'test-import-parents.csv';
+        $this->doImportFileTest(
+            fields: $fields,
+            file_name: $file_name,
+            flash_messages: [
+                'success_detected' => [
+                    "File '$file_name' has been successfully imported :)"
+                ]
+            ],
+            members_list: [
+                'FAKER_PARENTS_1' => [
+                    'nom_adh' => 'Two parents',
+                    'fingerprint' => 'FAKER_PARENTS_1',
+                    'parents' => $two . ' | ' . $one
+                ],
+                'FAKER_PARENTS_2' => [
+                    'nom_adh' => 'One parent',
+                    'fingerprint' => 'FAKER_PARENTS_2',
+                    'parents' => (string)$two
+                ],
+                'FAKER_PARENTS_3' => [
+                    'nom_adh' => 'No parent',
+                    'fingerprint' => 'FAKER_PARENTS_3',
+                    'parents' => ''
+                ]
+            ],
+            count_before: 2,
+            count_after: 5
+        );
+
+        $select = $this->zdb->select(\Galette\Entity\Adherent::PARENTS_TABLE, 'links');
+        $select->join(
+            ['children' => PREFIX_DB . \Galette\Entity\Adherent::TABLE],
+            'links.' . \Galette\Entity\Adherent::PK . '=children.' . \Galette\Entity\Adherent::PK,
+            ['nom_adh']
+        )->order(['children.nom_adh', 'links.id_parent']);
+        $parents = [];
+        foreach ($this->zdb->execute($select) as $row) {
+            $parents[$row->nom_adh][] = (int)$row->id_parent;
+        }
+        $both = [$one, $two];
+        sort($both);
+        $this->assertSame(['One parent' => [$two], 'Two parents' => $both], $parents);
     }
 
     /**

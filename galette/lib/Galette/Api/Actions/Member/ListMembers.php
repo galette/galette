@@ -127,10 +127,7 @@ class ListMembers extends AbstractAction
         }
 
         $members = $this->factory->make(Members::class, ['filters' => $filters]);
-        $data = [];
-        foreach ($members->getVisibleMembersList() as $row) {
-            $data[] = $this->normalizer->normalize($row, $this->login->getAccessLevel());
-        }
+        $data = $this->normalizer->normalizeList($members->getVisibleMembersList(), $this->login->getAccessLevel());
 
         return $this->listPage(
             response: $response,

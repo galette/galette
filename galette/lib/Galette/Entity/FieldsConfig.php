@@ -485,7 +485,12 @@ class FieldsConfig
                     $o = (object)$elt;
                     $o->readonly = false;
 
-                    if ($o->field_id == 'id_adh' && $new === true || $o->field_id == 'parent_id') {
+                    if ($o->field_id == 'parent_id') {
+                        //parents are a list, the form handles it apart
+                        continue;
+                    }
+
+                    if ($o->field_id == 'id_adh' && $new === true) {
                         // ignore access control, as member ID is always needed
                         $hidden_elements[$o->field_id] = $o;
                     } elseif ($o->field_id == 'id_adh') {

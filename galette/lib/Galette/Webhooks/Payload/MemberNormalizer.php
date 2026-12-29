@@ -32,11 +32,11 @@ use Throwable;
 class MemberNormalizer implements Normalizer
 {
     /** Columns always sent: a receiver has to know which member it is */
-    private const array ALWAYS = ['id_adh', 'parent_id'];
+    private const array ALWAYS = ['id_adh'];
     private const array NEVER = ['mdp_adh'];
     /** Columns kept for a member summary, embedded in other objects data */
     private const array SUMMARY = ['id_adh', 'nom_adh', 'prenom_adh', 'societe_adh', 'email_adh'];
-    private const array INTEGERS = ['id_adh', 'id_statut', 'titre_adh', 'sexe_adh', 'parent_id'];
+    private const array INTEGERS = ['id_adh', 'id_statut', 'titre_adh', 'sexe_adh'];
     private const array BOOLEANS = ['activite_adh', 'bool_admin_adh', 'bool_exempt_adh', 'bool_display_info'];
 
     /**
@@ -78,7 +78,10 @@ class MemberNormalizer implements Normalizer
      */
     public function normalize(object $subject, int $access_level, array $granted = []): array
     {
-        return $this->normalizeRow($this->getRow($subject), $access_level, $granted);
+        $row = $this->getRow($subject);
+        $data = $this->normalizeRow($row, $access_level, $granted);
+        //parents of a removed member are not known anymore
+        return $subject instanceof Adherent ? $data + $this->getParentsOf((int)$row[Adherent::PK]) : $data;
     }
 
     /**
@@ -93,7 +96,30 @@ class MemberNormalizer implements Normalizer
     public function normalizeById(int $id, int $access_level, array $granted = []): ?array
     {
         $row = $this->loadRow($id);
-        return $row === null ? null : $this->normalizeRow($row, $access_level, $granted);
+        return $row === null ? null : $this->normalizeRow($row, $access_level, $granted) + $this->getParentsOf($id);
+    }
+
+    /**
+     * Normalize members of a list, from their database rows
+     *
+     * @param iterable<ArrayObject<string, mixed>> $rows         Members rows
+     * @param int                                  $access_level Access level the data is sent to
+     * @param array<string>                        $granted      Columns sent whatever their visibility is
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function normalizeList(iterable $rows, int $access_level, array $granted = []): array
+    {
+        $members = [];
+        foreach ($rows as $row) {
+            $members[(int)$row[Adherent::PK]] = $row->getArrayCopy();
+        }
+        $parents = $this->getParents(array_keys($members));
+        $data = [];
+        foreach ($members as $id => $row) {
+            $data[] = $this->normalizeRow($row, $access_level, $granted) + ['parents' => $parents[$id] ?? []];
+        }
+        return $data;
     }
 
     /**
@@ -114,6 +140,43 @@ class MemberNormalizer implements Normalizer
             array_intersect_key($row, array_flip(self::SUMMARY)),
             $access_level
         );
+    }
+
+    /**
+     * Get parents of a member, always sent: a receiver has to know who members are attached to
+     *
+     * @param int $id Member identifier
+     *
+     * @return array{parents: list<array{id: int}>} Parents, the one attached first comes first
+     */
+    private function getParentsOf(int $id): array
+    {
+        return ['parents' => $this->getParents([$id])[$id] ?? []];
+    }
+
+    /**
+     * Get parents of members
+     *
+     * Each parent is an object, so that what its link allows can be told later.
+     *
+     * @param list<int> $ids Members identifiers
+     *
+     * @return array<int, list<array{id: int}>> Parents per member, the one attached first comes first
+     */
+    private function getParents(array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+        $select = $this->zdb->select(Adherent::PARENTS_TABLE);
+        $select->columns([Adherent::PK, 'id_parent'])
+            ->where([Adherent::PK => $ids])
+            ->order(['creation_date ASC', 'id_parent ASC']);
+        $parents = [];
+        foreach ($this->zdb->execute($select) as $row) {
+            $parents[(int)$row->{Adherent::PK}][] = ['id' => (int)$row->id_parent];
+        }
+        return $parents;
     }
 
     /**

@@ -50,6 +50,8 @@ class CsvIn extends Csv
     public const string GROUPS_FIELD = 'groups';
     public const string MANAGED_GROUPS_FIELD = 'groups_managed';
     public const string GROUPS_SEPARATOR = '|';
+    //pseudo field, members are attached to the parents it lists, by identifier
+    public const string PARENTS_FIELD = 'parents';
 
     /** @var array<string> */
     protected array $extensions = ['csv', 'txt'];
@@ -394,6 +396,11 @@ class CsvIn extends Csv
             return $this->resolveGroups($column, $row) !== false;
         }
 
+        if ($this->isParentsField($field)) {
+            $member->validate('parent_id', $this->getParents($column), []);
+            return $this->checkMemberErrors($member);
+        }
+
         $column = match ($field) {
             Status::PK => $this->checkStatus($column),
             'titre_adh' => $this->checkTitle($column),
@@ -655,6 +662,31 @@ class CsvIn extends Csv
     }
 
     /**
+     * Is field the parents pseudo field? Models made when a member had a single parent still name it parent_id.
+     *
+     * @param string $field Import model column name
+     */
+    private function isParentsField(string $field): bool
+    {
+        return $field === self::PARENTS_FIELD || $field === 'parent_id';
+    }
+
+    /**
+     * Get parents from a column
+     *
+     * @param ?string $column Column value, identifiers separated with GROUPS_SEPARATOR
+     *
+     * @return list<string> What stands for identifiers; the member tells which ones cannot be parents
+     */
+    private function getParents(?string $column): array
+    {
+        return array_values(array_filter(
+            array_map(trim(...), explode(self::GROUPS_SEPARATOR, (string)$column)),
+            static fn(string $id): bool => $id !== ''
+        ));
+    }
+
+    /**
      * Resolve groups names from a column
      *
      * @param string $column Column value, groups separated with GROUPS_SEPARATOR
@@ -857,6 +889,11 @@ class CsvIn extends Csv
             if ($this->isGroupsField($field)) {
                 //already checked, cannot fail
                 $groups[$field] += $this->resolveGroups((string)$column, $row) ?: [];
+                continue;
+            }
+
+            if ($this->isParentsField($field)) {
+                $values['parents'] = $this->getParents($column);
                 continue;
             }
 

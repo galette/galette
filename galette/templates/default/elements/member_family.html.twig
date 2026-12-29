@@ -1,0 +1,86 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+
+{#
+ # Parents and children of the member, as items of the list of its card:
+ # see elements/member_card.html.twig.
+ #
+ # Members are named the same way everywhere, as the card names its own member:
+ # name and first name, without title.
+ #
+ # Those who manage the member change them from windows, see
+ # components/forms/family.html.twig: items then show the members the form
+ # will post, see elements/js/member_family.js.twig.
+ #}
+{% if edit_family ?? false %}
+    {% set families = {
+        parents: {title: _T("Parents"), rows: parents_rows, locked_by: children_rows, manage: _T("Manage parents"), icon: 'user friends'},
+        children: {title: _T("Children"), rows: children_rows, locked_by: parents_rows, manage: _T("Manage children"), icon: 'child'}
+    } %}
+    {# a list that has members is changed from a button beside it; an empty one has no line, its button comes below #}
+    {% set below = [] %}
+    {% for kind, family in families %}
+        {% set kept = family.rows|filter(r => r.state != 'removed') %}
+        {% set locked = family.locked_by|filter(r => r.state != 'removed')|length > 0 %}
+        {% if kept|length == 0 and not (locked and family.rows|length == 0) %}
+            {% set below = below|merge([kind]) %}
+        {% endif %}
+<div class="item family-summary{% if kept|length == 0 %} displaynone{% endif %}" data-kind="{{ kind }}">
+    <div class="right floated content">
+        <button type="button" class="ui mini basic icon button tooltip family-manage-btn" data-kind="{{ kind }}" title="{{ family.manage }}" aria-haspopup="dialog">
+            <i class="{{ family.icon }} icon" aria-hidden="true"></i>
+            <span class="visually-hidden">{{ family.manage }}</span>
+        </button>
+    </div>
+    <div class="content">
+        <span class="header">{{ family.title }}</span>
+        <div class="description">
+        {%- for row in kept -%}
+            <a href="{{ url_for("member", {"id": row.id}) }}">{{ row.name }}</a>{% if not loop.last %}, {% endif %}
+        {%- endfor -%}
+        </div>
+    </div>
+</div>
+    {% endfor %}
+<div class="item family-manage{% if below|length == 0 %} displaynone{% endif %}">
+    {% for kind, family in families %}
+    <button type="button" class="ui tiny button family-manage-btn{% if kind not in below %} displaynone{% endif %}" data-kind="{{ kind }}" aria-haspopup="dialog">
+        <i class="{{ family.icon }} icon" aria-hidden="true"></i>
+        {{ family.manage }}
+    </button>
+    {% endfor %}
+</div>
+{% else %}
+    {% if member.hasParent() %}
+<div class="item" id="member_parents">
+    <div class="content">
+        <span class="header">{{ _T("Parents") }}</span>
+        <div class="description">
+        {%- for parent in member.getParents() -%}
+            {%- if parent.canShow(login) -%}
+            <a href="{{ url_for("member", {"id": parent.id}) }}">{{ parent.sname|trim }}</a>
+            {%- else -%}
+            {{ parent.sname|trim }}
+            {%- endif -%}
+            {% if not loop.last %}, {% endif %}
+        {%- endfor -%}
+        </div>
+    </div>
+</div>
+    {% endif %}
+    {% if member.hasChildren() %}
+<div class="item" id="member_children">
+    <div class="content">
+        <span class="header">{{ _T("Children") }}</span>
+        <div class="description">
+        {%- for child in member.children -%}
+            <a href="{{ url_for("member", {"id": child.id}) }}">{{ child.sname|trim }}</a>{% if not loop.last %}, {% endif %}
+        {%- endfor -%}
+        </div>
+    </div>
+</div>
+    {% endif %}
+{% endif %}
