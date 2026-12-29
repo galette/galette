@@ -109,6 +109,8 @@ class MembersCsv extends CsvOut
 
         $dynamic_columns = $this->getDynamicColumns($dynamic_fields, $members_dynamics, $labels);
 
+        $columns = [...$fields, ...array_keys($groups_fields), ...array_keys($dynamic_columns)];
+
         $statuses = $this->status->getList();
 
         $t = new Titles($this->zdb);
@@ -132,7 +134,15 @@ class MembersCsv extends CsvOut
                 }
                 $member->$k = $value === null ? '' : DynamicFieldsSet::getTextValue($field, $value);
             }
+
+            //only exported columns, in labels order; query may have retrieved others
+            $row = [];
+            foreach ($columns as $column) {
+                $row[$column] = $member->$column ?? '';
+            }
+            $member = $row;
         }
+        unset($member);
 
         $this->writeExport($members_list, $labels);
     }
@@ -144,7 +154,7 @@ class MembersCsv extends CsvOut
     {
         $export_fields = null;
         if (file_exists(GALETTE_CONFIG_PATH . 'local_export_fields.inc.php')) {
-            include_once GALETTE_CONFIG_PATH . 'local_export_fields.inc.php';
+            include GALETTE_CONFIG_PATH . 'local_export_fields.inc.php';
             //@phpstan-ignore variable.undefined
             $export_fields = $fields;
         }

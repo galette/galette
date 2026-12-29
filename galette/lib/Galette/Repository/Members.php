@@ -954,14 +954,12 @@ class Members
     {
 
         try {
-            if ($fields != null && !in_array('id_adh', $fields)) {
+            //an empty list is not all fields
+            if ($fields !== null && !in_array('id_adh', $fields)) {
                 $fields[] = 'id_adh';
             }
 
-            $fieldsList = ['*'];
-            if (is_array($fields) && count($fields)) {
-                $fieldsList = $fields;
-            }
+            $fieldsList = $fields ?? ['*'];
 
             $select = $this->zdb->select(self::TABLE, 'a');
 
