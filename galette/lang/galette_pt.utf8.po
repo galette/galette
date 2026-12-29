@@ -12,14 +12,15 @@
 # Johan Cwiklinski <trasher@x-tnd.be>, 2026.
 # Nelson JESUS <nels-j@users.noreply.hosted.weblate.org>, 2026.
 # Johan Cwiklinski <trasher@users.noreply.hosted.weblate.org>, 2026.
+# José Ferradeira <ferradeira@users.noreply.hosted.weblate.org>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-12-28 14:55+0100\n"
-"PO-Revision-Date: 2026-12-11 23:09+0000\n"
-"Last-Translator: Johan Cwiklinski "
-"<trasher@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2026-12-30 16:52+0000\n"
+"Last-Translator: José Ferradeira "
+"<ferradeira@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Portuguese <https://hosted.weblate.org/projects/galette/"
 "galette/pt/>\n"
 "Language: pt\n"
@@ -60,186 +61,194 @@ msgid "System information"
 msgstr "Informação do sistema"
 
 msgid "Security"
-msgstr ""
+msgstr "Segurança"
 
 msgid "Plugins"
 msgstr "Plug-ins"
 
 msgid "Roles"
-msgstr ""
+msgstr "Funções"
 
 msgid "Webhooks"
-msgstr ""
+msgstr "Webhooks"
 
 msgid "API"
-msgstr ""
+msgstr "API"
 
 msgid "Create members"
-msgstr ""
+msgstr "Criar membros"
 
 msgid "Create child members"
-msgstr ""
+msgstr "Criar membros secundários"
 
 msgid "Display members"
-msgstr ""
+msgstr "Mostrar membros"
 
 msgid "Edit members"
-msgstr ""
+msgstr "Editar membros"
 
 msgid "Delete members"
-msgstr ""
+msgstr "Eliminar membros"
 
 msgid ""
 "Manage members administrative information (status, exemption, account, "
 "parent)"
 msgstr ""
+"Gerir as informações administrativas dos membros (estado, isenção, conta, "
+"pai/mãe)"
 
 msgid "Grant administrator rights to members"
-msgstr ""
+msgstr "Conceder direitos de administrador aos membros"
 
 msgid "Change or delete members in mass"
-msgstr ""
+msgstr "Alterar ou eliminar membros em massa"
 
 msgid "Send members new password links, reset their two-factor authentication"
 msgstr ""
+"Enviar aos membros links para criar uma nova palavra-passe e redefinir a sua "
+"autenticação de dois fatores"
 
 msgid "Import members"
-msgstr ""
+msgstr "Importar membros"
 
 msgid "Export members as CSV"
-msgstr ""
+msgstr "Exportar membros como CSV"
 
 msgid "Print members cards, labels and attendance sheets"
-msgstr ""
+msgstr "Imprimir cartões de sócio, etiquetas e folhas de presença"
 
 msgid "Create contributions"
-msgstr ""
+msgstr "Criar contribuições"
 
 msgid "Display contributions"
-msgstr ""
+msgstr "Mostrar contribuições"
 
 msgid "Add contributions in mass"
-msgstr ""
+msgstr "Adicionar contribuições em massa"
 
 msgid "Edit contributions"
-msgstr ""
+msgstr "Editar contribuições"
 
 msgid "Delete contributions"
-msgstr ""
+msgstr "Eliminar contribuições"
 
 msgid "Export contributions as CSV"
-msgstr ""
+msgstr "Exportar contribuições como CSV"
 
 msgid "Import contributions"
-msgstr ""
+msgstr "Importar contribuições"
 
 msgid "Manage scheduled payments"
-msgstr ""
+msgstr "Gerir pagamentos programados"
 
 msgid "Send reminders to late members"
 msgstr "Enviar lembretes aos membros atrasados"
 
 msgid "Create transactions"
-msgstr ""
+msgstr "Criar transações"
 
 msgid "Display transactions"
-msgstr ""
+msgstr "Mostrar transações"
 
 msgid "Edit transactions"
-msgstr ""
+msgstr "Editar transações"
 
 msgid "Delete transactions"
-msgstr ""
+msgstr "Eliminar transações"
 
 msgid "Attach contributions to transactions"
-msgstr ""
+msgstr "Anexar contribuições às transações"
 
 msgid "Display groups"
-msgstr ""
+msgstr "Mostrar grupos"
 
 msgid "Create groups"
-msgstr ""
+msgstr "Criar grupos"
 
 msgid "Delete groups"
-msgstr ""
+msgstr "Eliminar grupos"
 
 msgid "Edit groups"
-msgstr ""
+msgstr "Editar grupos"
 
 msgid "Export groups as PDF"
-msgstr ""
+msgstr "Exportar grupos como PDF"
 
 msgid "Send mailings"
-msgstr ""
+msgstr "Enviar correspondência"
 
 msgid "Browse and delete sent mailings"
-msgstr ""
+msgstr "Ver e eliminar mensagens enviadas"
 
 msgid "Manage documents"
-msgstr ""
+msgstr "Gerir documentos"
 
 msgid ""
 "Manage statuses, titles, contributions and payment types, labels translations"
 msgstr ""
+"Gerir estados, títulos, contribuições e tipos de pagamento, traduções de "
+"etiquetas"
 
 msgid "Manage emails contents and PDF models"
-msgstr ""
+msgstr "Gerir o conteúdo dos e-mails e os modelos em PDF"
 
 msgid "Change settings"
-msgstr ""
+msgstr "Alterar definições"
 
 msgid "Configure core and dynamic fields, and lists"
-msgstr ""
+msgstr "Configurar campos básicos e dinâmicos, bem como listas"
 
 msgid "Export data"
-msgstr ""
+msgstr "Exportar dados"
 
 msgid "Browse and flush logs"
-msgstr ""
+msgstr "Consultar e limpar registos"
 
 msgid "Display system information and charts"
-msgstr ""
+msgstr "Mostrar informações do sistema e gráficos"
 
 msgid "Lift authentication restrictions"
-msgstr ""
+msgstr "Levantar as restrições de autenticação"
 
 msgid "Manage plugins"
-msgstr ""
+msgstr "Gerir plugins"
 
 msgid "Manage webhooks"
-msgstr ""
+msgstr "Gerir webhooks"
 
 msgid "Manage API applications, and the tokens of all members"
-msgstr ""
+msgstr "Gerir aplicações API e os tokens de todos os membros"
 
 msgid "Manage roles and their permissions"
-msgstr ""
+msgstr "Gerir funções e as respetivas permissões"
 
 msgid "Member"
 msgstr "Membro"
 
 msgid "Up to date member"
-msgstr ""
+msgstr "Membro em dia com as quotas"
 
 msgid "Group manager"
-msgstr ""
+msgstr "Responsável pelo grupo"
 
 msgid "Staff member"
-msgstr ""
+msgstr "Membro do pessoal"
 
 msgid "Administrator"
-msgstr ""
+msgstr "Administrador"
 
 msgid "API token created"
-msgstr ""
+msgstr "Token da API criado"
 
 msgid "API token revoked"
-msgstr ""
+msgstr "Token da API revogado"
 
 msgid ""
 "Please set your instance URL from the advanced configuration, or define the "
 "\"GALETTE_URI\" constant."
 msgstr ""
+"Por favor, defina o URL da sua instância na configuração avançada ou defina "
+"a constante «GALETTE_URI»."
 
 #. TRANS: %1$s is the member name
 #, php-format
@@ -247,23 +256,25 @@ msgid "Two-factor authentication reset for %1$s"
 msgstr "Redefinição da autenticação de dois fatores para %1$s"
 
 msgid "Two-factor authentication resumed"
-msgstr ""
+msgstr "A autenticação de dois fatores foi retomada"
 
 #. TRANS: %1$s is a date and time
 #, php-format
 msgid "Two-factor authentication suspended until %1$s"
-msgstr ""
+msgstr "TRANS: %1$s é uma data e hora"
 
 #. TRANS: %1$s is the list of the file names
 #, php-format
 msgid "Files are not kept when a form is displayed again: select %1$s again."
-msgstr ""
+msgstr "TRANS: %1$s é a lista dos nomes dos ficheiros"
 
 msgid "Delete failed"
 msgstr "Eliminação falhou"
 
 msgid "Your API tokens still work: revoke those someone else may know."
 msgstr ""
+"Os teus tokens de API continuam a funcionar: revoga aqueles que outra pessoa "
+"possa conhecer."
 
 msgid "Authentication throttled"
 msgstr "Autenticação limitada"
@@ -326,19 +337,19 @@ msgid "Preference '%1$s' has been reset to its default."
 msgstr "A preferência '%1$s' foi reposto para o valor predefinido."
 
 msgid "OPcache has been reset."
-msgstr ""
+msgstr "O OPcache foi reiniciado."
 
 msgid "OPcache could not be reset."
-msgstr ""
+msgstr "Não foi possível reiniciar o OPcache."
 
 msgid "Unknown cache."
-msgstr ""
+msgstr "Cache desconhecida."
 
 msgid "Cache has been cleared."
-msgstr ""
+msgstr "A cache foi esvaziada."
 
 msgid "Previous versions caches have been deleted."
-msgstr ""
+msgstr "As caches das versões anteriores foram eliminadas."
 
 msgid "An error occurred :("
 msgstr "Um erro ocorreu :("
