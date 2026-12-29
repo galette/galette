@@ -291,8 +291,9 @@ jobs:
       dry-run: ${{ inputs.announce-dry-run || vars.RELEASE_REHEARSAL == 'true' }}
     secrets: inherit
 
-  # After the announcement, whatever became of it. Only the milestones need the
-  # workflow token; the roadmap is the release bot's.
+  # After the announcement, whatever became of it. The tags and the milestones
+  # need the workflow token, that also moves the pull requests left open; the
+  # roadmap is the release bot's.
   next:
     name: Next version
     needs: [plan, publish, announce]
@@ -306,6 +307,7 @@ jobs:
     permissions:
       contents: read
       issues: write
+      pull-requests: write
     env:
       VERSION: ${{ needs.plan.outputs.version }}
       OWNER: ${{ github.repository_owner }}
