@@ -189,6 +189,16 @@ bump_doc() {
     set_line source/conf.py "s/^release = .*/release = '$VERSION'/" "release = '$VERSION'"
     set_line source/globals.rst "s/^\.\. |stable_version| replace:: .*/.. |stable_version| replace:: $VERSION/" \
         ".. |stable_version| replace:: $VERSION"
+
+    # These two pages name the archive, the second one in translated paragraphs:
+    # catalogs follow, or these translations would be lost. Not update.rst: the
+    # versions it names are older ones.
+    local files
+    mapfile -t files < <(git ls-files source/installation/index.rst 'source/*/installation/preparation.po*' \
+        source/installation/preparation.rst)
+    sed -i -E "s#(galette-|/badge/)[0-9]+\.[0-9]+\.[0-9]+#\1$VERSION#g" "${files[@]}"
+    grep -qF -- "https://galette.eu/download/$ARCHIVE_NAME" source/installation/index.rst \
+        || fail "could not set the link to $ARCHIVE_NAME in source/installation/index.rst"
 }
 
 bump_site() {
