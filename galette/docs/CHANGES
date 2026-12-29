@@ -74,6 +74,8 @@ Plugins
 - Plugins can have their own permissions, emails, console commands, scheduled tasks, dynamic fields and geographic positions, see PLUGINS.md
 - Plugins declare which of their tables can be exported, none is by default; see PLUGINS.md
 
+1.3.7 -> 1.3.8
+
 1.3.6 -> 1.3.7
 
 - Some strings were missing from the translation catalogs, and displayed in English whatever the language
