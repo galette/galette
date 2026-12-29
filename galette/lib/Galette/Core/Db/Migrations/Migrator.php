@@ -99,6 +99,7 @@ class Migrator
             $description = $migration->getMigration()->getDescription();
             //MySQL commits on each change of structure, a transaction would be of no use
             $transaction = $this->zdb->isPostgres();
+            $level = $this->zdb->dbal->getTransactionNestingLevel();
             if ($transaction) {
                 $this->zdb->beginTransaction();
             }
@@ -118,8 +119,9 @@ class Migrator
             } catch (Throwable $e) {
                 Logs::exception($e, 'Unable to run migration ' . $migration->getVersion(), Analog::ERROR);
                 $this->report->error($description, $e->getMessage());
-                if ($transaction) {
-                    $this->zdb->rollback();
+                //nothing to roll back when committing is what failed, or what had to follow
+                if ($this->zdb->dbal->getTransactionNestingLevel() > $level) {
+                    $this->rollback();
                 }
                 return false;
             }
@@ -129,13 +131,31 @@ class Migrator
     }
 
     /**
-     * Record pending migrations as done, without running them: the database is already up to date
+     * Roll back the current migration, whose failure is already reported
      */
-    public function markAsDone(): void
+    private function rollback(): void
+    {
+        try {
+            $this->zdb->rollback();
+        } catch (Throwable $e) {
+            //connection may be lost: the server rolls back on its own
+            Logs::exception($e, 'Unable to roll back migration', Analog::ERROR);
+        }
+    }
+
+    /**
+     * Record pending migrations as done, without running them: the database is already up to date
+     *
+     * @param ?string $until Last migration to record, all of them by default
+     */
+    public function markAsDone(?string $until = null): void
     {
         $storage = $this->factory->getMetadataStorage();
         $storage->ensureInitialized();
         foreach ($this->getNewMigrations() as $migration) {
+            if ($until !== null && strcmp((string)$migration->getVersion(), $until) > 0) {
+                continue;
+            }
             $storage->complete(new ExecutionResult(
                 $migration->getVersion(),
                 Direction::UP,

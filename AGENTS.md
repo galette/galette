@@ -47,7 +47,7 @@ galette/
 │   ├── install_deps      # Install all dependencies (USE THIS)
 │   └── console           # CLI tool (includes install)
 ├── galette/              # Main application
-│   ├── install/scripts/  # Database creation and update scripts
+│   ├── install/scripts/  # Database update scripts of old versions, frozen
 │   ├── lib/              # Core PHP code
 │   ├── templates/        # Twig templates
 │   ├── webroot/          # Public web root
@@ -499,12 +499,12 @@ vendor/bin/phpstan analyse
 
 ### Database Changes
 
-1. Change the structure in `galette/install/scripts/mysql.sql` and `pgsql.sql` (new instances), and in
-   `galette/lib/Galette/Core/Db/Schema/CoreSchema.php`; `CoreSchemaTest` fails when they differ
-2. Add the update of existing instances to `galette/install/scripts/sql/upgrade-to-<version>-mysql.sql` and
-   `upgrade-to-<version>-pgsql.sql`, run by the update class `galette/install/scripts/upgrade-to-<version>.php`;
-   complete the files of the next version when they exist
-3. For a new version, set `GALETTE_DB_VERSION` in `galette/includes/sys_config/versions.inc.php`
+1. Change the structure in `galette/lib/Galette/Core/Db/Schema/CoreSchema.php`, for new instances
+2. Add a migration for existing instances, `galette/lib/Galette/Migrations/Version<YYYYMMDDHHMM>.php`: it extends
+   `Galette\Core\Db\Migrations\AbstractMigration`, is written once for both engines, and must be able to run again
+   when interrupted. It never reads `CoreSchema`, and does not change once released. Update tests
+   (`tests/GaletteUpdate/`) fail when both do not give the same database
+3. Scripts in `galette/install/scripts/` that update versions older than 1.3 are frozen
 4. Test on clean database
 5. Test on existing database with data
 6. Update model classes in `galette/lib/`
@@ -718,7 +718,7 @@ failure, without asking to enable debug mode.
 
 10. **Consider performance.** Galette handles thousands of members; optimize accordingly.
 
-11. **Create migrations for schema changes.** Never modify database structure without an update script in `galette/install/scripts/`.
+11. **Create migrations for schema changes.** Never modify database structure without a migration in `galette/lib/Galette/Migrations/`.
 
 12. **Work on develop branch.** Unless told otherwise, branch from and merge to `develop`.
 

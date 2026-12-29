@@ -310,11 +310,12 @@ class Install extends AbstractCommand
 
         $this->warnWeakPassword($io, $install->getAdminPasswordChecker($zdb, $galette_sa), $galette_sa_pass);
 
+        //migrations rely on the tables prefix
+        $install->initDbConstants();
+
         if (!$this->installDatabase(io: $io, install: $install, zdb: $zdb)) {
             return Command::FAILURE;
         }
-
-        $install->initDbConstants();
 
         $config_file_ok = !$input->getOption('write-config') || $this->writeConfig($io, $install);
 

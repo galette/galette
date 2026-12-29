@@ -28,6 +28,7 @@ use Throwable;
 use Analog\Analog;
 use Galette\Core\Db\LaminasConnection;
 use Galette\Core\Db\Logging\Middleware as LoggingMiddleware;
+use Galette\Core\Db\Migrations\CoreMigrations;
 use Galette\Core\Db\MysqlPlatform;
 use Galette\Debug\QueryProfiler;
 use Galette\Core\Db\PostgresqlPlatform;
@@ -288,6 +289,14 @@ class Db
             return true;
         }
 
+        return $this->isUpToDate();
+    }
+
+    /**
+     * Is the database the one this version of Galette works with?
+     */
+    public function isUpToDate(): bool
+    {
         try {
             $db_version = $this->getDbVersion();
         } catch (LogicException) {
@@ -306,6 +315,25 @@ class Db
                 ),
                 Analog::WARNING
             );
+            return false;
+        }
+
+        $migrations = new CoreMigrations($this);
+        $unknown = $migrations->getUnknown();
+        if ($unknown !== []) {
+            Analog::log(
+                sprintf(
+                    'Database comes from a newer version of Galette than code in %1$s, which does not know: %2$s',
+                    GALETTE_ROOT,
+                    implode(', ', $unknown)
+                ),
+                Analog::ERROR
+            );
+            return false;
+        }
+        $missing = $migrations->getMissing();
+        if ($missing !== []) {
+            Analog::log('Database has to be updated, missing: ' . implode(', ', $missing), Analog::WARNING);
             return false;
         }
         return true;
@@ -856,8 +884,18 @@ class Db
         //from tests, the outermost transaction belongs to the test and is never committed
         $floor = $this->no_commit ? 1 : 0;
         if ($this->dbal->getTransactionNestingLevel() > $floor) {
-            //releases the savepoint of a nested transaction
-            $this->dbal->commit();
+            try {
+                //releases the savepoint of a nested transaction
+                $this->dbal->commit();
+            } catch (Throwable $e) {
+                //refused: what waited for this transaction must not run with a later one
+                $level = $this->dbal->getTransactionNestingLevel();
+                $this->after_commit = array_values(array_filter(
+                    $this->after_commit,
+                    static fn(array $entry): bool => $entry[0] <= $level
+                ));
+                throw $e;
+            }
             $level = $this->dbal->getTransactionNestingLevel();
             //what the nested transaction registered now belongs to the outer one
             foreach ($this->after_commit as $index => [$registered, $callback]) {

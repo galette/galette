@@ -18,13 +18,17 @@ use Galette\Core\Db as GaletteDb;
  */
 
 $versions = array_keys($install->getScripts());
+if ($versions !== []) {
+    //migrations follow the last script
+    $versions[] = GALETTE_DB_VERSION;
+}
 $current = $install->getCurrentVersion($zdb);
-$raw_current = $zdb->getDbVersion(check_table: true);
+$up_to_date = $zdb->isUpToDate();
 $last = '0.00';
 ?>
     <form action="installer.php" method="post" class="ui form">
 <?php
-if ($raw_current === GALETTE_DB_VERSION && !isset($_POST['force_select_version'])) {
+if ($up_to_date && !isset($_POST['force_select_version'])) {
     ?>
     <div class="ui orange message">
         <div class="header">
@@ -40,7 +44,7 @@ if ($raw_current === GALETTE_DB_VERSION && !isset($_POST['force_select_version']
     </div>
     <?php
 } else {
-    if ($raw_current === GALETTE_DB_VERSION) {
+    if ($up_to_date) {
         ?>
     <p class="ui orange message"><?php echo _T("It seems you already use latest Galette version!"); ?></p>
         <?php
