@@ -126,4 +126,16 @@ class HistoryList extends GaletteTestCase
             }
         }
     }
+
+    /**
+     * Test filter on a month: it must not depend on the current day
+     */
+    public function testMonthFilter(): void
+    {
+        $filters = new \Galette\Filters\HistoryList();
+        $filters->start_date_filter = '2025-02';
+        $filters->end_date_filter = '2025-02';
+        $this->assertSame('2025-02-01', $filters->raw_start_date_filter);
+        $this->assertSame('2025-02-28', $filters->raw_end_date_filter);
+    }
 }
