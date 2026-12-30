@@ -1230,3 +1230,8 @@ body .color-schemes {
 ----------------*/
 /* Settings of the device, the same for all themes */
 @import (less) "accessibility.less";
+
+/*---------------
+    Telemetry
+----------------*/
+@import (less) "telemetry.less";

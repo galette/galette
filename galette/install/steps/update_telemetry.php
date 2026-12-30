@@ -20,7 +20,7 @@ use function Safe\json_encode;
 
 $telemetry_sent = $wizard->getState()['telemetry'] ?? null;
 ?>
-        <section class="update-telemetry" id="telemetry"<?php echo $telemetry_sent ? ' role="status"' : ''; ?>>
+        <section class="telemetry-panel" id="telemetry"<?php echo $telemetry_sent ? ' role="status"' : ''; ?>>
             <img src="./<?php echo Themes::assetUrl('images/telemetry.svg', Themes::resolve(Themes::DEFAULT)); ?>" alt="" width="104" height="104"/>
             <div>
 <?php
@@ -36,7 +36,7 @@ if ($telemetry_sent) {
         echo '<p class="ui red message" role="alert">' . _T("An error occurred sending telemetry information :(") . '</p>';
     }
     ?>
-                <form action="installer.php#telemetry" method="post" id="send_telemetry">
+                <form action="installer.php#telemetry" method="post" id="send_telemetry" class="actions">
                     <input type="hidden" name="update_telemetry" value="1"/>
                     <button type="submit" class="ui blue labeled icon button"><i class="paper plane icon" aria-hidden="true"></i> <?php echo _T("Send"); ?></button>
                     <button type="button" class="more" id="show_telemetry" aria-haspopup="dialog"><?php echo _T("What will be sent?"); ?></button>

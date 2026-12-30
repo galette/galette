@@ -245,10 +245,8 @@ class AjaxControllerTest extends GaletteRoutingTestCase
 
         $this->logSuperAdmin();
         $test_response = $this->app->handle($requests[0]);
-        $this->expectOK($test_response);
-        $body = (string)$test_response->getBody();
-        $this->assertStringStartsWith('<pre>', $body);
-        $infos = json_decode(substr($body, 5, -6), associative: true);
+        $this->expectOK($test_response, ['Content-Type' => ['application/json']]);
+        $infos = json_decode((string)$test_response->getBody(), associative: true);
         $this->assertArrayHasKey('galette', $infos);
 
         //registration form sent on the telemetry server, and confirmed (see Util\Telemetry::testCheckRegistration())

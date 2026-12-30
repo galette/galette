@@ -138,3 +138,6 @@
 
 @rowActionsDelete            : #ff7a7a;
 
+/* Telemetry panel and dialog */
+@telemetryBackground        : @blueBackground;
+@telemetrySurface           : #19191a;

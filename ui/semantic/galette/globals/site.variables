@@ -81,3 +81,7 @@
 @variationFormInvalid: false;
 
 @rowActionsDelete           : @red;
+
+/* Telemetry panel and dialog */
+@telemetryBackground        : @infoBackgroundColor;
+@telemetrySurface           : @white;

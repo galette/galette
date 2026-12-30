@@ -116,3 +116,7 @@
 @rowActionsDelete            : #c62828;
 
 @biscuitGreyText            : @grey;
+
+/* Telemetry panel and dialog */
+@telemetryBackground        : @infoBackgroundColor;
+@telemetrySurface           : @white;

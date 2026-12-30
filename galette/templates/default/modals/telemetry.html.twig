@@ -5,94 +5,139 @@
  #}
 
 {% if part == "dialog" %}
-        <div id="telemetry_panel" class="texts_legend ui modal">
-            <div class="header"></div>
-            <div class="scrolling content">
-                <p>{{ _T("Telemetry data are <strong>anonymous</strong>; nothing about your organization or its members will be sent.") }}</p>
-                <p>{{ _T("Nothing is automated in the process; it's up to you to send (or resend) data.") }}<br/>{{ _T("You can review below the raw data that would be send if you press the 'Send' button.") }}.<br/>{{ _T("Also note that all data are sent over a <strong>HTTPS secured connection</strong>.") }}</p>
-                <div class="tdata">
-                </div>
+        {# same as the one shown once an update is done, see install/steps/update_telemetry.php #}
+        <dialog id="telemetry_infos" class="telemetry-infos" aria-labelledby="telemetry_infos_title">
+            <h2 id="telemetry_infos_title">{{ _T("What will be sent?") }}</h2>
+            <ul>
+                <li>{{ _T("The version of Galette, its plugins and its language") }}</li>
+                <li>{{ _T("The features you use, and rough figures: a range for the count of members, never the exact one") }}</li>
+                <li>{{ _T("What Galette runs on: system, web server, PHP and database") }}</li>
+                <li>{{ _T("A random identifier, not to count you twice") }}</li>
+            </ul>
+            <p>{{ _T("Nothing about your organization or its members, and nothing is sent without you.") }}</p>
+            <details>
+                <summary>{{ _T("Raw data") }}</summary>
+                <pre tabindex="0" dir="ltr"></pre>
+            </details>
+            <div class="actions">
+                <button type="button" class="ui blue labeled icon button" id="send_telemetry"><i class="paper plane icon" aria-hidden="true"></i> {{ _T("Send") }}</button>
+                <button type="button" class="ui button" id="close_telemetry">{{ _T("Close") }}</button>
             </div>
-        </div>
+        </dialog>
 {% endif %}
 {% if part == "jsdialog" %}
-                $('#telemetry_panel').modal({
-                    title: '{{ _T("Send telemetry information")|e('js') }}',
-                    class: 'large',
-                    onApprove: function() {
-                            $.ajax({
-                                url:  '{{ url_for('telemetrySend') }}',
-                                method: 'POST',
-                                {% include "elements/js/loader.js.twig" with {
-                                    loader: 'button',
-                                    selector: '#telemetry'
-                                } %},
-                                success: function(data) {
-                                    if (data.success) {
-    {% if orig is defined and orig == 'desktop' %}
-                                        $('#telemetry').remove();
-                                        if ($('#register').length == 0) {
-                                            $('#telemetry_share').remove();
-                                        }
-    {% endif %}
+                var _telemetryDialog = document.getElementById('telemetry_infos');
+                var _telemetryRaw = $(_telemetryDialog).find('details');
+
+                var _showTelemetry = function() {
+                    _telemetryRaw.prop('open', false).find('pre').empty();
+                    _telemetryDialog.showModal();
+                };
+
+                var _telemetrySent = function(data) {
     {% if renew_telemetry is defined %}
-                                        Cookies.set(
-                                            'renew_telemetry',
-                                            1,
-                                            {
-                                                expires: 365,
-                                                path: '/'
-                                            }
-                                        );
+                    Cookies.set(
+                        'renew_telemetry',
+                        1,
+                        {
+                            expires: 365,
+                            path: '/'
+                        }
+                    );
     {% endif %}
-                                    }
-                                    {% include "elements/js/modal.js.twig" with {
-                                        modal_without_title: true,
-                                        modal_content: "data.message",
-                                        modal_class: "tiny",
-                                        modal_deny_only: true,
-                                        modal_cancel_text: _T("Close")|e('js')
-                                    } %}
-                                },
-                                error: function() {
-                                    {% include "elements/js/modal.js.twig" with {
-                                        modal_title_twig: _T("An error occurred sending telemetry information :(")|e("js"),
-                                        modal_without_content: true,
-                                        modal_class: "mini",
-                                        modal_deny_only: true,
-                                        modal_cancel_text: _T("Close")|e("js"),
-                                        modal_classname: "redalert",
-                                    } %}
-                                }
-                            });
-                    },
-                    onDeny: function() {
-                            $(this).find('.tdata').empty();
-                    },
-                    onHidden: function() {
-                            $(this).find('.tdata').empty();
-                    },
-                    actions: [{
-                        text    : '{{ _T("Send")|e('js') }}',
-                        icon    : 'share',
-                        class   : 'primary icon labeled approve'
-                    }, {
-                        text    : '{{ _T("Cancel")|e('js') }}',
-                        icon    : 'times',
-                        class   : 'icon labeled cancel'
-                    }]
+                    var _panel = $('#telemetry_share');
+                    if (_panel.find('#telemetry').length > 0) {
+                        //the panel thanks, and only keeps what remains to be done
+                        _panel.find('.telemetry-unsent, .telemetry-error').remove();
+                        if ($('#register').length === 0) {
+                            _panel.find('.actions').remove();
+                        }
+                        _panel.find('h2').text(data.message).trigger('focus');
+                        return;
+                    }
+                    {% include "elements/js/modal.js.twig" with {
+                        modal_without_title: true,
+                        modal_content: "data.message",
+                        modal_class: "tiny",
+                        modal_deny_only: true,
+                        modal_cancel_text: _T("Close")|e('js')
+                    } %}
+                };
+
+                var _telemetryFailed = function() {
+                    var _panel = $('#telemetry_share');
+                    if (_panel.find('#telemetry').length > 0) {
+                        _panel.find('.actions').before(
+                            $('<p class="ui red message telemetry-error" role="alert"></p>')
+                                .text('{{ _T("An error occurred sending telemetry information :(")|e('js') }}')
+                        );
+                        return;
+                    }
+                    {% include "elements/js/modal.js.twig" with {
+                        modal_title_twig: _T("An error occurred sending telemetry information :(")|e("js"),
+                        modal_without_content: true,
+                        modal_class: "mini",
+                        modal_deny_only: true,
+                        modal_cancel_text: _T("Close")|e("js"),
+                        modal_classname: "redalert",
+                    } %}
+                };
+
+                var _telemetrySending = false;
+                var _sendTelemetry = function() {
+                    if (_telemetrySending) {
+                        return;
+                    }
+                    _telemetrySending = true;
+                    $('#telemetry_share .telemetry-error').remove();
+                    $.ajax({
+                        url:  '{{ url_for('telemetrySend') }}',
+                        method: 'POST',
+                        {% include "elements/js/loader.js.twig" with {
+                            loader: 'button',
+                            selector: '#telemetry_share #telemetry, .main-content #show_telemetry:not(.more)',
+                            extra_complete: '_telemetrySending = false;'
+                        } %},
+                        success: function(data) {
+                            if (data.success) {
+                                _telemetrySent(data);
+                            } else {
+                                _telemetryFailed();
+                            }
+                        },
+                        error: _telemetryFailed
+                    });
+                };
+
+                $('#telemetry').on('click', _sendTelemetry);
+                $('#show_telemetry').on('click', _showTelemetry);
+                $('#send_telemetry').on('click', function() {
+                    _telemetryDialog.close();
+                    _sendTelemetry();
                 });
-
-                $('#telemetry').on('click', function(e) {
-                    e.preventDefault();
-
+                $('#close_telemetry').on('click', function() {
+                    _telemetryDialog.close();
+                });
+                //outside of the dialog
+                _telemetryDialog.addEventListener('click', function(event) {
+                    if (event.target === _telemetryDialog) {
+                        _telemetryDialog.close();
+                    }
+                });
+                _telemetryRaw.on('toggle', function() {
+                    var _pre = $(this).find('pre');
+                    if (!this.open || _pre.text() !== '') {
+                        return;
+                    }
+                    _pre.text('{{ _T("Loading...")|e('js') }}');
                     $.ajax({
                         url:  '{{ url_for('telemetryInfos') }}',
                         success: function(data) {
-                            $('#telemetry_panel .tdata').append(data);
-                            $('#telemetry_panel').modal('show');
+                            _pre.text(JSON.stringify(data, null, 4));
+                        },
+                        error: function() {
+                            _pre.text('{{ _T("An error occurred :(")|e('js') }}');
                         }
-
                     });
                 });
 {% endif %}
@@ -107,13 +152,7 @@
                   text: "{{ _T("Yes")|e('js') }}",
                   class: 'green',
                   click: function() {
-                      $.ajax({
-                          url:  '{{ url_for('telemetryInfos') }}',
-                          success: function(data) {
-                              $('#telemetry_panel .tdata').append(data);
-                              $('#telemetry_panel').modal('show');
-                          }
-                      });
+                      _showTelemetry();
                   }
                 },{
                   text: "{{ _T("No")|e('js') }}",

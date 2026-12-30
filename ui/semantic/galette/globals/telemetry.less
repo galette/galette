@@ -1,0 +1,119 @@
+/*******************************
+           Telemetry
+*******************************/
+/* Shared by all themes: imported at the end of their site.overrides.
+   On the dashboard, and at the end of an update; the dialog, on preferences as well. */
+
+/* the dish sticks out of its panel */
+.telemetry-panel {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  margin: 34px 0 22px;
+  padding: 16px 22px;
+  border-radius: 18px;
+  background: @telemetryBackground;
+  color: @textColor;
+  & > img {
+    flex: none;
+    margin: -30px 0 -4px;
+  }
+  & > div {
+    flex: 1;
+    min-width: 0;
+  }
+  h2 {
+    margin: 0;
+    &:focus {
+      outline: none;
+    }
+  }
+  p {
+    margin: 4px 0 0;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    align-items: center;
+    margin: 12px 0 0;
+  }
+  .ui.button {
+    margin: 0;
+  }
+  .more {
+    padding: 6px 0;
+    border: 0;
+    background: none;
+    color: @blueTextColor;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .ui.checkbox {
+    margin-left: auto;
+  }
+}
+#telemetry_share .telemetry-panel {
+  margin: 20px 0 0;
+}
+.telemetry-infos {
+  width: min(34rem, calc(100vw - 28px));
+  max-height: calc(100vh - 40px);
+  padding: 24px;
+  border: 0;
+  border-radius: 12px;
+  background: @telemetrySurface;
+  color: @textColor;
+  text-align: start;
+  &::backdrop {
+    background: rgba(0, 0, 0, .7);
+  }
+  h2 {
+    margin: 0 0 12px;
+  }
+  p {
+    margin: 0 0 12px;
+  }
+  ul {
+    margin: 0 0 12px;
+    padding-inline-start: 1.3rem;
+    li + li {
+      margin-top: 6px;
+    }
+  }
+  summary {
+    color: @mutedTextColor;
+    cursor: pointer;
+  }
+  pre {
+    max-height: 40vh;
+    margin: 10px 0 0;
+    padding: 12px;
+    border-radius: 8px;
+    background: @darkWhite;
+    font-size: .9em;
+    overflow: auto;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 18px 0 0;
+  }
+}
+@media only screen and (max-width: @largestMobileScreen) {
+  .telemetry-panel {
+    gap: 14px;
+    padding: 14px 16px;
+    & > img {
+      width: 76px;
+      height: auto;
+      margin: -40px 0 0;
+      align-self: flex-start;
+    }
+    .ui.checkbox {
+      margin-left: 0;
+    }
+  }
+}

@@ -153,3 +153,7 @@
 @rowActionsDelete            : #ff7a7a;
 
 @biscuitGreyText            : #a2a7ab;
+
+/* Telemetry panel and dialog */
+@telemetryBackground        : @blueBackground;
+@telemetrySurface           : #19191a;

@@ -26,8 +26,6 @@ use Slim\Psr7\Request;
 use Slim\Psr7\Response;
 use Throwable;
 
-use function Safe\json_encode;
-
 /**
  * Galette ajax controller
  *
@@ -264,9 +262,7 @@ class AjaxController extends AbstractController
             $this->preferences,
             $this->plugins
         );
-        $body = $response->getBody();
-        $body->write('<pre>' . json_encode($telemetry->getTelemetryInfos(), JSON_PRETTY_PRINT) . '</pre>');
-        return $response;
+        return $this->withJson($response, $telemetry->getTelemetryInfos());
     }
 
     /**
