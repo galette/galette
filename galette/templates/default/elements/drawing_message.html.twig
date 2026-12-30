@@ -1,0 +1,37 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+
+{#
+ # A drawing, a title and what to do next, for a page that has nothing else to show:
+ # an error, or a list nothing has been added to yet.
+ #
+ # - drawing: name of a file of the images/icons directory of the theme, without its extension;
+ # - title;
+ # - text: optional;
+ # - action: optional button, with its label and icon, and either an url or an id;
+ # - whole_page: whether the message is the whole page, as for errors; its title is then the main one.
+ #}
+{% set heading = whole_page|default(false) ? 'h1' : 'h2' %}
+<div class="drawing-message{% if whole_page|default(false) %} whole-page{% else %} ui segment{% endif %}">
+    <img src="{{ base_path() }}/{{ theme_asset('images/icons/' ~ drawing ~ '.svg') }}" alt="" width="128" height="128"/>
+    <{{ heading }} class="ui header">{{ title }}</{{ heading }}>
+    {% if text|default('') %}
+    <p>{{ text }}</p>
+    {% endif %}
+    {% if action|default(null) %}
+        {% if action.url is defined %}
+    <a href="{{ action.url }}" class="ui labeled icon primary button">
+        <i class="{{ action.icon }} icon" aria-hidden="true"></i>
+        {{ action.label }}
+    </a>
+        {% else %}
+    <button type="button" id="{{ action.id }}" class="ui labeled icon primary button">
+        <i class="{{ action.icon }} icon" aria-hidden="true"></i>
+        {{ action.label }}
+    </button>
+        {% endif %}
+    {% endif %}
+</div>

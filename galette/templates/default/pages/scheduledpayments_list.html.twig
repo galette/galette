@@ -89,7 +89,7 @@
 
 {% block search %}
     {% if mode != 'ajax' %}
-        <form action="{{ url_for(show_mine ? "filterMyScheduledPayments" : "filterScheduledPayments") }}" method="post" class="ui form filters">
+        <form action="{{ url_for(show_mine ? "filterMyScheduledPayments" : "filterScheduledPayments") }}" method="post" id="scheduled_payments_filters" class="ui form filters">
             <div class="ui secondary yellow segment">
                 <div class="three fields">
                     <div class="field">
@@ -204,6 +204,13 @@
         </form>
     {% endif %}
 {% endblock %}
+
+{% if nb == 0 and not filters.hasFilters() %}
+    {% set empty_message = {
+        'title': _T("No scheduled payment yet"),
+        'text': show_mine ? null : _T("Payments are scheduled from a contribution.")
+    } %}
+{% endif %}
 
 {% block infoline %}
     {% set infoline = {
@@ -331,7 +338,7 @@
             {% endif %}
         </tr>
     {% else %}
-        <tr><td colspan="{{ columns_count }}" class="emptylist">{{ _T("No scheduled payment") }}</td></tr>
+        <tr><td colspan="{{ columns_count }}" class="emptylist">{% if filters.hasFilters() and not show_mine %}{% include 'elements/no_match.html.twig' with {'form': 'scheduled_payments_filters'} only %}{% else %}{{ _T("No scheduled payment") }}{% endif %}</td></tr>
     {% endfor %}
 {% endblock %}
 

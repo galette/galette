@@ -17,6 +17,10 @@
     {% if mode == 'ajax' %}
         <div id="main-container">
     {% endif %}
+    {# nothing has been added yet: neither filters nor table #}
+    {% if mode != 'ajax' and empty_message|default(null) %}
+        {% include 'elements/drawing_message.html.twig' with {'drawing': 'empty'}|merge(empty_message) only %}
+    {% else %}
     {% block search %}{% endblock %}
     {% block infoline %}
         <form action="{% if infoline.route is defined %}{{ url_for(infoline.route.name, infoline.route.args|default([])) }}{% endif %}" method="post" class="ui form">
@@ -150,6 +154,7 @@
         </form>
     {% endif %}
         {% block legend %}{% endblock %}
+    {% endif %}
     {% if mode == 'ajax' %}
     </div>{# .main-container #}
     {% endif %}

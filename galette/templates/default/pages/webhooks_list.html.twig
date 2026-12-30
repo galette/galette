@@ -19,7 +19,7 @@
     <p>
         {{ _T("Webhooks notify external services, such as an automation tool or a website, when members, contributions, transactions or groups change. Each notification is a signed JSON request, sent in the background and retried for a while if the service does not answer.") }}
     </p>
-    {% if can_create %}
+    {% if can_create and webhooks|length > 0 %}
     <div class="ui basic fitted segment">
         <a class="ui tiny labeled icon button" href="{{ url_for('addWebhook') }}">
             <i class="plus circle green icon" aria-hidden="true"></i>
@@ -36,15 +36,12 @@
     </div>
     {% endif %}
     {% if webhooks|length == 0 %}
-    <div class="ui info message">
-        {% if sees_all %}
-        <div class="header">{{ _T("No webhook yet") }}</div>
-        <p>{{ _T("Nothing is sent to any external service.") }}</p>
-        {% else %}
-        <div class="header">{{ _T("No webhook available") }}</div>
-        <p>{{ _T("Webhooks with an access level higher than yours are not listed.") }}</p>
-        {% endif %}
-    </div>
+        {% include 'elements/drawing_message.html.twig' with {
+            'drawing': 'empty',
+            'title': sees_all ? _T("No webhook yet") : _T("No webhook available"),
+            'text': sees_all ? _T("Nothing is sent to any external service.") : _T("Webhooks with an access level higher than yours are not listed."),
+            'action': can_create ? {'url': url_for('addWebhook'), 'icon': 'plus', 'label': _T("Add a webhook")} : null
+        } only %}
     {% else %}
     {% set date_format = _T('Y-m-d H:i:s') %}
     <table class="listing ui celled striped table">

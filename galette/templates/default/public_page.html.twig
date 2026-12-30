@@ -55,6 +55,9 @@
                         </div>
                     </div>
     {% endif %}
+{% endif %}
+{% block page_heading %}
+{% if not login.isLogged() or ext_auth is defined %}
                     <a id="main-content" tabindex="-1"></a>
                     <h1 class="ui block center aligned header" style="position: relative">
 {% else %}
@@ -69,6 +72,7 @@
                         </div>
                     </div>
 {% endif %}
+{% endblock %}
                     <div class="main-content">
                         {% include 'elements/noscript.html.twig' %}
                         {% include "elements/messages_inline.html.twig" %}

@@ -205,7 +205,8 @@ test.describe('Accessibility', () => {
   // Scheduled payments
   test('A11y - Scheduled payments list page', async ({ loggedInPage: page }) => {
     await page.goto('/scheduled-payments');
-    await page.locator('table.listing').waitFor({ state: 'visible' });
+    //fixtures have no scheduled payment
+    await page.locator('.drawing-message').waitFor({ state: 'visible' });
 
     const results = await axeBuilder(page).exclude('*[autocomplete="fomantic-search"]').analyze();
     expect(results.violations, formatViolations(results.violations)).toEqual([]);
@@ -278,7 +279,8 @@ test.describe('Accessibility', () => {
   // Documents
   test('A11y - Documents list page', async ({ loggedInPage: page }) => {
     await page.goto('/documents');
-    await page.locator('h1, h2').waitFor({ state: 'visible' });
+    //fixtures have no document
+    await page.locator('.drawing-message').waitFor({ state: 'visible' });
 
     const results = await axeBuilder(page).analyze();
     expect(results.violations, formatViolations(results.violations)).toEqual([]);

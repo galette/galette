@@ -185,4 +185,20 @@ class MembersList extends GaletteTestCase
             '[MembersList] Value for property `selected` should be an array (string given)'
         );
     }
+
+    /**
+     * Test whether the list is filtered
+     */
+    public function testHasFilters(): void
+    {
+        $filters = new \Galette\Filters\MembersList($this->preferences);
+        $this->assertFalse($filters->hasFilters());
+
+        $filters->selected = [1, 2];
+        $filters->filter_str = '';
+        $this->assertFalse($filters->hasFilters());
+
+        $filters->filter_str = 'zzz';
+        $this->assertTrue($filters->hasFilters());
+    }
 }

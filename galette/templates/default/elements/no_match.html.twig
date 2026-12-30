@@ -1,0 +1,9 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+
+{# No result because of the filters: say so, and offer to clear them. "form" is the id of the form of the filters. #}
+{{ _T("Nothing matches these filters.") }}
+<button type="submit" form="{{ form }}" name="clear_filter" class="ui blue tertiary button">{{ _T("Clear filter") }}</button>

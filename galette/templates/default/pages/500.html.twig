@@ -8,7 +8,7 @@
 
 {% macro render_ex(exception) %}
     <div class="ui segment">
-        <h3>{{ _T("Details") }}</h3>
+        <h2 class="ui medium header">{{ _T("Details") }}</h2>
         <p>
             <strong>{{ _T("Type:") }}</strong>
             {{ get_class(exception) }}
@@ -34,7 +34,7 @@
     </div>
     {% if constant('class', exception) != 'Galette\\Exception\\PHPStartupException' %}
     <div class="ui segment error-trace">
-        <h3>{{ _T("Trace") }}</h3>
+        <h2 class="ui medium header">{{ _T("Trace") }}</h2>
         <pre>{{ exception.getTraceAsString() }}</pre>
     </div>
     {% endif %}
@@ -43,10 +43,18 @@
     {% endif %}
 {% endmacro %}
 
+{# the message below has the main title #}
+{% block page_heading %}
+    <a id="main-content" tabindex="-1"></a>
+{% endblock %}
+
 {% block content %}
-    <div class="ui red message">
-        <h2 class="ui center aligned header">{{ _T("Application error") }}</h2>
-    </div>
+    {% include 'elements/drawing_message.html.twig' with {
+        'whole_page': true,
+        'drawing': 'failure',
+        'title': _T("Application error"),
+        'action': {'url': url_for('slash'), 'icon': 'home', 'label': _T("Home")}
+    } only %}
 
     {% if login.isLogged() and login.isAdmin() or callstatic('\\Galette\\Core\\Galette', 'isDebugEnabled') %}
         {{ _self.render_ex(exception) }}

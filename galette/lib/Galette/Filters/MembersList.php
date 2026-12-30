@@ -93,6 +93,16 @@ class MembersList extends Pagination
     }
 
     /**
+     * Names of the fields the list can be filtered on
+     *
+     * @return array<string>
+     */
+    protected function getFilterFields(): array
+    {
+        return ['filter_str', 'field_filter', 'membership_filter', 'filter_account', 'email_filter', 'group_filter'];
+    }
+
+    /**
      * Reinit default parameters
      */
     public function reinit(): void

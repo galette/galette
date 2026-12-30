@@ -50,6 +50,15 @@
     }
 ] %}
 
+{# a mailing in progress is offered along with the list #}
+{% if history.getCount() == 0 and not history.filters.hasFilters() and not existing_mailing %}
+    {% set can_add = preferences.pref_mail_method != constant('Galette\\Core\\GaletteMail::METHOD_DISABLED') and can('mailing:send') %}
+    {% set empty_message = {
+        'title': _T("No mailing yet"),
+        'action': can_add ? {'url': url_for('mailing') ~ '?mailing_new=true', 'icon': 'plus', 'label': _T("Create new mailing")} : null
+    } %}
+{% endif %}
+
 {% block infoline %}
     {% set infoline = {
         'label': _Tn("%1$s entry", "%1$s entries", history.getCount())|format(history.getCount()),
@@ -87,7 +96,7 @@
 {% endblock %}
 
 {% block search %}
-    <form action="{{ url_for('mailings_filter') }}" method="post" class="ui form filters">
+    <form action="{{ url_for('mailings_filter') }}" method="post" id="mailings_filters" class="ui form filters">
         <div class="ui secondary yellow segment">
             <div class="two fields">
                 <div class="two fields">
@@ -258,7 +267,7 @@
             </td>
         </tr>
     {% else %}
-        <tr><td colspan="9" class="emptylist">{{ _T('No sent mailing has been stored in the database yet.') }}</td></tr>
+        <tr><td colspan="9" class="emptylist">{% if history.filters.hasFilters() %}{% include 'elements/no_match.html.twig' with {'form': 'mailings_filters'} only %}{% else %}{{ _T('No sent mailing has been stored in the database yet.') }}{% endif %}</td></tr>
     {% endfor %}
 {% endblock %}
 

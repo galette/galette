@@ -93,11 +93,11 @@ class TwigPotReferences extends TestCase
 
         $this->assertSame(
             <<<'POT'
-                #: ../lib/Galette/IO/CsvIn.php:164 ../templates/default/pages/saved_searches_list.html.twig:37
+                #: ../lib/Galette/IO/CsvIn.php:164 ../templates/default/pages/saved_searches_list.html.twig:44
                 msgid "ID"
                 msgstr ""
 
-                #: ../templates/default/pages/saved_searches_list.html.twig:40
+                #: ../templates/default/pages/saved_searches_list.html.twig:47
                 msgid "Creation date"
                 msgstr ""
 

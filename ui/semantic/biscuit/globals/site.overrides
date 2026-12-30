@@ -2789,3 +2789,8 @@ body .color-schemes {
     Telemetry
 ----------------*/
 @import (less) "telemetry.less";
+
+/*---------------
+    Drawings
+----------------*/
+@import (less) "drawings.less";

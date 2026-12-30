@@ -6,6 +6,13 @@
 
 {% extends 'elements/list.html.twig' %}
 
+{% if nb == 0 %}
+    {% set empty_message = {
+        'title': _T("No saved search yet"),
+        'text': _T("Searches are saved from the members list, or from the advanced search.")
+    } %}
+{% endif %}
+
 {% block infoline %}
     {% set infoline = {
         'label': _Tn("%1$s search", "%1$s searches", nb)|format(nb),

@@ -16,18 +16,13 @@
             </header>
             <main>
                 {% include 'elements/noscript.html.twig' %}
-                <div class="ui red message">
-                    <h1 class="ui center aligned header">{{ _T("Access denied") }}</h1>
-                </div>
-                <div class="ui basic fitted center aligned segment">
-                    <p class="ui large text">{{ _T("You don’t have permission to access this resource.") }}</p>
-                </div>
-                <div class="ui basic center aligned segment">
-                    <a href="{{ url_for('slash') }}" class="ui labeled icon primary button">
-                        <i class="home icon" aria-hidden="true"></i>
-                        {{ _T("Home") }}
-                    </a>
-                </div>
+                {% include 'elements/drawing_message.html.twig' with {
+                    'whole_page': true,
+                    'drawing': 'denied',
+                    'title': _T("Access denied"),
+                    'text': _T("You don’t have permission to access this resource."),
+                    'action': {'url': url_for('slash'), 'icon': 'home', 'label': _T("Home")}
+                } only %}
             </main>
         </div>
 

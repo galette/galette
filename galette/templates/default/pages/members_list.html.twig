@@ -460,7 +460,7 @@
                     {{ _self.draw_actions(member, login) }}
                     </tr>
 {% else %}
-                    <tr><td colspan="{{ galette_list|length + 1 }}" class="emptylist">{{ _T('No member') }}</td></tr>
+                    <tr><td colspan="{{ galette_list|length + 1 }}" class="emptylist">{% if not adv_filters|default(false) and filters.hasFilters() %}{% include 'elements/no_match.html.twig' with {'form': 'members_list_search_filter'} only %}{% else %}{{ _T('No member') }}{% endif %}</td></tr>
 {% endfor %}
 {% endblock %}
 

@@ -125,10 +125,19 @@ class DocumentsController extends GaletteRoutingTestCase
         $test_response = $this->app->handle($request);
         $this->expectOK($test_response);
         $body = (string)$test_response->getBody();
-        $this->assertStringContainsString(
-            '0 documents',
-            $body
-        );
+        $this->assertStringContainsString('No document yet', $body);
+        $this->assertStringNotContainsString('id="documents_filters"', $body);
+
+        //filters remain when they are the reason why nothing is displayed
+        $filter_request = $this->createRequest('documentsFilter', [], 'POST')
+            ->withParsedBody(['filename_filter' => 'does not exist']);
+        $this->app->handle($filter_request);
+        $body = (string)$this->app->handle($request)->getBody();
+        $this->assertStringContainsString('Nothing matches these filters.', $body);
+        $this->assertStringContainsString('id="documents_filters"', $body);
+        $this->app->handle($filter_request->withParsedBody(['clear_filter' => '']));
+        $body = (string)$this->app->handle($request)->getBody();
+        $this->assertStringContainsString('No document yet', $body);
 
         //create one document
         $document = $this->getDocumentInstance();

@@ -278,7 +278,7 @@ class DocumentsController extends CrudController
         }
 
         if (isset($post['type_filter'])) {
-            $filters->type_filter = $post['type_filter'] !== '' ? $post['type_filter'] : null;
+            $filters->type_filter = !in_array($post['type_filter'], ['', '0'], strict: true) ? $post['type_filter'] : null;
         }
 
         if (isset($post['visibility_filter']) && $post['visibility_filter'] !== 'none') {

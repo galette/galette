@@ -104,6 +104,13 @@
     </tr>
 {% endmacro %}
 
+{% if tree is empty %}
+    {% set empty_message = {
+        'title': permission_scope('group:read') == 'all' ? _T("No group yet") : _T("No group"),
+        'action': can('group:create') ? {'id': 'newgroup', 'icon': 'plus', 'label': _T("New group")} : null
+    } %}
+{% endif %}
+
 {% block search %}
     <div class="ui form">
         <div class="inline fields">

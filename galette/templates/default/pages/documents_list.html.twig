@@ -36,6 +36,15 @@
     }
 ] %}
 
+{% if nb == 0 and not filters.hasFilters() %}
+    {% set can_add = not is_public|default(false) and can('document:manage') %}
+    {% set empty_message = {
+        'title': _T("No document yet"),
+        'text': can_add ? _T("Rules, minutes of meetings, forms: add the first one.") : null,
+        'action': can_add ? {'url': url_for('addDocument'), 'icon': 'plus', 'label': _T("Add a document")} : null
+    } %}
+{% endif %}
+
 {% block infoline %}
     {% set infoline = {
         'label': _Tn("%1$s document", "%1$s documents", nb)|format(nb),
@@ -63,7 +72,7 @@
 {% endblock %}
 
 {% block search %}
-    <form action="{{ url_for('documentsFilter') }}" method="post" class="ui form filters">
+    <form action="{{ url_for('documentsFilter') }}" method="post" id="documents_filters" class="ui form filters">
         <div class="ui secondary yellow segment">
             <div class="four fields">
                 <div class="two fields">
@@ -160,6 +169,6 @@
             {% endif %}
         </tr>
     {% else %}
-        <tr><td colspan="{{ columns_count }}" class="emptylist">{{ _T("No document") }}</td></tr>
+        <tr><td colspan="{{ columns_count }}" class="emptylist">{% if filters.hasFilters() %}{% include 'elements/no_match.html.twig' with {'form': 'documents_filters'} only %}{% else %}{{ _T("No document") }}{% endif %}</td></tr>
     {% endfor %}
 {% endblock %}

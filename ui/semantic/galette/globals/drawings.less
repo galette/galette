@@ -1,0 +1,40 @@
+/*******************************
+           Drawings
+*******************************/
+/* Shared by all themes: imported at the end of their site.overrides.
+   Pages that have nothing else to show: errors, and lists nothing has been added to yet. */
+
+.drawing-message {
+  text-align: center;
+  &.ui.segment {
+    padding: 2.5em 1em;
+  }
+  & > img {
+    display: block;
+    width: 112px;
+    height: 112px;
+    margin: 0 auto 1em;
+  }
+  & > .ui.header {
+    margin: 0 0 .5em;
+  }
+  & > p {
+    margin: 0 0 1.5em;
+  }
+  /* the logo of the association is above */
+  &.whole-page {
+    margin: 40px 0 2em;
+    & > img {
+      width: 160px;
+      height: 160px;
+    }
+    & > p {
+      font-size: 1.15em;
+    }
+  }
+}
+@media only screen and (min-width: @tabletBreakpoint) {
+  .drawing-message.whole-page {
+    margin-top: 96px;
+  }
+}

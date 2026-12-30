@@ -150,6 +150,32 @@ abstract class Pagination
     }
 
     /**
+     * Names of the fields the list can be filtered on
+     *
+     * @return array<string>
+     */
+    protected function getFilterFields(): array
+    {
+        return [];
+    }
+
+    /**
+     * Is the list filtered? Order and number of records do not matter.
+     */
+    public function hasFilters(): bool
+    {
+        $default = clone $this;
+        $default->reinit();
+        foreach ($this->getFilterFields() as $field) {
+            //loose comparison: forms send strings, and an empty one is no filter
+            if ($this->__get($field) != $default->__get($field)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * Invert sort order
      */
     public function invertorder(): void

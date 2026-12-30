@@ -41,6 +41,16 @@ trait DatesFilterHelper
     }
 
     /**
+     * Names of the fields the list can be filtered on
+     *
+     * @return array<string>
+     */
+    protected function getFilterFields(): array
+    {
+        return array_diff($this->list_fields, ['selected']);
+    }
+
+    /**
      * Is a field one of the filter's own, or a computed one
      *
      * @param string $name Field name
