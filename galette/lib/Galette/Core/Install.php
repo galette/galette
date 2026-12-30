@@ -45,7 +45,6 @@ class Install
     public const int STEP_TYPE = 1;
     public const int STEP_DB = 2;
     public const int STEP_DB_CHECKS = 3;
-    public const int STEP_VERSION = 4; //only for update
     public const int STEP_DB_UPGRADE = 5;
     public const int STEP_DB_INSTALL = 6;
     public const int STEP_ADMIN = 7;
@@ -137,10 +136,6 @@ class Install
             case self::STEP_DB_CHECKS:
                 $step_title = _T("Database access and permissions");
                 $step_documentation = 'installation/galette.html#id1';
-                break;
-            case self::STEP_VERSION:
-                $step_title = _T("Previous version selection");
-                $step_documentation = 'installation/update.html#previous-version-selection';
                 break;
             case self::STEP_DB_UPGRADE:
                 $step_title = _T("Update result");
@@ -435,10 +430,10 @@ class Install
         ) {
             if ($this->step === self::STEP_DB_INSTALL) {
                 $this->step = self::STEP_DB_CHECKS;
+            } elseif ($this->step === self::STEP_DB_UPGRADE) {
+                $this->setInstalledVersion(version: null);
+                $this->step = self::STEP_DB_CHECKS;
             } else {
-                if ($this->step === self::STEP_DB_UPGRADE) {
-                    $this->setInstalledVersion(version: null);
-                }
                 $this->step -= 1;
             }
         } else {
@@ -706,22 +701,6 @@ class Install
     }
 
     /**
-     * Set step to version selection
-     */
-    public function atVersionSelection(): void
-    {
-        $this->step = self::STEP_VERSION;
-    }
-
-    /**
-     * Are we at version selection step?
-     */
-    public function isVersionSelectionStep(): bool
-    {
-        return $this->step === self::STEP_VERSION;
-    }
-
-    /**
      * Set step to database installation
      */
     public function atDbInstallStep(): void
@@ -926,7 +905,7 @@ class Install
             $version = $zdb->getDbVersion(check_table: true);
         } catch (\LogicException) {
             // no log: already logged by Db::getDbVersion()
-            return null;
+            return _T('The version of the database cannot be read: it cannot be updated. See the logs of Galette for details.');
         }
         if ((float)$version < (float)self::OLDEST_VERSION) {
             return sprintf(

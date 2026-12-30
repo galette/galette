@@ -62,7 +62,7 @@ if ($plan !== null) {
         <dl class="update-versions">
             <div>
                 <dt><?php echo _T("Installed version"); ?></dt>
-                <dd><?php echo $plan['from'] === null ? _T("Unknown") : '<bdi dir="ltr">' . htmlspecialchars($plan['from']) . '</bdi>'; ?></dd>
+                <dd><bdi dir="ltr"><?php echo htmlspecialchars((string)$plan['from']); ?></bdi></dd>
             </div>
             <i class="arrow <?php echo $direction; ?> icon" aria-hidden="true"></i>
             <div>
@@ -135,7 +135,7 @@ if ($ready) {
 if ($ready) {
     ?>
                 <input type="hidden" name="update_ok" value="1"/>
-                <button type="submit" class="ui right labeled primary icon button"><i class="angle double <?php echo $direction; ?> icon" aria-hidden="true"></i> <?php echo $plan !== null && $plan['from'] === null ? _T("Next step") : _T("Update"); ?></button>
+                <button type="submit" class="ui right labeled primary icon button"><i class="angle double <?php echo $direction; ?> icon" aria-hidden="true"></i> <?php echo _T("Update"); ?></button>
     <?php
 } elseif ($plan !== null && $plan['refusal'] === null && !$wizard->hasUpdates() && $requirements === null) {
     ?>
@@ -151,6 +151,6 @@ if ($ready) {
         </div>
     </form>
 <?php
-if ($ready && $plan !== null && $plan['from'] !== null) {
+if ($ready) {
     include __DIR__ . '/update_wait.php';
 }

@@ -16,14 +16,11 @@ use Galette\Util\Telemetry;
 use Psr\Container\ContainerInterface;
 use Throwable;
 
-use function Safe\preg_match;
-
 /**
  * Update from the web installer: what to do on each request, and what to show then
  *
  * Steps of the installer are:
  * - checks: what is to be updated, before anything is changed;
- * - version selection: only if the installed version is not known;
  * - database upgrade: Galette itself has been updated, or not; plugins are updated by another
  *   request, that starts with the code and the database of the new version;
  * - end: the result.
@@ -83,9 +80,6 @@ class UpdateWizard
     {
         if ($this->install->isCheckStep()) {
             return $this->prepare($errors) && isset($post['update_ok']) && $this->start();
-        }
-        if ($this->install->isVersionSelectionStep()) {
-            return isset($post['previous_version']) && $this->selectVersion($post['previous_version']);
         }
         if ($this->install->isDbUpgradeStep()) {
             return $this->continueUpdate($post);
@@ -267,24 +261,6 @@ class UpdateWizard
             //only plugins are to be updated
             return $this->updatePlugins();
         }
-        if ($this->plan['from'] === null) {
-            $this->install->atVersionSelection();
-            return true;
-        }
-        return $this->updateCore();
-    }
-
-    /**
-     * Start the update from the selected version
-     *
-     * @param mixed $version Selected version
-     */
-    private function selectVersion(mixed $version): bool
-    {
-        if (!is_string($version) || preg_match('/^\d+(\.\d+)?$/', $version) !== 1) {
-            return false;
-        }
-        $this->install->setInstalledVersion($version);
         return $this->updateCore();
     }
 
