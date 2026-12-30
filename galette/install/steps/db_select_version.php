@@ -53,7 +53,8 @@ if ($raw_current === GALETTE_DB_VERSION && !isset($_POST['force_select_version']
         <p class="ui red message"><?php echo _T("No update script found!"); ?></p>
         <?php
     } else {
-        if ($current !== false) {
+        //current version is not in the list, nothing is selected when already up to date
+        if ($current !== false && $raw_current !== GALETTE_DB_VERSION) {
             if ($current < 0.70) {
                 ?>
             <p class="ui orange message"><?php echo _T("Previous version is older than 0.7. <strong>Make sure you select the right version</strong>."); ?></p>
