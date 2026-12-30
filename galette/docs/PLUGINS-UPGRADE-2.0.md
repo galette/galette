@@ -262,6 +262,9 @@ the interfaces instead:
 Entries are now checked: one without a `label`, or with neither a `route` name
 nor `children`, throws an `\InvalidArgumentException`.
 
+Dashboard cards display a drawing, no longer an emoji: replace `icon` with `image`,
+the path of a square SVG file in the `webroot/` directory of the plugin.
+
 Move the settings pages of the plugin to the `configuration` menu, the menu of
 the plugin being best kept for what it manages. See
 [Settings in the configuration menu](@ref plugins_settings_menu).

@@ -549,7 +549,7 @@ class Plugins extends GaletteTestCase
     public function testGetProviders(): void
     {
         $this->assertSame(
-            [\GaletteTest1Plugin\PluginGalettePlugin1::class],
+            ['plugin-test1' => \GaletteTest1Plugin\PluginGalettePlugin1::class],
             array_map(
                 fn(object $plugin): string => $plugin::class,
                 $this->plugins->getProviders(\Galette\Core\Plugins\PermissionsProviderInterface::class)

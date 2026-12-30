@@ -7,8 +7,14 @@
     flex-direction: column;
     align-items: center;
 
-    em {
-        margin-bottom: 1rem;
+    > img {
+        width: 3em;
+        height: 3em;
+        margin: 0 0 1rem;
+
+        + .content {
+            padding: 0;
+        }
     }
 }
 

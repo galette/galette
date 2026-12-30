@@ -263,7 +263,7 @@ public function getDashboards(): array
             'label' => _T('My Feature', 'myplugin'),
             'title' => _T('Access my feature', 'myplugin'),
             'route' => ['name' => 'myplugin_list'],
-            'icon'  => 'star',
+            'image' => 'images/myplugin.svg',
         ],
     ];
 }
@@ -273,6 +273,10 @@ public function getMyDashboards(): array
     return [];  // Entries of the "My information" section
 }
 ```
+
+Since Galette 2.0.0, `image` replaces `icon`, the name of an emoji, which is no longer
+displayed: it is a square drawing, preferably SVG, from the `webroot/` directory of the
+plugin. A default one is used if the file is missing. A light outline is added in dark mode.
 
 ### MemberActionProviderInterface
 

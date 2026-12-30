@@ -22,19 +22,21 @@ final readonly class MenuEntry
     /**
      * Constructor
      *
-     * @param string           $label      Label
-     * @param RouteTarget|null $route      Route the entry leads to; null when it has children
-     * @param string|null      $title      Longer description
-     * @param string|null      $icon       Icon name
-     * @param int|null         $badge      Count displayed on the entry
-     * @param list<MenuEntry>  $children   Children entries
-     * @param string|null      $extraClass Additional CSS class
-     * @param list<string>     $keywords   Other words the menu search finds the entry with;
-     *                                     never displayed
-     * @param list<MenuEntry>  $shortcuts  Entries the menu search finds, but the menu
-     *                                     does not display (a tab of the page, for example)
-     * @param bool             $isPosted   Whether the route is posted, for an action that changes
-     *                                     something; only for member actions
+     * @param string                  $label      Label
+     * @param RouteTarget|null        $route      Route the entry leads to; null when it has children
+     * @param string|null             $title      Longer description
+     * @param string|null             $icon       Icon name
+     * @param int|null                $badge      Count displayed on the entry
+     * @param list<MenuEntry>         $children   Children entries
+     * @param string|null             $extraClass Additional CSS class
+     * @param list<string>            $keywords   Other words the menu search finds the entry with;
+     *                                            never displayed
+     * @param list<MenuEntry>         $shortcuts  Entries the menu search finds, but the menu
+     *                                            does not display (a tab of the page, for example)
+     * @param bool                    $isPosted   Whether the route is posted, for an action that changes
+     *                                            something; only for member actions
+     * @param RouteTarget|string|null $image      Drawing of a dashboard card: a path in the images
+     *                                            of the theme, or a route
      */
     public function __construct(
         public string $label,
@@ -46,7 +48,8 @@ final readonly class MenuEntry
         public ?string $extraClass = null,
         public array $keywords = [],
         public array $shortcuts = [],
-        public bool $isPosted = false
+        public bool $isPosted = false,
+        public RouteTarget|string|null $image = null
     ) {
         if ($route === null && $children === []) {
             throw new \InvalidArgumentException(sprintf('Navigation entry "%s" leads nowhere', $label));
@@ -84,7 +87,10 @@ final readonly class MenuEntry
             extraClass: self::stringOrNull($data['extra_class'] ?? null),
             keywords: $keywords,
             shortcuts: self::listFromArray(is_array($data['shortcuts'] ?? null) ? $data['shortcuts'] : []),
-            isPosted: strtolower(self::stringOrNull($data['method'] ?? null) ?? '') === 'post'
+            isPosted: strtolower(self::stringOrNull($data['method'] ?? null) ?? '') === 'post',
+            image: is_array($data['image'] ?? null)
+                ? RouteTarget::fromArray($data['image'])
+                : self::stringOrNull($data['image'] ?? null)
         );
     }
 
@@ -132,7 +138,8 @@ final readonly class MenuEntry
             extraClass: $this->extraClass,
             keywords: $keyword === null ? $this->keywords : [...$this->keywords, $keyword],
             shortcuts: $this->shortcuts,
-            isPosted: $this->isPosted
+            isPosted: $this->isPosted,
+            image: $this->image
         );
     }
 

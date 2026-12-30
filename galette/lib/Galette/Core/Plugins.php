@@ -1566,7 +1566,7 @@ class Plugins
      *
      * @param class-string<T> $interface Interface, one of Plugins\*ProviderInterface
      *
-     * @return list<GalettePlugin&T>
+     * @return array<string, GalettePlugin&T> Descriptors, indexed by module ID
      */
     public function getProviders(string $interface): array
     {
@@ -1574,7 +1574,7 @@ class Plugins
         foreach (array_keys($this->getActiveModules()) as $module_id) {
             $plugin = $this->getPlugin($module_id);
             if ($plugin instanceof $interface && $plugin->isInstalled()) {
-                $providers[] = $plugin;
+                $providers[$module_id] = $plugin;
             }
         }
         return $providers;

@@ -90,7 +90,7 @@ class DashboardsTest extends GaletteTestCase
             array_map(fn(\Galette\Navigation\MenuEntry $entry): ?string => $entry->route?->name, $dashboards)
         );
         $this->assertSame(['type' => 'transactions'], $dashboards[4]->route?->args);
-        $this->assertSame('control_knobs', $dashboards[7]->icon);
+        $this->assertSame('icons/settings.svg', $dashboards[7]->image);
         $this->assertNull($dashboards[8]->badge);
         $this->assertCount(0, $mydashboards);
 
@@ -227,5 +227,42 @@ class DashboardsTest extends GaletteTestCase
             ['Members', 'Groups', 'Mailings', 'Contributions', 'Transactions', 'Reminders'],
             array_column($dashboards, 'label')
         );
+    }
+
+    /**
+     * Test images of plugins entries: files of their webroot, a default drawing as a fallback
+     */
+    public function testPluginImages(): void
+    {
+        $plugin = new class extends \Galette\Core\GalettePlugin implements \Galette\Core\Plugins\DashboardProviderInterface {
+            /**
+             * @return array<int, array<string, mixed>>
+             */
+            public function getDashboards(): array
+            {
+                $entry = ['label' => 'Test', 'route' => ['name' => 'plugins'], 'icon' => 'star'];
+                return [
+                    $entry + ['image' => basename(__FILE__)],
+                    $entry + ['image' => 'missing.svg'],
+                    $entry
+                ];
+            }
+
+            /**
+             * @return array<int, array<string, mixed>>
+             */
+            public function getMyDashboards(): array
+            {
+                return array_slice($this->getDashboards(), 0, 1);
+            }
+        };
+        $this->plugins = $this->createStub(\Galette\Core\Plugins::class);
+        $this->plugins->method('getProviders')->willReturn(['plugin-test' => $plugin]);
+        $this->plugins->method('getWebrootPath')->willReturn(__DIR__);
+
+        $image = new \Galette\Navigation\RouteTarget('plugin_res', ['plugin' => 'plugin-test', 'path' => basename(__FILE__)]);
+        $entries = $this->dashboards()->getEntries();
+        $this->assertEquals([$image, 'icons/slice.svg', 'icons/slice.svg'], array_column($entries, 'image'));
+        $this->assertEquals([$image], array_column($this->dashboards()->getMyEntries(), 'image'));
     }
 }

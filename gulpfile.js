@@ -56,6 +56,7 @@ const paths = {
     css: './ui/css/**/*.css',
     js: './ui/js/*.js',
     favicon:'./ui/images/favicon.png',
+    icons: './ui/images/icons/*.svg',
     preview: './ui/images/preview.svg',
     logo: './ui/images/galette.webp',
     halloween_logo: './ui/images/galette_halloween.webp',
@@ -176,6 +177,10 @@ function galette() {
     .pipe(gulp.dest(paths.assets.theme.images))
     .pipe(browserSync.stream());
 
+  const icons = gulp.src(paths.src.icons)
+    .pipe(gulp.dest(paths.assets.theme.images + 'icons/'))
+    .pipe(browserSync.stream());
+
   const logo = gulp.src(paths.src.logo, {encoding: false})
     .pipe(gulp.dest(paths.assets.theme.images))
     .pipe(browserSync.stream());
@@ -200,7 +205,7 @@ function galette() {
     .pipe(gulp.dest(paths.assets.theme.images))
     .pipe(browserSync.stream());
 
-  return merge(favicon, logo, halloween_logo, xmas_logo, photo, preview, telemetry);
+  return merge(favicon, icons, logo, halloween_logo, xmas_logo, photo, preview, telemetry);
 }
 
 function clean() {

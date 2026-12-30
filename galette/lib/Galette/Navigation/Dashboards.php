@@ -59,19 +59,19 @@ class Dashboards
                     label: _T("My information"),
                     route: new RouteTarget('me'),
                     title: _T("View my member card"),
-                    icon: 'bust_in_silhouette'
+                    image: 'icons/member.svg'
                 ),
                 new MenuEntry(
                     label: _T("My contributions"),
                     route: new RouteTarget('myContributions', ['type' => 'contributions']),
                     title: _T("View and filter all my contributions"),
-                    icon: 'receipt'
+                    image: 'icons/contributions.svg'
                 ),
                 new MenuEntry(
                     label: _T("My transactions"),
                     route: new RouteTarget('myContributions', ['type' => 'transactions']),
                     title: _T("View and filter all my transactions"),
-                    icon: 'book'
+                    image: 'icons/transactions.svg'
                 )
             ];
 
@@ -80,13 +80,13 @@ class Dashboards
                     label: _T("My localization"),
                     route: new RouteTarget('mapsLocalizeMe'),
                     title: _T('Set my position on the members map'),
-                    icon: 'round_pushpin'
+                    image: 'icons/maps.svg'
                 );
             }
         }
 
-        foreach ($this->plugins->getProviders(Plugins\DashboardProviderInterface::class) as $plugin) {
-            array_push($dashboards, ...MenuEntry::listFromArray($plugin->getMyDashboards()));
+        foreach ($this->plugins->getProviders(Plugins\DashboardProviderInterface::class) as $id => $plugin) {
+            array_push($dashboards, ...$this->getPluginEntries($id, $plugin->getMyDashboards()));
         }
 
         return $dashboards;
@@ -106,7 +106,7 @@ class Dashboards
                 label: _T("Members"),
                 route: new RouteTarget('members'),
                 title: _T("View, search into and filter member's list"),
-                icon: 'card_box'
+                image: 'icons/users.svg'
             );
         }
 
@@ -115,7 +115,7 @@ class Dashboards
                 label: _T("Groups"),
                 route: new RouteTarget('groups'),
                 title: _T("View and manage groups"),
-                icon: 'busts_in_silhouette'
+                image: 'icons/groups.svg'
             );
         }
 
@@ -124,7 +124,7 @@ class Dashboards
                 label: _T("Mailings"),
                 route: new RouteTarget('mailings'),
                 title: _T("Manage mailings that has been sent"),
-                icon: 'postbox'
+                image: 'icons/mail.svg'
             );
         }
 
@@ -133,7 +133,7 @@ class Dashboards
                 label: _T("Contributions"),
                 route: new RouteTarget('contributions', ['type' => 'contributions']),
                 title: _T("View and filter contributions"),
-                icon: 'receipt'
+                image: 'icons/contributions.svg'
             );
         }
 
@@ -142,7 +142,7 @@ class Dashboards
                 label: _T("Transactions"),
                 route: new RouteTarget('contributions', ['type' => 'transactions']),
                 title: _T("View and filter transactions"),
-                icon: 'book'
+                image: 'icons/transactions.svg'
             );
         }
 
@@ -151,7 +151,7 @@ class Dashboards
                 label: _T("Reminders"),
                 route: new RouteTarget('reminders'),
                 title: _T("Send reminders to late members"),
-                icon: 'bell'
+                image: 'icons/reminders.svg'
             );
         }
 
@@ -162,7 +162,7 @@ class Dashboards
                 label: _T("Documents"),
                 route: new RouteTarget('documentsPublicList'),
                 title: _T("View documents related to your association"),
-                icon: 'dividers'
+                image: 'icons/documents.svg'
             );
         }
 
@@ -171,7 +171,7 @@ class Dashboards
                 label: _T("Settings"),
                 route: new RouteTarget('preferences'),
                 title: _T("Set applications preferences (address, website, member's cards configuration, ...)"),
-                icon: 'control_knobs'
+                image: 'icons/settings.svg'
             );
         }
 
@@ -186,15 +186,41 @@ class Dashboards
                         _Tn('%1$d plugin has a new release available', '%1$d plugins have a new release available', $plugins_updates),
                         $plugins_updates
                     ) : _T("Information about available plugins"),
-                icon: 'package',
+                image: 'icons/plugin.svg',
                 badge: $plugins_updates > 0 ? $plugins_updates : null
             );
         }
 
-        foreach ($this->plugins->getProviders(Plugins\DashboardProviderInterface::class) as $plugin) {
-            array_push($dashboards, ...MenuEntry::listFromArray($plugin->getDashboards()));
+        foreach ($this->plugins->getProviders(Plugins\DashboardProviderInterface::class) as $id => $plugin) {
+            array_push($dashboards, ...$this->getPluginEntries($id, $plugin->getDashboards()));
         }
 
         return $dashboards;
+    }
+
+    /**
+     * Get entries of a plugin
+     *
+     * An image is a file of the plugin webroot; a default drawing is used when it is missing.
+     *
+     * @param string       $id      Module ID
+     * @param array<mixed> $entries Entries, as the plugin provides them
+     *
+     * @return list<MenuEntry>
+     */
+    private function getPluginEntries(string $id, array $entries): array
+    {
+        foreach ($entries as &$entry) {
+            if (!is_array($entry)) {
+                continue;
+            }
+            $image = $entry['image'] ?? null;
+            $entry['image'] = is_string($image) && is_file($this->plugins->getWebrootPath($id) . '/' . $image)
+                ? ['name' => 'plugin_res', 'args' => ['plugin' => $id, 'path' => $image]]
+                : 'icons/slice.svg';
+        }
+        unset($entry);
+
+        return MenuEntry::listFromArray($entries);
     }
 }

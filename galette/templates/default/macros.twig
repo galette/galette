@@ -138,7 +138,7 @@
     </div>
 {% endmacro %}
 
-{% macro dashboardCard(label, title, route, icon, badge) %}
+{% macro dashboardCard(label, title, route, image, badge) %}
     <a class="ui card" href="{{ url_for(route.name, route.args|default([])) }}"{% if title %} title="{{ title }}"{% endif %}>
         {% if badge %}
             <span class="floating ui orange label" aria-hidden="true">{{ badge }}</span>
@@ -146,7 +146,7 @@
         {% endif %}
         <div class="content">
             <div class="ui header">
-                <em data-emoji="{{ icon }}" class="medium" aria-hidden="true"></em>
+                <img src="{{ image.name is defined ? url_for(image.name, image.args) : base_path() ~ '/' ~ theme_asset('images/' ~ image) }}" alt="" />
                 <div class="content">
                     {{ label }}
                 </div>

@@ -186,3 +186,8 @@ each(@darkTextOn, {
     color: #19191a;
   }
 });
+
+/* Drawings of the dashboard: their black strokes need a light outline */
+#main-activities .ui.card .ui.header > img {
+  filter: drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff);
+}
