@@ -338,10 +338,26 @@ class Mailing extends GaletteMail
     {
         $m = [];
         foreach ($this->mrecipients as $recipient) {
-            $m[$recipient->email] = $recipient->name;
+            foreach ($recipient->getValidEmails() as $email) {
+                $m[$email] = $recipient->name;
+            }
         }
         parent::setRecipients($m);
         return parent::send();
+    }
+
+    /**
+     * Count the addresses the mailing is sent to: a member may be reached at several, or share one
+     */
+    public function countAddresses(): int
+    {
+        $addresses = [];
+        foreach ($this->mrecipients as $recipient) {
+            foreach ($recipient->getValidEmails() as $email) {
+                $addresses[$email] = true;
+            }
+        }
+        return count($addresses);
     }
 
     /**
@@ -368,7 +384,9 @@ class Mailing extends GaletteMail
                 if (!in_array($recipient, $this->mrecipients)) {
                     $this->mrecipients[] = $recipient;
                 }
-                $m[$recipient->email] = $recipient->name;
+                foreach ($recipient->getValidEmails() as $email) {
+                    $m[$email] = $recipient->name;
+                }
             } elseif (!in_array($recipient, $this->unreachables)) {
                 $this->unreachables[] = $recipient;
             }

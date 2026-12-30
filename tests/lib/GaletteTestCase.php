@@ -439,6 +439,26 @@ abstract class GaletteTestCase extends BaseGaletteTestCase
     }
 
     /**
+     * Create a member without email nor postal address, attached to member one, then to member two
+     *
+     * @param bool                 $first_readonly Whether member one can only see its child
+     * @param array<string, mixed> $data           Data to add
+     */
+    protected function createChildOfBoth(bool $first_readonly = false, array $data = []): \Galette\Entity\Adherent
+    {
+        $one = self::notNull($this->getMemberOne()->id);
+        $two = self::notNull($this->getMemberTwo()->id);
+
+        return $this->createMember($data + [
+            'nom_adh'           => 'Doe',
+            'prenom_adh'        => 'Johny',
+            'parents'           => [$one, $two],
+            'parents_rights'    => [$one => $first_readonly ? '0' : '1'],
+            'fingerprint'       => 'FAKER' . $this->seed
+        ]);
+    }
+
+    /**
      * Get member one
      */
     protected function getMemberOne(): \Galette\Entity\Adherent

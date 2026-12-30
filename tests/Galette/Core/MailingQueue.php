@@ -472,7 +472,9 @@ class MailingQueue extends GaletteTestCase
                 'status'          => \Galette\Core\MailingQueue::STATUS_PENDING,
                 'attempts'        => 0,
                 'scheduled_at'    => date('Y-m-d H:i:s'),
+                //one key per member, type and address
                 'dedup_key'       => 'reminder-' . $adh->id . '-' . \Galette\Entity\Reminder::LATE
+                    . '-' . hash('xxh128', mb_strtolower($adh->getEmail()))
             ]
         );
 
@@ -984,5 +986,139 @@ class MailingQueue extends GaletteTestCase
         $this->assertSame(\Galette\Core\MailingQueue::STATUS_SENT, $rows[0]['status']);
         $this->assertSame(\Galette\Core\MailingQueue::STATUS_FAILED, $rows[1]['status']);
         $this->assertStringContainsString($adh2->getEmail(), (string)$rows[1]['error']);
+    }
+
+    /**
+     * Test a member without email address is reminded through each of its parents
+     */
+    public function testRemindersToParents(): void
+    {
+        $this->logSuperAdmin();
+        $this->recordMails();
+        $mail_method = $this->preferences->pref_mail_method;
+        $this->preferences->pref_mail_method = GaletteMail::METHOD_PHPMAIL;
+
+        $cid = self::notNull($this->createChildOfBoth()->id);
+        $first = $this->getMemberOne();
+        $second = $this->getMemberTwo();
+        $load = fn(): \Galette\Entity\Adherent => $this->container->make(\Galette\Entity\Adherent::class, ['args' => $cid]);
+
+        //sent right away: a message per parent, each with its own address
+        $texts = $this->container->make(\Galette\Entity\Texts::class);
+        $reminder = $this->buildReminder(\Galette\Entity\Reminder::LATE, $load());
+        $this->assertTrue($reminder->send($texts, $this->history));
+        $mails = $this->getRecordedMails();
+        $this->assertCount(2, $mails);
+        $this->assertSame([$first->email], $mails[0]['recipients']);
+        $this->assertSame([$second->email], $mails[1]['recipients']);
+        $this->assertStringContainsString((string)$first->email, $reminder->getMessage());
+        $this->assertStringContainsString((string)$second->email, $reminder->getMessage());
+
+        //queued: a row per address, none of them twice
+        $queue = $this->container->make(\Galette\Core\MailingQueue::class);
+        $reminders = [$this->buildReminder(\Galette\Entity\Reminder::IMPENDING, $load())];
+        $this->assertSame(2, $queue->enqueueReminders($reminders));
+        $this->assertSame(0, $queue->enqueueReminders($reminders));
+
+        $select = $this->zdb->select(\Galette\Core\MailingQueue::TABLE);
+        $select->columns(['recipient_id', 'recipient_email'])->order('mailing_queue_id ASC');
+        $rows = [];
+        foreach ($this->zdb->execute($select) as $row) {
+            $rows[] = [(int)$row->recipient_id, $row->recipient_email];
+        }
+        $this->assertSame([[$cid, $first->email], [$cid, $second->email]], $rows);
+
+        //the second parent is not written to anymore: its row cannot be sent, the other one still is
+        $delete = $this->zdb->delete(\Galette\Entity\Adherent::PARENTS_TABLE);
+        $delete->where(['id_adh' => $cid, 'id_parent' => $second->id]);
+        $this->zdb->execute($delete);
+        $third = $this->createMember([
+            'nom_adh'       => 'Doe',
+            'prenom_adh'    => 'Jane',
+            'email_adh'     => 'jane.doe' . $this->seed . '@example.com',
+            'login_adh'     => 'jane.doe' . $this->seed,
+            'fingerprint'   => 'FAKER' . $this->seed
+        ]);
+        $insert = $this->zdb->insert(\Galette\Entity\Adherent::PARENTS_TABLE);
+        $insert->values(['id_adh' => $cid, 'id_parent' => $third->id, 'can_edit' => true, 'creation_date' => date('Y-m-d H:i:s')]);
+        $this->zdb->execute($insert);
+
+        $kind = \Galette\Core\MailingQueue::KIND_REMINDER;
+        do {
+            $progress = $queue->processBatch(only_mailing_id: null, kind: $kind);
+        } while (!$progress['done']);
+        $this->preferences->pref_mail_method = $mail_method;
+
+        $mails = $this->getRecordedMails();
+        $this->assertCount(3, $mails);
+        $this->assertSame([$first->email], $mails[2]['recipients']);
+        $this->assertSame(
+            [
+                ['status' => \Galette\Core\MailingQueue::STATUS_SENT, 'error' => null],
+                ['status' => \Galette\Core\MailingQueue::STATUS_FAILED, 'error' => 'Address is not used for this member anymore']
+            ],
+            $this->getQueueRows()
+        );
+    }
+
+    /**
+     * Test a mailing reaches a member without email address through each of its parents
+     */
+    public function testMailingToParents(): void
+    {
+        $this->logSuperAdmin();
+        $this->recordMails();
+        $mail_method = $this->preferences->pref_mail_method;
+        $this->preferences->pref_mail_method = GaletteMail::METHOD_PHPMAIL;
+
+        $cid = self::notNull($this->createChildOfBoth()->id);
+        $first = $this->getMemberOne();
+        $second = $this->getMemberTwo();
+        $child = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $cid]);
+
+        //a single recipient, with two addresses
+        $mailing = $this->container->make(\Galette\Core\Mailing::class, ['members' => [$child]]);
+        $this->assertCount(1, $mailing->recipients);
+        $this->assertCount(0, $mailing->unreachables);
+        $this->assertSame([$first->email, $second->email], $mailing->recipients[0]->getValidEmails());
+        $this->assertSame($first->email, $mailing->recipients[0]->email);
+        $this->assertSame(2, $mailing->countAddresses());
+
+        //members that share an address get one message
+        $mailing->setRecipients([$child, $first]);
+        $this->assertCount(2, $mailing->recipients);
+        $this->assertSame(2, $mailing->countAddresses());
+
+        //a queue row per address
+        $mailing->setRecipients([$child]);
+        $mailing->subject = 'Mailing to parents';
+        $mailing->message = 'Hello!';
+        $history = new \Galette\Core\MailingHistory(
+            zdb: $this->zdb,
+            login: $this->login,
+            preferences: $this->preferences,
+            filters: null,
+            mailing: $mailing
+        );
+        $this->assertTrue($history->storeMailing(sent: false));
+        $mailing_id = (int)$mailing->id;
+
+        $queue = $this->container->make(\Galette\Core\MailingQueue::class);
+        $this->assertSame(2, $queue->enqueue($mailing_id, $mailing->recipients));
+        do {
+            $progress = $queue->processBatch($mailing_id);
+        } while (!$progress['done']);
+        $this->preferences->pref_mail_method = $mail_method;
+
+        //parents are hidden recipients, as any member a mailing is sent to
+        $mails = $this->getRecordedMails();
+        $this->assertSame(2, array_sum(array_column($mails, 'bcc')));
+        $recipients = array_merge(...array_column($mails, 'recipients'));
+        $this->assertContains($first->email, $recipients);
+        $this->assertContains($second->email, $recipients);
+        $this->assertSame(
+            [\Galette\Core\MailingQueue::STATUS_SENT, \Galette\Core\MailingQueue::STATUS_SENT],
+            array_column($this->getQueueRows(), 'status')
+        );
     }
 }

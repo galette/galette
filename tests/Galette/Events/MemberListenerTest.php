@@ -365,4 +365,54 @@ class MemberListenerTest extends GaletteTestCase
             $this->getFlashMessages()['warning_detected'] ?? []
         );
     }
+
+    /**
+     * A member without email address is written to through its parents
+     */
+    public function testMemberEmailsToParents(): void
+    {
+        $this->logSuperAdmin();
+        $cid = self::notNull($this->createChildOfBoth(first_readonly: true, data: ['login_adh' => 'johny' . $this->seed])->id);
+        $first = $this->getMemberOne();
+        $second = $this->getMemberTwo();
+        $child = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $cid]);
+        $listener = $this->getListener();
+
+        //the new account comes with a link to set its password: only for the parent that can change the member
+        $child->setSendmail();
+        $listener->memberAdded($child);
+        $sent = $listener->getSentMessages();
+        $this->assertCount(1, $sent);
+        $this->assertSame([$second->email], $sent[0]['recipients']);
+        $this->assertStringContainsString('Your identifiers', $sent[0]['subject']);
+        $this->assertContains(
+            "New account email sent to '" . $child->sname . ' (' . $second->email . ")'.",
+            $this->getHistoryActions()
+        );
+
+        //both parents are told the account has been changed, each in its own message
+        $listener = $this->getListener();
+        $listener->memberEdited($child);
+        $sent = $listener->getSentMessages();
+        $this->assertCount(2, $sent);
+        $this->assertSame([$first->email], $sent[0]['recipients']);
+        $this->assertSame([$second->email], $sent[1]['recipients']);
+        $actions = $this->getHistoryActions();
+        $this->assertContains("Account modification email sent to '" . $child->sname . ' (' . $first->email . ")'.", $actions);
+        $this->assertContains("Account modification email sent to '" . $child->sname . ' (' . $second->email . ")'.", $actions);
+
+        //nobody to write to when no parent can change the member
+        $update = $this->zdb->update(\Galette\Entity\Adherent::PARENTS_TABLE);
+        $update->set(['can_edit' => false])->where(['id_adh' => $cid]);
+        $this->zdb->execute($update);
+        $child = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $cid]);
+        $child->setSendmail();
+        $listener = $this->getListener();
+        $listener->memberAdded($child);
+        $this->assertCount(0, $listener->getSentMessages());
+        $this->assertContains(
+            "- You can't send a confirmation by email if the member hasn't got an address!",
+            $this->getFlashMessages()['error_detected'] ?? []
+        );
+    }
 }

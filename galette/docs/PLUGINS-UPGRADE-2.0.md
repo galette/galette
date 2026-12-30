@@ -375,6 +375,40 @@ new Permission(
 )
 ```
 
+A member without email address is written to through all its parents. A
+message sent to a member goes to each address `getEmails()` returns, one message
+per address: `getEmail()` only gives the first one.
+
+```php
+// Before
+$mail->setRecipients([$member->getEmail() => $member->sname]);
+$mail->send();
+
+// After
+foreach ($member->getEmailRecipients() as $email => $parent_id) {
+    // contact details the member does not have are the ones of that parent
+    $member->setContactParent($parent_id);
+    $mail = $this->factory->make(GaletteMail::class);
+    $mail->setRecipients([$email => $member->sname]);
+    // ...
+    $mail->send();
+}
+$member->setContactParent(null);
+```
+
+Pass `editors: true` to both methods when the message gives access to the
+account of the member, as a link to set a password does: parents who can only
+see their child are then left out. `getPostalAddresses()` does the same for
+postal mail.
+
+`getEmail()`, `getAddress()`, `getZipcode()`, `getTown()`, `getRegion()` and
+`getCountry()` still give a single value: the one of the parent attached first
+that has any. A parent who is logged in only gets their own contact details
+this way, never the ones of another parent, unless they manage the member.
+
+`Galette\Core\MailingRecipient` has an `emails` property, and `getEmails()` and
+`getValidEmails()` methods: `email` is the first address only.
+
 ## Pictures
 
 Pictures are no longer stored in the database: the file on disk is the only

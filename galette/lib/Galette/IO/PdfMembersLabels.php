@@ -103,7 +103,12 @@ class PdfMembersLabels extends Pdf
         $this->line_height_ratio = 1.35;
 
         $nb_etiq = 0;
+        $labels = [];
         foreach ($members as $member) {
+            array_push($labels, ...$this->getLabels($member));
+        }
+
+        foreach ($labels as $lines) {
             // Detect page breaks
             $colsrows = $this->preferences->pref_etiq_cols
                 * $this->preferences->pref_etiq_rows;
@@ -129,7 +134,6 @@ class PdfMembersLabels extends Pdf
                 $this->rect(x: $x, y: $y, w: $this->lw, h: $this->lh);
             }
 
-            $lines = $this->getLabelLines($member);
             $this->setFont('', $this->getLabelFontSize($lines));
 
             // Print full address
@@ -183,25 +187,55 @@ class PdfMembersLabels extends Pdf
     }
 
     /**
-     * Get lines to print on a member label, with the fields current user can see
+     * Get labels to print for a member: one per postal address
+     *
+     * A member without address is written to at the ones of its parents.
      *
      * @param Adherent $member Member
      *
+     * @return non-empty-list<array<string, string>> Lines of each label
+     */
+    public function getLabels(Adherent $member): array
+    {
+        $addresses = $member->getPostalAddresses();
+        if ($addresses === []) {
+            return [$this->getLabelLines($member)];
+        }
+        return array_map(
+            fn(array $address): array => $this->getLabelLines($member, $address),
+            $addresses
+        );
+    }
+
+    /**
+     * Get lines to print on a member label, with the fields current user can see
+     *
+     * @param Adherent                                                                                $member  Member
+     * @param ?array{address: string, zipcode: string, town: string, region: string, country: string} $address Postal address to print,
+     *                                                                                                         the one of the member when null
+     *
      * @return array<string, string>
      */
-    public function getLabelLines(Adherent $member): array
+    public function getLabelLines(Adherent $member, ?array $address = null): array
     {
+        $address ??= [
+            'address' => (string)$member->address,
+            'zipcode' => (string)$member->zipcode,
+            'town'    => (string)$member->town,
+            'region'  => (string)$member->region,
+            'country' => (string)$member->country
+        ];
         $lines = ['name' => $member->sfullname];
         if ($member->isCompany() && $member->canShowField('societe_adh')) {
             $lines['company'] = trim($member->company_name);
         }
         if ($member->canShowField('adresse_adh')) {
-            foreach (explode(PHP_EOL, (string)$member->address) as $i => $address_line) {
+            foreach (explode(PHP_EOL, $address['address']) as $i => $address_line) {
                 $lines['address_' . $i] = $address_line;
             }
         }
         $town = array_filter(
-            ['cp_adh' => $member->zipcode, 'ville_adh' => $member->town],
+            ['cp_adh' => $address['zipcode'], 'ville_adh' => $address['town']],
             fn(string $field): bool => $member->canShowField($field),
             ARRAY_FILTER_USE_KEY
         );
@@ -209,7 +243,7 @@ class PdfMembersLabels extends Pdf
             $lines['town'] = implode(' ', $town);
         }
         if ($member->canShowField('pays_adh')) {
-            $lines['country'] = (string)$member->country;
+            $lines['country'] = $address['country'];
         }
         return $lines;
     }

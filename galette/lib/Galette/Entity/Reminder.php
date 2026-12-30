@@ -45,6 +45,8 @@ class Reminder
     private string $date;
     private bool $success = false;
     private bool $quota_managed = false;
+    /** The only address to send to; every address of the member when null */
+    private ?string $only_email = null;
     private bool $nomail;
     private string $comment;
     private string $msg;
@@ -169,7 +171,40 @@ class Reminder
     }
 
     /**
+     * Send the reminder to one address only
+     *
+     * Set by the mailing queue, which holds one row per address.
+     *
+     * @param ?string $email Email address, null for every address of the member
+     */
+    public function setOnlyEmail(?string $email): self
+    {
+        $this->only_email = $email;
+        return $this;
+    }
+
+    /**
+     * Get addresses the reminder is sent to, with the parent each one belongs to
+     *
+     * @return array<string, ?int> Parent identifier by email address, null for the address of the member
+     */
+    private function getRecipients(): array
+    {
+        $recipients = $this->dest->getEmailRecipients();
+        if ($this->only_email === null) {
+            return $recipients;
+        }
+        return array_filter(
+            $recipients,
+            fn(string $email): bool => mb_strtolower($email) === mb_strtolower((string)$this->only_email),
+            ARRAY_FILTER_USE_KEY
+        );
+    }
+
+    /**
      * Send the reminder
+     *
+     * A member without email address is reminded through its parents: each of them gets its own message.
      *
      * @param Texts   $texts Text object
      * @param History $hist  History
@@ -186,53 +221,30 @@ class Reminder
             $days_remaining = $this->dest->days_remaining;
         }
 
-        if ($this->hasMail()) {
-            $texts->setMember($this->dest)
-                ->setNoContribution();
+        $recipients = $this->hasMail() ? $this->getRecipients() : [];
+        if ($recipients !== []) {
+            $this->success = true;
+            $messages = [];
+            foreach ($recipients as $email => $parent_id) {
+                $details = sprintf(
+                    //TRANS first param is name, second email, third days interval
+                    _T('%1$s <%2$s> (%3$s days)'),
+                    $this->dest->sname,
+                    (string)$email,
+                    (string)$days_remaining
+                );
+                $messages[] = $details;
 
-            $texts->getTexts(
-                $type_name . 'duedate',
-                $this->dest->language
-            );
-
-            $mail = $this->factory->make(GaletteMail::class, ['preferences' => $this->preferences]);
-            $mail->setQuotaManaged($this->quota_managed);
-            $mail->setSubject($texts->getSubject());
-            $mail->setRecipients(
-                [
-                    $this->dest->getEmail() => $this->dest->sname
-                ]
-            );
-            $mail->setMessage($texts->getBody());
-            $sent = $mail->send();
-
-            $details = sprintf(
-                //TRANS first param is name, second email, third days interval
-                _T('%1$s <%2$s> (%3$s days)'),
-                $this->dest->sname,
-                $this->dest->getEmail(),
-                (string)$days_remaining
-            );
-
-            if ($sent == GaletteMail::MAIL_SENT) {
-                $this->success = true;
-                $msg = '';
-                if ($type_name == 'late') {
-                    $msg = _T("Sent reminder email for late membership");
-                } else {
-                    $msg = _T("Sent reminder email for impending membership");
+                //contact details the member does not have are the ones of the parent written to
+                $this->dest->setContactParent($parent_id);
+                $sent = $this->sendTo((string)$email, $type_name, $texts);
+                if (!$sent) {
+                    $this->success = false;
                 }
-                $this->msg = $details;
-                $hist->add($msg, $details);
-            } else {
-                if ($type_name == 'late') {
-                    $msg = _T("A problem happened while sending late membership email");
-                } else {
-                    $msg = _T("A problem happened while sending impending membership email");
-                }
-                $this->msg = $details;
-                $hist->add($msg, $details);
+                $hist->add($this->getHistoryMessage($type_name, $sent), $details);
             }
+            $this->dest->setContactParent(parent_id: null);
+            $this->msg = implode(', ', $messages);
         } else {
             $this->nomail = true;
             $str = sprintf(
@@ -253,6 +265,49 @@ class Reminder
         //store reminder in database
         $this->store();
         return $this->success;
+    }
+
+    /**
+     * Send the reminder to an address
+     *
+     * @param string $email     Email address
+     * @param string $type_name Either late or impending
+     * @param Texts  $texts     Text object
+     */
+    private function sendTo(string $email, string $type_name, Texts $texts): bool
+    {
+        $texts->setMember($this->dest)
+            ->setNoContribution();
+
+        $texts->getTexts(
+            $type_name . 'duedate',
+            $this->dest->language
+        );
+
+        $mail = $this->factory->make(GaletteMail::class, ['preferences' => $this->preferences]);
+        $mail->setQuotaManaged($this->quota_managed);
+        $mail->setSubject($texts->getSubject());
+        $mail->setRecipients([$email => $this->dest->sname]);
+        $mail->setMessage($texts->getBody());
+        return $mail->send() == GaletteMail::MAIL_SENT;
+    }
+
+    /**
+     * Get what history tells about a sending
+     *
+     * @param string $type_name Either late or impending
+     * @param bool   $sent      Whether the message has been sent
+     */
+    private function getHistoryMessage(string $type_name, bool $sent): string
+    {
+        if ($sent) {
+            return $type_name == 'late'
+                ? _T("Sent reminder email for late membership")
+                : _T("Sent reminder email for impending membership");
+        }
+        return $type_name == 'late'
+            ? _T("A problem happened while sending late membership email")
+            : _T("A problem happened while sending impending membership email");
     }
 
     /**
@@ -323,7 +378,7 @@ class Reminder
             case 'dest':
                 if (isset($this->type) && $value instanceof Adherent) {
                     $this->dest = $value;
-                    if ($value->getEmail() != '') {
+                    if ($value->getEmails() !== []) {
                         $this->nomail = false;
                     }
                 } elseif (!$value instanceof Adherent) {

@@ -592,7 +592,7 @@ class MailingsController extends CrudController
             Analog::log(
                 '[Mailings] Message was only partly sent, to '
                 . count($mailing->getSentRecipients()) . ' of '
-                . count($mailing->recipients) . ' recipient(s). Errors: '
+                . $mailing->countAddresses() . ' recipient(s). Errors: '
                 . print_r($mailing->errors, return: true),
                 Analog::ERROR
             );
@@ -603,7 +603,7 @@ class MailingsController extends CrudController
                 //TRANS: first parameter is the number of recipients reached, second the total
                 _T('The mailing has only been sent to %1$s recipient(s) out of %2$s. It has been stored, unsent, so you can check what has been delivered before sending it again.'),
                 count($mailing->getSentRecipients()),
-                count($mailing->recipients)
+                $mailing->countAddresses()
             );
             $mailing->current_step = Mailing::STEP_SENT;
             //cleanup

@@ -50,6 +50,7 @@ use Galette\Repository\Members;
 use Galette\Features\Dynamics;
 
 use function Safe\preg_match;
+use function Safe\preg_split;
 
 /**
  * Member class for galette
@@ -227,6 +228,8 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
     private bool $parents_set = false;
     /** Whether children have been set, and not only read */
     private bool $children_set = false;
+    /** Parent messages are being written to: the member takes missing contact details from that one only */
+    private ?int $contact_parent = null;
     private bool $duplicate = false;
     /** @var array<int,Social> */
     private array $socials;
@@ -244,6 +247,7 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
         'cp_adh',
         'ville_adh',
         'region_adh',
+        'pays_adh',
         'email_adh'
     ];
 
@@ -666,18 +670,124 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
     }
 
     /**
+     * Set the parent a message about the member is written to
+     *
+     * Contact details the member does not have are then taken from that parent only:
+     * a parent is never given the email or postal address of another one.
+     *
+     * @param ?int $parent_id Parent identifier, null to forget it
+     */
+    public function setContactParent(?int $parent_id): self
+    {
+        $this->contact_parent = $parent_id;
+        return $this;
+    }
+
+    /**
+     * Get the parents the member can take contact details from when it has none, the first one to ask comes first
+     *
+     * A parent only gets its own contact details through its child, unless it manages the member.
+     *
+     * @return array<int, Adherent> Parents by identifier
+     */
+    private function getContactParents(): array
+    {
+        $parents = $this->getParents();
+        if ($this->contact_parent !== null) {
+            return array_intersect_key($parents, [$this->contact_parent => true]);
+        }
+
+        $login_id = $this->current_login->isLogged() ? (int)$this->current_login->id : 0;
+        if (!isset($parents[$login_id])) {
+            return $parents;
+        }
+
+        $own = [$login_id => $parents[$login_id]];
+        return $this->isGranted('member:manage', $this->current_login) ? $own + $parents : $own;
+    }
+
+    /**
      * Get the first parent that has a value the member can take when it has none
      *
      * @param string $property Property name
      */
     private function getParentWith(string $property): ?Adherent
     {
-        foreach ($this->getParents() as $parent) {
+        foreach ($this->getContactParents() as $parent) {
             if (!empty($parent->$property)) {
                 return $parent;
             }
         }
         return null;
+    }
+
+    /**
+     * Get email addresses messages for the member are sent to: its own, or the ones of its parents when it has none
+     *
+     * @param bool $editors Only parents that can change the member: for messages that give access to its account
+     *
+     * @return array<string, ?int> Parent identifier by email address, null for the address of the member
+     */
+    public function getEmailRecipients(bool $editors = false): array
+    {
+        if (!empty($this->email)) {
+            return [$this->email => null];
+        }
+
+        $recipients = [];
+        $known = [];
+        $rights = $this->getParentsRights();
+        foreach ($this->getParents() as $id => $parent) {
+            $email = trim((string)$parent->email);
+            $key = mb_strtolower($email);
+            if ($email === '' || isset($known[$key]) || $editors && !$rights[$id]) {
+                continue;
+            }
+            $known[$key] = true;
+            $recipients[$email] = $id;
+        }
+        return $recipients;
+    }
+
+    /**
+     * Get email addresses messages for the member are sent to: its own, or the ones of its parents when it has none
+     *
+     * @param bool $editors Only parents that can change the member
+     *
+     * @return list<string>
+     */
+    public function getEmails(bool $editors = false): array
+    {
+        return array_map(strval(...), array_keys($this->getEmailRecipients($editors)));
+    }
+
+    /**
+     * Get postal addresses mail for the member is sent to: its own, or the ones of its parents when it has none
+     *
+     * @return list<array{address: string, zipcode: string, town: string, region: string, country: string}>
+     */
+    public function getPostalAddresses(): array
+    {
+        $owners = empty($this->address) ? $this->getContactParents() : [$this];
+        $addresses = [];
+        foreach ($owners as $owner) {
+            if (empty($owner->address)) {
+                continue;
+            }
+            $address = [
+                'address' => (string)$owner->address,
+                'zipcode' => (string)$owner->zipcode,
+                'town'    => (string)$owner->town,
+                'region'  => (string)$owner->region,
+                'country' => (string)$owner->country
+            ];
+            $key = mb_strtolower(implode('|', array_map(
+                static fn(string $part): string => implode(' ', preg_split('/\s+/', trim($part))),
+                $address
+            )));
+            $addresses[$key] ??= $address;
+        }
+        return array_values($addresses);
     }
 
     /**
