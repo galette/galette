@@ -40,16 +40,31 @@ class PluginEnable extends AbstractPlugins
             return Command::FAILURE;
         }
         $selected = $input->getArgument('plugins');
+        $relevant = array_keys($this->getRelevantPlugins($io));
         if ($selected === [self::ALL]) {
-            $selected = array_keys($this->getRelevantPlugins($io));
+            $selected = $relevant;
         }
 
+        $refused = false;
         foreach ($selected as $module_id) {
-            $this->plugins->activateModule($module_id);
-            $io->success(sprintf('Plugin "%s" enabled', $module_id));
+            if (in_array($module_id, $relevant, strict: true)) {
+                $this->plugins->activateModule($module_id);
+                $io->success(sprintf('Plugin "%s" enabled', $module_id));
+            } elseif ($this->plugins->isDisabled($module_id)) {
+                $refused = true;
+                $io->error(
+                    sprintf(
+                        'Plugin "%s" cannot be enabled: %s',
+                        $module_id,
+                        $this->getDisplayCause($this->plugins->getDisabledCause($module_id))
+                    )
+                );
+            } else {
+                $io->note(sprintf('Plugin "%s" is already enabled', $module_id));
+            }
         }
 
-        return Command::SUCCESS;
+        return $refused ? Command::FAILURE : Command::SUCCESS;
     }
 
     /**
