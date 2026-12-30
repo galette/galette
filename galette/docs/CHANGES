@@ -79,6 +79,7 @@ Plugins
 1.3.7 -> 1.3.8
 
 - Members CSV export could contain fields left out of the local list of export fields
+- Version is asked again when updating from Galette older than 0.7
 
 1.3.6 -> 1.3.7
 
