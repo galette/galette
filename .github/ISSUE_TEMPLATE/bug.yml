@@ -15,7 +15,7 @@ body:
     attributes:
       label: Galette version
       description: Shown at the bottom of every page, or in Configuration > System information. / Affichée en bas de chaque page, ou dans Configuration > Informations système.
-      # The list between the two markers is rewritten by bin/release
+      # The list between the two markers is rewritten by git galette release
       options:
         # versions:start
         - Development version (nightly) / Version de développement
