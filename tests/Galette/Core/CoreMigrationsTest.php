@@ -157,6 +157,24 @@ class CoreMigrationsTest extends BaseGaletteTestCase
     }
 
     /**
+     * A version that cannot be read is not guessed: the database is left as it is
+     */
+    public function testUnreadableVersionIsNotUpdated(): void
+    {
+        $install = $this->getInstall();
+        $zdb = $this->getMockBuilder(\Galette\Core\Db::class)
+            ->onlyMethods(['getDbVersion'])
+            ->getMock();
+        $zdb->expects($this->atLeastOnce())->method('getDbVersion')->willThrowException(new \LogicException('Cannot check database version'));
+
+        $refusal = (string)$install->getRefusal($zdb);
+        $this->assertStringContainsString('cannot be read', $refusal);
+        $this->assertFalse($install->executeScripts($zdb));
+        $this->assertSame([['message' => $refusal, 'res' => false]], $install->getDbInstallReport());
+        $this->expectLogEntry(Analog::ERROR, 'Database is not updated: The version of the database cannot be read');
+    }
+
+    /**
      * A new instance forgets migrations of the former one, those of plugins aside
      */
     public function testNewInstance(): void

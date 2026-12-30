@@ -224,16 +224,6 @@ class UpdateTest extends BaseGaletteTestCase
     }
 
     /**
-     * A version that is known cannot be replaced
-     */
-    public function testKnownVersion(): void
-    {
-        $tester = $this->runUpdate(['--from' => '0.62']);
-        $this->assertSame(Command::FAILURE, $tester->getStatusCode());
-        $this->assertStringContainsString('--from cannot be used', $this->getDisplay($tester));
-    }
-
-    /**
      * A database from a newer version is refused
      */
     public function testRefused(): void

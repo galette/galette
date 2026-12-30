@@ -22,7 +22,7 @@ const CODE_FIELD = '#install_code';
 const UPDATE_PAGE = '.installer-card.single';
 const START_UPDATE = 'input[name="update_ok"]';
 const HOMEPAGE = '.installer-card.single a.primary';
-const INSTALL_CONTROLS = 'input[name^="install_"], select[name^="install_"], input[name="previous_version"]';
+const INSTALL_CONTROLS = 'input[name^="install_"], select[name^="install_"]';
 
 /**
  * Start a fresh installer session on the update page
@@ -117,7 +117,6 @@ test.describe('Installer', () => {
       { install_dbtype: 'mysql', install_dbhost: 'example.org', install_dbport: '3306', install_dbuser: 'u',
         install_dbpass: 'p', install_dbname: 'n', install_dbprefix: 'galette_' },
       { install_dbperms_ok: '1' },
-      { previous_version: '0' },
       { install_dbwrite_ok: '1' },
       { install_telemetry_ok: '1' },
       { install_prefs_ok: '1' },

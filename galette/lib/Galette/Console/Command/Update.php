@@ -30,8 +30,6 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Throwable;
 
-use function Safe\preg_match;
-
 /**
  * Update console command, for Galette and its plugins
  *
@@ -73,12 +71,6 @@ class Update extends AbstractCommand
                 mode: InputOption::VALUE_NONE,
                 description: 'Only show what would be done, change nothing'
             )
-            ->addOption(
-                name: 'from',
-                shortcut: null,
-                mode: InputOption::VALUE_REQUIRED,
-                description: 'Installed version (0.62 for example), for databases older than 0.70 that do not store it'
-            )
             ->setHelp(
                 "Replace Galette files with those of the new version, back up the database, then run:\n\n"
                 . "  <info>%command.full_name%</info>\n\n"
@@ -105,10 +97,6 @@ class Update extends AbstractCommand
         }
 
         $update = new Updater($install, $zdb);
-        if (!$this->setInstalledVersion($install, $update, $input->getOption('from'))) {
-            return Command::FAILURE;
-        }
-
         $plan = $update->getPlan();
         if ($plan['refusal'] !== null) {
             $this->io->error($plan['refusal']);
@@ -116,10 +104,6 @@ class Update extends AbstractCommand
         }
 
         $this->showPlan($plan);
-        if ($plan['from'] === null) {
-            $this->io->error('Installed version is not known: databases older than 0.70 do not store it. Use --from to give it.');
-            return Command::FAILURE;
-        }
         if ($plan['up_to_date'] && $plan['plugins'] === []) {
             $this->io->success('Everything is up to date.');
             return Command::SUCCESS;
@@ -181,39 +165,14 @@ class Update extends AbstractCommand
     }
 
     /**
-     * Set installed version from command line, for databases that do not store it
-     *
-     * @param Installer $install Installer
-     * @param Updater   $update  Update
-     * @param ?string   $version Version, if given
-     */
-    private function setInstalledVersion(Installer $install, Updater $update, ?string $version): bool
-    {
-        if ($version === null) {
-            return true;
-        }
-        if ($update->getInstalledVersion() !== null) {
-            $this->io->error('Installed version is known from the database: --from cannot be used.');
-            return false;
-        }
-        if (preg_match('/^0\.\d{2}$/', $version) !== 1 || (float)$version >= Updater::FIRST_KNOWN_VERSION) {
-            $this->io->error(sprintf('Invalid installed version "%1$s": 0.62 for example is expected, older than 0.70.', $version));
-            return false;
-        }
-        $install->setInstalledVersion($version);
-        return true;
-    }
-
-    /**
      * Show what is to be updated
      *
      * @param Plan $plan What is to be updated
      */
     private function showPlan(array $plan): void
     {
-        $from = $plan['from'] ?? 'unknown version';
         $list = [
-            ['Galette' => $plan['up_to_date'] ? $plan['to'] . ', up to date' : $from . ' -> ' . $plan['to']]
+            ['Galette' => $plan['up_to_date'] ? $plan['to'] . ', up to date' : $plan['from'] . ' -> ' . $plan['to']]
         ];
         foreach ($plan['plugins'] as $plugin) {
             $list[] = [$plugin['name'] => sprintf('database %1$s -> %2$s', $plugin['from'], $plugin['to'])];

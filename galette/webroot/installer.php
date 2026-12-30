@@ -135,20 +135,14 @@ if ($install_closed) {
     $install->atCheckStep();
 }
 
-if (
-    $install->postCheckDb()
-    && ($install->isVersionSelectionStep() || ($install->isInstall() && !$install->isEndStep()))
-) {
+if ($install->postCheckDb() && $install->isInstall() && !$install->isEndStep()) {
     //if we have passed database configuration, define required constants
     $install->initDbConstants();
 
     try {
         $zdb = new GaletteDb();
     } catch (Throwable $e) {
-        if ($install->isUpgrade()) {
-            //what happens is told there
-            $install->atCheckStep();
-        } elseif (!$install->isDbCheckStep()) {
+        if (!$install->isDbCheckStep()) {
             throw $e;
         }
     }
@@ -170,7 +164,7 @@ if (isset($_POST['check_password'], $zdb) && !$install_closed && $install->isAdm
 if ($install_closed) {
     $install->atCheckStep();
 } elseif (isset($_POST['stepback_btn'])) {
-    if ($install->isDbStep() || $install->isVersionSelectionStep()) {
+    if ($install->isDbStep()) {
         //Galette installer has no type step anymore, it is only used by plugins.
         //Without this, going back from database step would render an empty page.
         $install->atCheckStep();
@@ -532,8 +526,6 @@ if ($install_disabled) {
     include_once __DIR__ . '/../install/steps/db.php';
 } elseif ($install->isDbCheckStep()) {
     include_once __DIR__ . '/../install/steps/db_checks.php';
-} elseif ($install->isVersionSelectionStep()) {
-    include_once __DIR__ . '/../install/steps/db_select_version.php';
 } elseif ($install->isDbinstallStep()) {
     include_once __DIR__ . '/../install/steps/db_install.php';
 } elseif ($install->isAdminStep()) {

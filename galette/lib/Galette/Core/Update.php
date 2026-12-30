@@ -52,9 +52,6 @@ use function Safe\preg_match;
  */
 class Update
 {
-    /** Older databases do not store their version */
-    public const float FIRST_KNOWN_VERSION = 0.70;
-
     /**
      * Constructor
      *
@@ -71,7 +68,7 @@ class Update
     /**
      * Get what is to be updated, changing nothing
      *
-     * - from: installed release, null when it is not known
+     * - from: installed release, null when it is not known: there is a refusal then
      * - to: new release
      * - refusal: why the database cannot be updated, if so
      * - up_to_date: whether there is nothing to do for Galette itself
@@ -276,16 +273,16 @@ class Update
     /**
      * Get the installed version: the one that has been set, or the one of the database
      *
-     * @return ?string Null when it is not known: databases older than 0.70 do not store it
+     * @return ?string Null when it is not known: databases that are too old do not store it
      */
-    public function getInstalledVersion(): ?string
+    private function getInstalledVersion(): ?string
     {
         $version = $this->install->getInstalledVersion();
         if ($version !== null) {
             return $version;
         }
         $version = $this->install->getCurrentVersion($this->zdb);
-        return $version !== false && (float)$version >= self::FIRST_KNOWN_VERSION ? $version : null;
+        return $version !== false && (float)$version >= (float)Install::OLDEST_VERSION ? $version : null;
     }
 
     /**
