@@ -504,7 +504,7 @@ vendor/bin/phpstan analyse
    `Galette\Core\Db\Migrations\AbstractMigration`, is written once for both engines, and must be able to run again
    when interrupted. It never reads `CoreSchema`, and does not change once released. Update tests
    (`tests/GaletteUpdate/`) fail when both do not give the same database
-3. Scripts in `galette/install/scripts/` that update versions older than 1.3 are frozen
+3. Scripts in `galette/install/scripts/` that update versions from 0.70 to 1.2 are frozen
 4. Test on clean database
 5. Test on existing database with data
 6. Update model classes in `galette/lib/`

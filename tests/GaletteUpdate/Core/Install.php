@@ -53,7 +53,7 @@ class Install extends BaseGaletteTestCase
         $update_scripts = \Galette\Core\Install::getUpdateScripts(
             GALETTE_BASE_PATH . '/install',
             $this->zdb->type_db,
-            '0.6'
+            \Galette\Core\Install::OLDEST_VERSION
         );
         $this->assertGreaterThan(5, count($update_scripts));
 
@@ -62,7 +62,7 @@ class Install extends BaseGaletteTestCase
         $install->setDbType($this->zdb->type_db, $errors);
         $this->assertSame([], $errors);
 
-        $install->setInstalledVersion('0.60');
+        $install->setInstalledVersion((string)$install->getCurrentVersion($this->zdb));
         $install->setTablesPrefix(PREFIX_DB);
         $exec = $install->executeScripts($this->zdb);
 
@@ -81,11 +81,6 @@ class Install extends BaseGaletteTestCase
         //on a properly versioned database, the installed version is detectable,
         //which lets the installer auto-skip the manual version selection step
         $this->assertNotFalse($install->getCurrentVersion($this->zdb));
-
-        $this->expectLogEntry(
-            \Analog\Analog::WARNING,
-            'Upgrading from 0.6 will soon be discontinued.'
-        );
     }
 
     /**
@@ -398,13 +393,9 @@ class Install extends BaseGaletteTestCase
     }
 
     /**
-     * Test data integrity after the 0.70 latin1 -> UTF-8 conversion.
+     * Test data are kept, with their accents
      *
-     * The 0.6 fixtures (tests/mysql_06.sql, tests/pgsql_06.sql) store accented
-     * labels in latin1 (byte 0xe9 for "é") and MUST be loaded with a latin1
-     * client (`mysql --default-character-set=latin1` / `PGCLIENTENCODING=LATIN1`),
-     * as the CI does (see .github/workflows/ci-linux.yml). After the upgrade those
-     * labels must read back as valid UTF-8 — neither mojibake nor double-encoded.
+     * Fixtures (tests/mysql_070.sql, tests/pgsql_070.sql) are a Galette 0.70 database, in UTF-8 as MySQL knew it then.
      */
     public function testUpdatedDatabaseContent(): void
     {

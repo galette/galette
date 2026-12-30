@@ -129,6 +129,34 @@ class CoreMigrationsTest extends BaseGaletteTestCase
     }
 
     /**
+     * Versions that did not store theirs are too old to be updated: the database is left as it is
+     */
+    public function testTooOldIsNotUpdated(): void
+    {
+        $install = $this->getInstall();
+        $table = PREFIX_DB . 'database';
+        $this->zdb->dbal->executeStatement('ALTER TABLE ' . $table . ' RENAME TO ' . PREFIX_DB . 'renamed');
+        try {
+            $refusal = (string)$install->getRefusal($this->zdb);
+            $this->assertStringContainsString('older than ' . Install::OLDEST_VERSION, $refusal);
+            $this->assertStringContainsString('"' . PREFIX_DB . '"', $refusal);
+            $this->assertFalse($install->executeScripts($this->zdb));
+            $this->assertSame([['message' => $refusal, 'res' => false]], $install->getDbInstallReport());
+        } finally {
+            $this->zdb->dbal->executeStatement('ALTER TABLE ' . PREFIX_DB . 'renamed RENAME TO ' . $table);
+        }
+        $this->expectLogEntry(Analog::ERROR, 'Database is not updated: No version of Galette has been found');
+
+        $install->updateDbVersion($this->zdb, '0.700');
+        try {
+            $this->zdb->dbal->executeStatement('DROP TABLE ' . PREFIX_DB . Migrator::TABLE);
+            $this->assertNull($install->getRefusal($this->zdb));
+        } finally {
+            $install->updateDbVersion($this->zdb, GALETTE_DB_VERSION);
+        }
+    }
+
+    /**
      * A new instance forgets migrations of the former one, those of plugins aside
      */
     public function testNewInstance(): void

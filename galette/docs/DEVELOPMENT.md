@@ -250,7 +250,7 @@ Describe tables as they are when the migration is written, never from `CoreSchem
 which will change after it. Once released, a migration does not change anymore: add
 another one.
 
-Scripts in `galette/install/scripts/` update instances older than 1.3; do not add any.
+Scripts in `galette/install/scripts/` update instances from 0.70 to 1.2; do not add any.
 Bugfix releases normally do not change the database.
 
 ## Translations {#development_translations}

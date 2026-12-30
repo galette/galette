@@ -699,55 +699,6 @@ class Db
     }
 
     /**
-     * Converts recursively database to UTF-8
-     *
-     * The per-table `CONVERT TO CHARACTER SET` statement transcodes both the
-     * column definitions *and* their stored content (latin1 data is rewritten
-     * as UTF-8 in place), so no extra row-by-row pass is needed.
-     *
-     * @param ?string $prefix Specified table prefix
-     * @deprecated 1.2.2 upgrading from 0.6 will be discontinued.
-     */
-    public function convertToUTF(?string $prefix = null): void
-    {
-        Analog::log(
-            'Upgrading from 0.6 will soon be discontinued.',
-            Analog::WARNING
-        );
-        if ($this->isPostgres()) {
-            Analog::log(
-                'Cannot change encoding on PostgreSQL database',
-                Analog::INFO
-            );
-            return;
-        }
-        $prefix ??= PREFIX_DB;
-
-        $table = '';
-        try {
-            $tables = $this->getTables($prefix);
-
-            foreach ($tables as $table) {
-                $query = 'ALTER TABLE ' . $table
-                    . ' CONVERT TO CHARACTER SET utf8 COLLATE utf8_unicode_ci';
-
-                $this->db->query(
-                    $query,
-                    Adapter::QUERY_MODE_EXECUTE
-                );
-
-                Analog::log(
-                    'Charset successfully changed for table `' . $table . '`',
-                    Analog::DEBUG
-                );
-            }
-        } catch (Throwable $e) {
-            Logs::exception($e, 'An error occurred while converting to utf table ' . $table, Analog::ERROR);
-            throw $e;
-        }
-    }
-
-    /**
      * Is current database using Postgresql?
      */
     public function isPostgres(): bool

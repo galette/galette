@@ -19,12 +19,12 @@ use Galette\Core\Db as GaletteDb;
 
 $versions = array_keys($install->getScripts());
 if ($versions !== []) {
-    //migrations follow the last script
+    //each script updates the previous version, and migrations follow the last one
+    array_unshift($versions, GaletteInstall::OLDEST_VERSION);
     $versions[] = GALETTE_DB_VERSION;
 }
 $current = $install->getCurrentVersion($zdb);
 $up_to_date = $zdb->isUpToDate();
-$last = '0.00';
 ?>
     <form action="installer.php" method="post" class="ui form">
 <?php
@@ -59,26 +59,21 @@ if ($up_to_date && !isset($_POST['force_select_version'])) {
     } else {
         //current version is not in the list, nothing is selected when already up to date
         if ($current !== false && !$up_to_date) {
-            if ($current < 0.70) {
-                ?>
-            <p class="ui orange message"><?php echo _T("Previous version is older than 0.7. <strong>Make sure you select the right version</strong>."); ?></p>
-                <?php
-            } else {
-                ?>
+            ?>
             <p class="ui green message"><?php echo _T("Your previous version should be selected and <strong>displayed in bold</strong>."); ?></p>
-                <?php
-            }
+            <?php
         }
         ?>
         <h2><?php echo _T("Your current Galette version is..."); ?></h2>
 
         <ul class="leaders">
         <?php
-        $is_current = false;
-        $i = 0;
-        foreach ($versions as $version) {
+        $last = (float)GaletteInstall::OLDEST_VERSION;
+        $is_current = $current == $last;
+        $i = 1;
+        foreach (array_slice($versions, 1) as $version) {
             $version = (float)$version;
-            $previous = $versions[$i - 1] ?? null;
+            $previous = $versions[$i - 1];
             ?>
             <li>
             <?php
@@ -88,14 +83,7 @@ if ($up_to_date && !isset($_POST['force_select_version'])) {
             ?>
                 <span>
             <?php
-            if ($last === '0.00') {
-                $label = sprintf(
-                    //TRANS: parameter is the version
-                    _T('older than %1$s'),
-                    number_format($version, 2)
-                );
-                $title = "< $version";
-            } elseif ($i == count($versions) - 1) {
+            if ($i == count($versions) - 1) {
                 $label = $last;
                 $title = "= $version";
             } elseif ($last != number_format($version - 0.01, 2)) {
@@ -111,7 +99,7 @@ if ($up_to_date && !isset($_POST['force_select_version'])) {
                     <label for="upgrade-<?php echo $version; ?>" class="tooltip" title="<?php echo $title; ?>"><?php echo $label; ?></label>
                 </span>
                 <span class="ui radio checkbox">
-                    <input type="radio" name="previous_version" value="<?php echo $previous ?? 0; ?>" id="upgrade-<?php echo $version; ?>"<?php echo $is_current ? ' checked="checked"' : ''; ?> required/>
+                    <input type="radio" name="previous_version" value="<?php echo $previous; ?>" id="upgrade-<?php echo $version; ?>"<?php echo $is_current ? ' checked="checked"' : ''; ?> required/>
                 </span>
             <?php
             if ($is_current) {

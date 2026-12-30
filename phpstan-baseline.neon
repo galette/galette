@@ -2,15 +2,6 @@ parameters:
 	ignoreErrors:
 		-
 			message: '''
-				#^Call to deprecated method convertToUTF\(\) of class Galette\\Core\\Db\:
-				1\.2\.2 upgrading from 0\.6 will be discontinued\.$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: galette/install/scripts/upgrade-to-0.70.php
-
-		-
-			message: '''
 				#^Call to deprecated method callPostContributionScript\(\) of class Galette\\Events\\ContribListener\:
 				2\.0\.0 Webhooks replace the post contribution script, removed in 2\.1$#
 			'''
