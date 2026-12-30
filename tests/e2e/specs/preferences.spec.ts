@@ -17,7 +17,7 @@ test.describe('Preferences', () => {
     await page.goto('/preferences');
 
     await expect(page).toHaveURL(/\/preferences/);
-    await expect(page.locator('h1, h2')).toContainText(/Préférences|Preferences|Settings/i);
+    await expect(page.locator('h1')).toContainText(/Préférences|Preferences|Settings/i);
     await expect(page.locator('form.ui.form')).toBeVisible({ timeout: 10000 });
   });
 
