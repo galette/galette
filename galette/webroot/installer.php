@@ -18,6 +18,7 @@ use Galette\Core\Assets;
 use Galette\Core\Plugins;
 use Galette\Core\Preferences;
 use Galette\Core\Themes;
+use Galette\Core\UpdateWizard;
 use Galette\Util\Telemetry;
 
 define('GALETTE_ROOT', __DIR__ . '/../'); //@phpstan-ignore theCodingMachineSafe.function
@@ -66,6 +67,18 @@ if (isset($session[hash('xxh128', GALETTE_ROOT)]) && !isset($_GET['raz'])) {
 
 $error_detected = [];
 
+//what is kept from one request to the next one while updating
+$update_key = hash('xxh128', GALETTE_ROOT) . '_update';
+if (
+    $install->isUpgrade()
+    && $install->isEndStep()
+    && $install->isInstallEnabled()
+    && !($session[$update_key]['enable_file_left'] ?? false)
+) {
+    //installer has been enabled again: this is another update
+    $install = new GaletteInstall();
+}
+
 //Installation mode is deduced from files, not asked to the user:
 // - no config file       => fresh install
 // - config file present  => update (credentials read from the config file)
@@ -106,7 +119,10 @@ $install_locked = !$install_disabled
 //nothing about this instance is told until the code has been entered
 $install_closed = $install_disabled || $install_locked;
 
-if ($install->isStepPassed(GaletteInstall::STEP_TYPE)) {
+if (
+    $install->isStepPassed(GaletteInstall::STEP_TYPE)
+    || ($install->isUpgrade() && !$install_closed && is_writable(GALETTE_LOGS_PATH))
+) {
     define('GALETTE_LOGGER_CHECKED', value: true); //@phpstan-ignore theCodingMachineSafe.function
 
     $log_path = GALETTE_LOGS_PATH . $logfile . '.log';
@@ -120,8 +136,8 @@ if ($install_closed) {
 }
 
 if (
-    !$install->isEndStep()
-    && ($install->postCheckDb())
+    $install->postCheckDb()
+    && ($install->isVersionSelectionStep() || ($install->isInstall() && !$install->isEndStep()))
 ) {
     //if we have passed database configuration, define required constants
     $install->initDbConstants();
@@ -129,7 +145,10 @@ if (
     try {
         $zdb = new GaletteDb();
     } catch (Throwable $e) {
-        if (!$install->isDbCheckStep()) {
+        if ($install->isUpgrade()) {
+            //what happens is told there
+            $install->atCheckStep();
+        } elseif (!$install->isDbCheckStep()) {
             throw $e;
         }
     }
@@ -151,26 +170,15 @@ if (isset($_POST['check_password'], $zdb) && !$install_closed && $install->isAdm
 if ($install_closed) {
     $install->atCheckStep();
 } elseif (isset($_POST['stepback_btn'])) {
-    $install->atPreviousStep();
-    if ($install->isTypeStep() || ($install->isUpgrade() && $install->isDbStep())) {
+    if ($install->isDbStep() || $install->isVersionSelectionStep()) {
         //Galette installer has no type step anymore, it is only used by plugins.
         //Without this, going back from database step would render an empty page.
-        //On update, database comes from the config file: there is nothing to change.
         $install->atCheckStep();
+    } elseif ($install->isInstall()) {
+        $install->atPreviousStep();
     }
-} elseif (isset($_POST['install_permsok']) && $_POST['install_permsok'] == 1 && $install->isCheckStep()) {
-    if ($install->isUpgrade()) {
-        //read credentials from the existing config file, no need to ask again
-        if ($install->loadExistingConfigForUpdate($error_detected)) {
-            $install->atDbCheckStep();
-            $install->initDbConstants();
-        } else {
-            //configuration file unreadable/incomplete, fall back to asking
-            $install->atDbStep();
-        }
-    } else {
-        $install->atDbStep();
-    }
+} elseif (isset($_POST['install_permsok']) && $_POST['install_permsok'] == 1 && $install->isInstall() && $install->isCheckStep()) {
+    $install->atDbStep();
 } elseif (isset($_POST['install_dbtype']) && $install->isDbStep()) {
     $install->setDbType($_POST['install_dbtype'], $error_detected);
 
@@ -206,31 +214,18 @@ if ($install_closed) {
         $install->setTablesPrefix(
             $_POST['install_dbprefix']
         );
-        $install->atDbCheckStep();
+        if ($install->isUpgrade()) {
+            $install->atCheckStep();
+            $use_credentials = true;
+        } else {
+            $install->atDbCheckStep();
+        }
         $install->initDbConstants();
     }
-} elseif (isset($_POST['install_dbperms_ok']) && $install->isDbCheckStep()) {
-    if ($install->isInstall()) {
-        $install->atDbInstallStep();
-    } elseif ($install->isUpgrade()) {
-        //try to detect installed version from database to skip manual selection
-        $detected = isset($zdb) ? $install->getCurrentVersion($zdb) : false;
-        //an up to date database still goes through version selection, which is
-        //where the user is asked to confirm rerunning the update scripts
-        if ($detected !== false && !$zdb->isUpToDate()) {
-            $install->setInstalledVersion($detected);
-            $install->atDbUpgradeStep();
-        } else {
-            $install->atVersionSelection();
-        }
-    }
-} elseif (isset($_POST['previous_version']) && $install->isVersionSelectionStep()) {
-    $install->setInstalledVersion($_POST['previous_version']);
-    $install->atDbUpgradeStep();
+} elseif (isset($_POST['install_dbperms_ok']) && $install->isInstall() && $install->isDbCheckStep()) {
+    $install->atDbInstallStep();
 } elseif (isset($_POST['install_dbwrite_ok']) && $install->isDbinstallStep()) {
     $install->atAdminStep();
-} elseif (isset($_POST['install_dbwrite_ok']) && $install->isDbUpgradeStep()) {
-    $install->atTelemetryStep();
 } elseif (
     isset($_POST['install_adminlogin'])
     && isset($_POST['install_adminpass'])
@@ -287,6 +282,34 @@ if ($install_closed) {
     $install->atGaletteInitStep();
 } elseif (isset($_POST['install_prefs_ok']) && $install->isGaletteInitStep()) {
     $install->atEndStep();
+}
+
+$wizard = null;
+if ($install->isUpgrade() && !$install_closed && !$install->isDbStep()) {
+    $install_key = hash('xxh128', GALETTE_ROOT);
+    $wizard = new UpdateWizard(
+        install: $install,
+        container: $gapp->getContainer(),
+        state: $session[$update_key] ?? [],
+        persist: function (array $state) use (&$session, $install, $update_key, $install_key): void {
+            $session[$update_key] = $state;
+            $session[$install_key] = serialize($install);
+            //written now, then locked again: another request has to wait for this one
+            session_write_close(); //@phpstan-ignore theCodingMachineSafe.function
+            session_start(); //@phpstan-ignore theCodingMachineSafe.function
+        }
+    );
+    if ($use_credentials ?? false) {
+        $wizard->useCredentials();
+    }
+    $done = $wizard->handle($_POST, $error_detected);
+    $_SESSION['galette'][$session_name][$update_key] = $wizard->getState();
+    if ($done) {
+        //so that nothing is posted again if the page is reloaded
+        $_SESSION['galette'][$session_name][$install_key] = serialize($install);
+        header('Location: installer.php', replace: true, response_code: 303);
+        exit;
+    }
 }
 
 $i18n = $gapp->getContainer()->get(\Galette\Core\I18n::class);
@@ -384,61 +407,42 @@ $steps = [
         'current' => $install->isCheckStep(),
         //TRANS: installation step title, where the system requirements are verified
         'title' => _Tx("installation step", "Checks")
-    ]
-];
-//on update, database access comes from configuration file and version from database:
-//these steps are only listed when the user really goes through them
-if (!$install->isUpgrade() || $install->isDbStep()) {
-    $steps[] = [
+    ],
+    [
         'id' => GaletteInstall::STEP_DB,
         'current' => $install->isDbStep(),
         'title' => _T("Database")
-    ];
-}
-$steps[] = [
-    'id' => GaletteInstall::STEP_DB_CHECKS,
-    'current' => $install->isDbCheckStep(),
-    'title' => $install->isUpgrade() ? _T("Before updating") : _T("Database access and permissions")
-];
-if ($install->isUpgrade()) {
-    if ($install->isVersionSelectionStep()) {
-        $steps[] = [
-            'id' => GaletteInstall::STEP_VERSION,
-            'current' => true,
-            'title' => _T("Version selection")
-        ];
-    }
-    $steps[] = [
-        'id' => GaletteInstall::STEP_DB_UPGRADE,
-        'current' => $install->isDbUpgradeStep(),
-        'title' => _T("Database upgrade")
-    ];
-} else {
-    $steps[] = [
+    ],
+    [
+        'id' => GaletteInstall::STEP_DB_CHECKS,
+        'current' => $install->isDbCheckStep(),
+        'title' => _T("Database access and permissions")
+    ],
+    [
         'id' => GaletteInstall::STEP_DB_INSTALL,
         'current' => $install->isDbinstallStep(),
         'title' => _T("Database installation")
-    ];
-    $steps[] = [
+    ],
+    [
         'id' => GaletteInstall::STEP_ADMIN,
         'current' => $install->isAdminStep(),
         'title' => _T("Admin parameters")
-    ];
-}
-$steps[] = [
-    'id' => GaletteInstall::STEP_TELEMETRY,
-    'current' => $install->isTelemetryStep(),
-    'title' => _T("Telemetry")
-];
-$steps[] = [
-    'id' => GaletteInstall::STEP_GALETTE_INIT,
-    'current' => $install->isGaletteInitStep(),
-    'title' => _T("Galette initialization")
-];
-$steps[] = [
-    'id' => GaletteInstall::STEP_END,
-    'current' => $install->isEndStep(),
-    'title' => _T("End!")
+    ],
+    [
+        'id' => GaletteInstall::STEP_TELEMETRY,
+        'current' => $install->isTelemetryStep(),
+        'title' => _T("Telemetry")
+    ],
+    [
+        'id' => GaletteInstall::STEP_GALETTE_INIT,
+        'current' => $install->isGaletteInitStep(),
+        'title' => _T("Galette initialization")
+    ],
+    [
+        'id' => GaletteInstall::STEP_END,
+        'current' => $install->isEndStep(),
+        'title' => _T("End!")
+    ]
 ];
 
 $page_title = $install->getStepDetail('title');
@@ -446,13 +450,23 @@ if ($install_disabled) {
     $page_title = _T("The installer is disabled.");
 } elseif ($install_locked) {
     $page_title = _T("Installation code");
+} elseif ($install->isCheckStep() && $wizard?->getPlan() !== null && !$wizard->hasUpdates()) {
+    $page_title = _T("Galette is up to date");
+}
+
+$card_class = '';
+if ($install_closed) {
+    $card_class = ' alone';
+} elseif ($install->isUpgrade()) {
+    //an update fits in a single page
+    $card_class = ' single';
 }
 
 $current_step = (int)array_search(needle: true, haystack: array_column($steps, 'current'), strict: true) + 1;
 ?>
-                <div class="installer-card<?php echo $install_closed ? ' alone' : ''; ?>">
+                <div class="installer-card<?php echo $card_class; ?>">
 <?php
-if (!$install_closed) {
+if (!$install_closed && !$install->isUpgrade()) {
     ?>
                     <nav class="installer-steps" aria-label="<?php echo _T("Installation steps"); ?>">
                         <p class="position">
@@ -508,6 +522,10 @@ if ($install_disabled) {
     include_once __DIR__ . '/../install/steps/disabled.php';
 } elseif ($install_locked) {
     include_once __DIR__ . '/../install/steps/code.php';
+} elseif ($wizard !== null && $install->isCheckStep()) {
+    include_once __DIR__ . '/../install/steps/update.php';
+} elseif ($wizard !== null && ($install->isDbUpgradeStep() || $install->isEndStep())) {
+    include_once __DIR__ . '/../install/steps/update_result.php';
 } elseif ($install->isCheckStep()) {
     include_once __DIR__ . '/../install/steps/check.php';
 } elseif ($install->isDbStep()) {
@@ -516,7 +534,7 @@ if ($install_disabled) {
     include_once __DIR__ . '/../install/steps/db_checks.php';
 } elseif ($install->isVersionSelectionStep()) {
     include_once __DIR__ . '/../install/steps/db_select_version.php';
-} elseif ($install->isDbinstallStep() || $install->isDbUpgradeStep()) {
+} elseif ($install->isDbinstallStep()) {
     include_once __DIR__ . '/../install/steps/db_install.php';
 } elseif ($install->isAdminStep()) {
     include_once __DIR__ . '/../install/steps/admin.php';
@@ -553,7 +571,7 @@ if ($install_disabled) {
     </body>
 </html>
 <?php
-if (!$install->isEndStep()) {
+if (!$install->isEndStep() || $install->isUpgrade()) {
     $session[hash('xxh128', GALETTE_ROOT)] = serialize($install);
 }
 

@@ -1960,6 +1960,10 @@ body.installer {
       display: block;
       max-width: 560px;
     }
+    &.single {
+      display: block;
+      max-width: 760px;
+    }
   }
   .installer-steps {
     padding: 30px 22px 30px 28px;
@@ -2156,6 +2160,204 @@ body.installer {
     & > .icon {
       margin: 0;
       font-size: 1.5rem;
+    }
+  }
+  .update-plugins {
+    margin: 0 0 14px;
+    padding-left: 1.4rem;
+  }
+  .update-outcome {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    margin: 0 0 18px;
+    padding: 16px 18px;
+    border: 1px solid @biscuitOk;
+    border-radius: 8px;
+    background: @biscuitOkBackground;
+    .icon {
+      display: grid;
+      flex: none;
+      place-items: center;
+      width: 3.5rem;
+      height: 3.5rem;
+      margin: 0;
+      border-radius: 50%;
+      background: @biscuitOk;
+      color: #fff;
+      font-size: 1rem;
+      &::before {
+        font-size: 1.9rem;
+      }
+    }
+    &.partial {
+      border-color: @biscuitSoon;
+      background: @biscuitSoonBackground;
+      .icon {
+        background: #c26a00;
+      }
+    }
+    &.failed {
+      border-color: @biscuitLate;
+      background: @biscuitLateBackground;
+      .icon {
+        background: @biscuitLate;
+      }
+    }
+    h2 {
+      margin: 0;
+      font-size: 1.4rem;
+      line-height: 1.25;
+    }
+  }
+  /* a single list, Galette then plugins */
+  .update-details {
+    margin: 0 0 14px;
+    border: 1px solid @biscuitLine;
+    border-radius: 8px;
+    .checklist {
+      margin: 0;
+      border: 0;
+      border-radius: 0;
+      & + .checklist {
+        border-top: 1px solid @biscuitLine;
+      }
+    }
+  }
+  /* the dish sticks out of its panel */
+  .update-telemetry {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    margin: 34px 0 22px;
+    padding: 16px 22px;
+    border-radius: 18px;
+    background: @biscuitFreeBackground;
+    & > img {
+      flex: none;
+      margin: -30px 0 -4px;
+    }
+    h2 {
+      margin: 0;
+    }
+    p {
+      margin: 4px 0 0;
+    }
+    form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      align-items: center;
+      margin: 12px 0 0;
+    }
+    .ui.button {
+      margin: 0;
+    }
+    .more {
+      padding: 6px 0;
+      border: 0;
+      background: none;
+      color: @biscuitFreeText;
+      font: inherit;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+  }
+  .telemetry-infos {
+    width: min(34rem, calc(100vw - 28px));
+    max-height: calc(100vh - 40px);
+    padding: 24px;
+    border: 0;
+    border-radius: 12px;
+    background: @biscuitSurface;
+    color: @textColor;
+    text-align: start;
+    &::backdrop {
+      background: rgba(0, 0, 0, .7);
+    }
+    h2 {
+      margin: 0 0 12px;
+    }
+    p {
+      margin: 0 0 12px;
+    }
+    ul {
+      margin: 0 0 12px;
+      padding-inline-start: 1.3rem;
+      li + li {
+        margin-top: 6px;
+      }
+    }
+    summary {
+      color: @biscuitSoft;
+      cursor: pointer;
+    }
+    pre {
+      max-height: 40vh;
+      margin: 10px 0 0;
+      padding: 12px;
+      border-radius: 8px;
+      background: @biscuitBox;
+      font-size: .9em;
+      overflow: auto;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 18px 0 0;
+    }
+  }
+  @media only screen and (max-width: @largestMobileScreen) {
+    .update-telemetry {
+      gap: 14px;
+      padding: 14px 16px;
+      & > img {
+        width: 76px;
+        height: auto;
+        margin: -40px 0 0;
+        align-self: flex-start;
+      }
+    }
+  }
+  .update-wait {
+    width: min(26rem, calc(100vw - 28px));
+    padding: 26px;
+    border: 0;
+    border-radius: 12px;
+    background: @biscuitSurface;
+    color: @textColor;
+    text-align: center;
+    &:focus {
+      outline: none;
+    }
+    &::backdrop {
+      background: rgba(0, 0, 0, .7);
+    }
+    ul {
+      display: inline-block;
+      margin: 6px 0 16px;
+      padding: 0;
+      list-style: none;
+      text-align: start;
+    }
+    li {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      padding: 6px 0;
+      color: @biscuitSoft;
+      font-size: 1.15rem;
+      &.current {
+        color: @textColor;
+        font-weight: bold;
+      }
+      .icon,
+      .loader {
+        flex: none;
+        width: 1.6rem;
+        margin: 0;
+      }
     }
   }
   .installer-actions {

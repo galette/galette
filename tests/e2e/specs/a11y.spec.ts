@@ -81,7 +81,7 @@ test.describe('Accessibility', () => {
       expect(code_results.violations, formatViolations(code_results.violations)).toEqual([]);
 
       await InstallerHelper.unlock(page);
-      await expect(page.locator('input[name="install_permsok"]')).toBeAttached();
+      await expect(page.locator('.installer-card.single')).toBeVisible();
 
       const results = await axeBuilder(page).analyze();
       expect(results.violations, formatViolations(results.violations)).toEqual([]);

@@ -846,13 +846,19 @@ define('PREFIX_DB', '" . PREFIX_DB . "');
     }
 
     /**
-     * Step before an update is not named as the one of an installation
+     * Steps of an update are not named as those of an installation
      */
-    public function testUpdateConfirmationStep(): void
+    public function testUpdateSteps(): void
     {
         $this->install->setMode(\Galette\Core\Install::UPDATE);
-        $this->install->atDbCheckStep();
+        $this->install->atCheckStep();
         $this->assertSame('Before updating', $this->install->getStepDetail('title'));
+        $this->assertSame('installation/update.html', $this->install->getStepDetail('documentation'));
+
+        $this->install->atDbUpgradeStep();
+        $this->assertSame('Update result', $this->install->getStepDetail('title'));
+        $this->install->atEndStep();
+        $this->assertSame('Update result', $this->install->getStepDetail('title'));
         $this->assertSame('installation/update.html', $this->install->getStepDetail('documentation'));
     }
 
@@ -887,6 +893,17 @@ define('PREFIX_DB', '" . PREFIX_DB . "');
         $this->assertStringContainsString('<li>Choose &lt;currency&gt;</li>', $html);
         $this->assertStringContainsString('<span class="count">2/2</span>', $html);
         $this->assertSame(1, substr_count($html, 'orange exclamation triangle'));
+
+        //messages of several reports come together, ahead of their details
+        $html = $this->install->getReportMessages([$report[1], $warning], 'Plugin <one>');
+        $this->assertStringContainsString('Failed operations - Plugin &lt;one&gt;</div>', $html);
+        $this->assertStringContainsString('To be checked - Plugin &lt;one&gt;</div>', $html);
+        $this->assertStringNotContainsString('<details', $html);
+        $this->assertSame('', $this->install->getReportMessages([$report[0]], 'Plugin'));
+
+        $html = $this->install->getReportDetails('Plugin', [$report[1], $warning]);
+        $this->assertStringStartsWith('<details class="checklist">', $html);
+        $this->assertStringNotContainsString(' message ', $html);
     }
 
     /**

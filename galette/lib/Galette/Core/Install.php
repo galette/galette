@@ -123,8 +123,8 @@ class Install
         switch ($this->step) {
             case self::STEP_CHECK:
                 //TRANS: installation step title, where the system requirements are verified
-                $step_title = _Tx("installation step", "Checks");
-                $step_documentation = 'installation/galette.html';
+                $step_title = $this->isUpgrade() ? _T("Before updating") : _Tx("installation step", "Checks");
+                $step_documentation = $this->isUpgrade() ? 'installation/update.html' : 'installation/galette.html';
                 break;
             case self::STEP_TYPE:
                 $step_title = _T("Installation mode");
@@ -135,16 +135,16 @@ class Install
                 $step_documentation = 'installation/galette.html#database';
                 break;
             case self::STEP_DB_CHECKS:
-                $step_title = $this->isUpgrade() ? _T("Before updating") : _T("Database access and permissions");
-                $step_documentation = $this->isUpgrade() ? 'installation/update.html' : 'installation/galette.html#id1';
+                $step_title = _T("Database access and permissions");
+                $step_documentation = 'installation/galette.html#id1';
                 break;
             case self::STEP_VERSION:
                 $step_title = _T("Previous version selection");
                 $step_documentation = 'installation/update.html#previous-version-selection';
                 break;
             case self::STEP_DB_UPGRADE:
-                $step_title = _T("Database upgrade");
-                $step_documentation = 'installation/update.html#updating-database';
+                $step_title = _T("Update result");
+                $step_documentation = 'installation/update.html';
                 break;
             case self::STEP_DB_INSTALL:
                 $step_title = _T("Tables Creation");
@@ -163,8 +163,8 @@ class Install
                 $step_documentation = 'installation/galette.html#initialize';
                 break;
             case self::STEP_END:
-                $step_title = _T("End!");
-                $step_documentation = 'installation/galette.html#installation-end';
+                $step_title = $this->isUpgrade() ? _T("Update result") : _T("End!");
+                $step_documentation = $this->isUpgrade() ? 'installation/update.html' : 'installation/galette.html#installation-end';
                 break;
         }
 
@@ -254,20 +254,21 @@ class Install
     }
 
     /**
-     * HTML checklist of a report, preceded by what failed and why, and by what has to be checked
+     * HTML messages of a report: what failed and why, and what has to be checked
      *
-     * @param string                                                                $title  List title
      * @param array<array{message: ?string, res: bool, type?: int, debug?: string}> $report Report entries
+     * @param ?string                                                               $about  What the report is about, to tell several reports from each other
      *
      * @return string html string
      */
-    public function getReportChecklist(string $title, array $report): string
+    public function getReportMessages(array $report, ?string $about = null): string
     {
-        $failed = array_filter($report, static fn(array $entry): bool => !$entry['res']);
+        $about = $about === null ? '' : ' - ' . htmlspecialchars($about);
 
         $html = '';
+        $failed = $this->getFailedEntries($report);
         if (count($failed) > 0) {
-            $html .= '<div class="ui red message failures"><div class="header">' . _T("Failed operations") . '</div><ul tabindex="0">';
+            $html .= '<div class="ui red message failures"><div class="header">' . _T("Failed operations") . $about . '</div><ul tabindex="0">';
             foreach ($failed as $entry) {
                 $html .= '<li><code>' . htmlspecialchars((string)$entry['message']) . '</code>'
                     . (isset($entry['debug']) ? '<br/>' . htmlspecialchars($entry['debug']) : '') . '</li>';
@@ -277,20 +278,58 @@ class Install
 
         $warnings = array_filter($report, $this->isWarning(...));
         if (count($warnings) > 0) {
-            $html .= '<div class="ui orange message warnings"><div class="header">' . _T("To be checked") . '</div><ul tabindex="0">';
+            $html .= '<div class="ui orange message warnings"><div class="header">' . _T("To be checked") . $about . '</div><ul tabindex="0">';
             foreach ($warnings as $entry) {
                 $html .= '<li>' . htmlspecialchars((string)$entry['message']) . '</li>';
             }
             $html .= '</ul></div>';
         }
 
-        return $html . $this->getChecklist(
+        return $html;
+    }
+
+    /**
+     * HTML checklist of a report, folded
+     *
+     * @param string                                                                $title  List title
+     * @param array<array{message: ?string, res: bool, type?: int, debug?: string}> $report Report entries
+     *
+     * @return string html string
+     */
+    public function getReportDetails(string $title, array $report): string
+    {
+        return $this->getChecklist(
             title: $title,
             items: $this->getReportItems($report),
-            passed: count($report) - count($failed),
+            passed: count($report) - count($this->getFailedEntries($report)),
             total: count($report),
             open: false
         );
+    }
+
+    /**
+     * HTML checklist of a report, preceded by its messages
+     *
+     * @param string                                                                $title  List title
+     * @param array<array{message: ?string, res: bool, type?: int, debug?: string}> $report Report entries
+     *
+     * @return string html string
+     */
+    public function getReportChecklist(string $title, array $report): string
+    {
+        return $this->getReportMessages($report) . $this->getReportDetails($title, $report);
+    }
+
+    /**
+     * Get entries of a report that failed
+     *
+     * @param array<array{message: ?string, res: bool, type?: int, debug?: string}> $report Report entries
+     *
+     * @return array<array{message: ?string, res: bool, type?: int, debug?: string}>
+     */
+    private function getFailedEntries(array $report): array
+    {
+        return array_filter($report, static fn(array $entry): bool => !$entry['res']);
     }
 
     /**
@@ -1851,6 +1890,14 @@ class Install
         $this->installed_version = $version;
         $this->reached_version = null;
         return $this;
+    }
+
+    /**
+     * Get installed version, if we're upgrading and it has been set
+     */
+    public function getInstalledVersion(): ?string
+    {
+        return $this->installed_version;
     }
 
     /**

@@ -25,12 +25,11 @@ class InstallDbChecksTest extends TestCase
     /**
      * Run the database checks step with given SQL operations check results
      *
-     * @param array<string, mixed> $grants  SQL operations check results
-     * @param bool                 $upgrade Whether Galette is upgraded
+     * @param array<string, mixed> $grants SQL operations check results
      *
      * @return array{0: array<int, array<string, mixed>>, 1: bool} Displayed results, and whether permissions are OK
      */
-    private function runStep(array $grants, bool $upgrade = false): array
+    private function runStep(array $grants): array
     {
         //real installer, the step relies on its permissions check
         $install = new class extends \Galette\Core\Install {
@@ -42,7 +41,7 @@ class InstallDbChecksTest extends TestCase
                 return true;
             }
         };
-        $install->setMode($upgrade ? \Galette\Core\Install::UPDATE : \Galette\Core\Install::INSTALL);
+        $install->setMode(\Galette\Core\Install::INSTALL);
 
         $zdb = $this->createStub(\Galette\Core\Db::class);
         $zdb->method('isEngineSUpported')->willReturn(true);
@@ -133,9 +132,9 @@ class InstallDbChecksTest extends TestCase
     }
 
     /**
-     * Test ALTER operation is checked on upgrade
+     * Test ALTER operation is displayed if it has been checked
      */
-    public function testUpgrade(): void
+    public function testAlter(): void
     {
         $grants = [
             'create' => true,
@@ -147,7 +146,7 @@ class InstallDbChecksTest extends TestCase
             'alter'  => new \Exception('alter exception')
         ];
 
-        [$result, $permsdb_ok] = $this->runStep($grants, upgrade: true);
+        [$result, $permsdb_ok] = $this->runStep($grants);
 
         $this->assertFalse($permsdb_ok);
         $this->assertSame(
@@ -164,7 +163,7 @@ class InstallDbChecksTest extends TestCase
         );
 
         $grants['alter'] = true;
-        [$result, $permsdb_ok] = $this->runStep($grants, upgrade: true);
+        [$result, $permsdb_ok] = $this->runStep($grants);
         $this->assertTrue($permsdb_ok);
         $this->assertCount(7, $result);
         $this->assertSame(['message' => 'ALTER operation allowed', 'res' => true], end($result));

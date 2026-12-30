@@ -174,6 +174,7 @@ class GaletteApplication extends Application
         return [
             Command\Checks::class => [],
             Command\Install::class => [],
+            Command\Update::class => [],
             Command\CacheClear::class => [],
             Command\Status::class => ['installed' => true],
             Command\Cron::class => ['installed' => true],
