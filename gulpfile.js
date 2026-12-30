@@ -61,7 +61,7 @@ const paths = {
     halloween_logo: './ui/images/galette_halloween.webp',
     xmas_logo: './ui/images/galette_xmas.webp',
     photo:'./ui/images/default.png',
-    telemetry: './ui/images/telemetry.svg'
+    telemetry: './ui/images/{telemetry,registration}.svg'
   },
   styles: {
     summernote: [

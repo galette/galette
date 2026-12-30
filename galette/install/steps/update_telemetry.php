@@ -49,7 +49,7 @@ if ($telemetry_sent) {
                         <li><?php echo _T("What Galette runs on: system, web server, PHP and database"); ?></li>
                         <li><?php echo _T("A random identifier, not to count you twice"); ?></li>
                     </ul>
-                    <p><?php echo _T("Nothing about your organization or its members, and nothing is sent without you."); ?></p>
+                    <p><?php echo _T("Nothing about your organization or its members. Once sent, figures are refreshed every week."); ?></p>
     <?php
     if ($telemetry_infos !== null) {
         ?>

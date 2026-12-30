@@ -50,12 +50,27 @@
     text-decoration: underline;
     cursor: pointer;
   }
-  .ui.checkbox {
-    margin-left: auto;
+}
+/* on the dashboard: a panel for telemetry, another one for registration */
+.telemetry-panels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 34px 24px;
+  margin: 24px 0 0;
+  .telemetry-panel {
+    flex: 1 1 400px;
+    box-sizing: border-box;
+    min-width: 0;
+    margin: 0;
+    padding: 22px 26px;
+  }
+  .actions {
+    margin-top: 16px;
   }
 }
-#telemetry_share .telemetry-panel {
-  margin: 20px 0 0;
+.telemetry-hide {
+  margin: 12px 0 0;
+  text-align: right;
 }
 .telemetry-infos {
   width: min(34rem, calc(100vw - 28px));
@@ -112,8 +127,8 @@
       margin: -40px 0 0;
       align-self: flex-start;
     }
-    .ui.checkbox {
-      margin-left: 0;
-    }
+  }
+  .telemetry-panels .telemetry-panel {
+    padding: 18px;
   }
 }

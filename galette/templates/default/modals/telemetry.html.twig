@@ -14,7 +14,7 @@
                 <li>{{ _T("What Galette runs on: system, web server, PHP and database") }}</li>
                 <li>{{ _T("A random identifier, not to count you twice") }}</li>
             </ul>
-            <p>{{ _T("Nothing about your organization or its members, and nothing is sent without you.") }}</p>
+            <p>{{ _T("Nothing about your organization or its members. Once sent, figures are refreshed every week.") }}</p>
             <details>
                 <summary>{{ _T("Raw data") }}</summary>
                 <pre tabindex="0" dir="ltr"></pre>
@@ -45,12 +45,12 @@
                         }
                     );
     {% endif %}
-                    var _panel = $('#telemetry_share');
+                    var _panel = $('#telemetry_block');
                     if (_panel.find('#telemetry').length > 0) {
-                        //the panel thanks, and only keeps what remains to be done
+                        //the panel thanks, registration remains if it has not been done
                         _panel.find('.telemetry-unsent, .telemetry-error').remove();
                         if ($('#register').length === 0) {
-                            _panel.find('.actions').remove();
+                            $('.telemetry-hide').remove();
                         }
                         _panel.find('h2').text(data.message).trigger('focus');
                         return;
@@ -65,7 +65,7 @@
                 };
 
                 var _telemetryFailed = function() {
-                    var _panel = $('#telemetry_share');
+                    var _panel = $('#telemetry_block');
                     if (_panel.find('#telemetry').length > 0) {
                         _panel.find('.actions').before(
                             $('<p class="ui red message telemetry-error" role="alert"></p>')
@@ -89,13 +89,13 @@
                         return;
                     }
                     _telemetrySending = true;
-                    $('#telemetry_share .telemetry-error').remove();
+                    $('.telemetry-error').remove();
                     $.ajax({
                         url:  '{{ url_for('telemetrySend') }}',
                         method: 'POST',
                         {% include "elements/js/loader.js.twig" with {
                             loader: 'button',
-                            selector: '#telemetry_share #telemetry, .main-content #show_telemetry:not(.more)',
+                            selector: '#telemetry, .main-content #show_telemetry:not(.more)',
                             extra_complete: '_telemetrySending = false;'
                         } %},
                         success: function(data) {
@@ -252,7 +252,7 @@
                         registeredHere = true;
                         clearRegistrationPending();
         {%  if orig is defined and orig == 'desktop' %}
-                        $('#register').remove();
+                        $('#register_block').remove();
                         //nothing left to share: hidden, as it would be on the next load
                         if ($('#telemetry').length == 0) {
                             $('#telemetry_share').remove();

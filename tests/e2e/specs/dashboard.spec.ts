@@ -45,7 +45,7 @@ test.describe('Dashboard', () => {
       await route.fulfill({ json: { success: true, message: 'Telemetry thanks' } });
     });
 
-    const panel = page.locator('#telemetry_share');
+    const panel = page.locator('#telemetry_block');
     const dialog = page.locator('dialog#telemetry_infos');
     await expect(dialog).toBeHidden();
     await panel.locator('#show_telemetry').click();
@@ -73,7 +73,7 @@ test.describe('Dashboard', () => {
 
     //only registration remains
     await expect(panel.locator('#telemetry, #show_telemetry')).toHaveCount(0);
-    await expect(panel.locator('#register')).toBeVisible();
+    await expect(page.locator('#register')).toBeVisible();
   });
 
   test('Dashboard - Telemetry that cannot be sent may be sent again', async ({ loggedInPage: page }) => {
@@ -82,7 +82,7 @@ test.describe('Dashboard', () => {
       await route.fulfill({ json: { success, message: success ? 'Telemetry thanks' : 'Unreachable' } });
     });
 
-    const panel = page.locator('#telemetry_share');
+    const panel = page.locator('#telemetry_block');
     await panel.locator('#telemetry').click();
     await expect(panel.getByRole('alert')).toBeVisible();
 

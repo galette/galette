@@ -28,36 +28,45 @@
 {% endif %}
 {% if not hide_telemetry and not callstatic('\\Galette\\Core\\Galette', 'isDemo') %}
         <div class="sixteen wide column" id="telemetry_share">
-            <section class="telemetry-panel" aria-labelledby="telemetry_share_title">
-                <img src="{{ base_path() }}/{{ theme_asset('images/telemetry.svg') }}" alt="" width="104" height="104"/>
-                <div>
-                    <h2 id="telemetry_share_title" tabindex="-1">{{ _T("Help us know about you!") }}</h2>
+            <div class="telemetry-panels">
     {% if not telemetry_sent %}
-                    <p class="telemetry-unsent">{{ _T("A few anonymous figures, in one click.") }}</p>
-    {% else %}
-                    <p>{{ _T("Register your organization as a Galette user") }}</p>
-    {% endif %}
-                    <div class="actions">
-    {% if not telemetry_sent %}
-                        <button type="button" id="telemetry" class="ui blue labeled icon button telemetry-unsent">
-                            <i class="paper plane icon" aria-hidden="true"></i>
-                            {{ _T("Send") }}
-                        </button>
-                        <button type="button" id="show_telemetry" class="more telemetry-unsent" aria-haspopup="dialog">{{ _T("What will be sent?") }}</button>
-    {% endif %}
-    {% if not registered %}
-                        <a class="ui labeled icon button" href="{{ constant('GALETTE_TELEMETRY_URI') }}reference?showmodal&uuid={{ reguuid }}" id="register" title="{{ _T("Register your organization as a Galette user") }}" target="_blank" rel="noopener">
-                            <i class="id card icon" aria-hidden="true"></i>
-                            {{ _T("Register") }}
-                        </a>
-    {% endif %}
-                        <div class="tooltip ui toggle checkbox" title="{{ _T("The panel will be automatically hidden once you have registered and send telemetry data. Check the box if you want to hide it anyways.") }}">
-                            <input type="checkbox" name="hide_telemetry" id="hide_telemetry" value="1"/>
-                            <label for="hide_telemetry">{{ _T("Hide this panel") }}</label>
+                <section class="telemetry-panel" id="telemetry_block" aria-labelledby="telemetry_title">
+                    <img src="{{ base_path() }}/{{ theme_asset('images/telemetry.svg') }}" alt="" width="104" height="104"/>
+                    <div>
+                        <h2 id="telemetry_title" tabindex="-1">{{ _T("Help us know about you!") }}</h2>
+                        <p class="telemetry-unsent">{{ _T("A few anonymous figures, in one click.") }}</p>
+                        <div class="actions telemetry-unsent">
+                            <button type="button" id="telemetry" class="ui blue labeled icon button">
+                                <i class="paper plane icon" aria-hidden="true"></i>
+                                {{ _T("Send") }}
+                            </button>
+                            <button type="button" id="show_telemetry" class="more" aria-haspopup="dialog">{{ _T("What will be sent?") }}</button>
                         </div>
                     </div>
+                </section>
+    {% endif %}
+    {% if not registered %}
+                <section class="telemetry-panel" id="register_block" aria-labelledby="register_title">
+                    <img src="{{ base_path() }}/{{ theme_asset('images/registration.svg') }}" alt="" width="104" height="104"/>
+                    <div>
+                        <h2 id="register_title">{{ _T("Tell us who you are!") }}</h2>
+                        <p>{{ _T("Register your organization as a Galette user") }}</p>
+                        <div class="actions">
+                            <a class="ui blue labeled icon button" href="{{ constant('GALETTE_TELEMETRY_URI') }}reference?showmodal&uuid={{ reguuid }}" id="register" target="_blank" rel="noopener">
+                                <i class="id card icon" aria-hidden="true"></i>
+                                {{ _T("Register") }}
+                            </a>
+                        </div>
+                    </div>
+                </section>
+    {% endif %}
+            </div>
+            <div class="telemetry-hide">
+                <div class="tooltip ui toggle checkbox" title="{{ _T("The panel will be automatically hidden once you have registered and send telemetry data. Check the box if you want to hide it anyways.") }}">
+                    <input type="checkbox" name="hide_telemetry" id="hide_telemetry" value="1"/>
+                    <label for="hide_telemetry">{{ _T("Hide this panel") }}</label>
                 </div>
-            </section>
+            </div>
         </div>
 {% endif %}
         <div id="dashboard-main" class="sixteen wide{% if has_news %} tablet ten wide computer{% endif %} column">
