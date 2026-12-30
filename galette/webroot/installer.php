@@ -202,8 +202,9 @@ if ($install_disabled || $install_locked) {
         //try to detect installed version from database to skip manual selection
         $detected = isset($zdb) ? $install->getCurrentVersion($zdb) : false;
         //an up to date database still goes through version selection, which is
-        //where the user is asked to confirm rerunning the update scripts
-        if ($detected !== false && $detected !== GALETTE_DB_VERSION) {
+        //where the user is asked to confirm rerunning the update scripts. So does
+        //a database older than 0.70: it does not store its version
+        if ($detected !== false && (float)$detected >= 0.70 && $detected !== GALETTE_DB_VERSION) {
             $install->setInstalledVersion($detected);
             $install->atDbUpgradeStep();
         } else {
