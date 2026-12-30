@@ -26,7 +26,7 @@
  */
 
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { basename, dirname, extname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import autoprefixer from 'autoprefixer';
@@ -40,7 +40,6 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const FOMANTIC = join(ROOT, 'node_modules/fomantic-ui');
 const THEME = join(ROOT, 'ui/semantic');
 const IMAGES = join(ROOT, 'ui/images');
-const EMOJIS = join(ROOT, 'node_modules/@twemoji/svg');
 //LESS imports are relative: sources of Fomantic and of Galette have to be gathered
 const SOURCES = join(ROOT, 'semantic/src');
 const THEMES = join(ROOT, 'galette/webroot/themes');
@@ -56,9 +55,6 @@ const BROWSERS = [
   'Edge 12',
   'ie 11'
 ];
-
-const EMOJI_MAP = /^@emoji-map:\s*\{([^}]*)\}/m;
-const EMOJI_ENTRY = /^\s*([\w-]+)\s*:\s*([^;]+?)\s*;\s*$/;
 
 const USAGE = `Usage: node bin/build-fomantic.mjs [options] [css] [js] [assets]
 
@@ -157,28 +153,6 @@ function getComponents(root, components, extension) {
   );
 }
 
-/** Emojis as [file name, emoji name], from the last theme that defines them */
-function getEmojis() {
-  const theme = /^@emoji\s*:\s*'([^']+)'/m.exec(readFileSync(join(SOURCES, 'theme.config'), 'utf8'))[1];
-  const map = ['themes/default', `themes/${theme}`, 'site']
-    .map((dir) => join(SOURCES, dir, 'elements/emoji.variables'))
-    .filter((path) => existsSync(path))
-    .map((path) => EMOJI_MAP.exec(readFileSync(path, 'utf8')))
-    .findLast((match) => match !== null);
-
-  const lines = (map?.[1] ?? '').split('\n').filter((line) => line.trim() !== '');
-  if (lines.length === 0) {
-    throw new Error('No emojis found in the variables of the theme');
-  }
-  return lines.map((line) => {
-    const entry = EMOJI_ENTRY.exec(line);
-    if (entry === null) {
-      throw new Error(`Unexpected line in the emojis map: ${line}`);
-    }
-    return [entry[1], entry[2]];
-  });
-}
-
 async function compileLess(path, variables = {}) {
   try {
     const { css } = await less.render(readFileSync(path, 'utf8'), {
@@ -192,27 +166,10 @@ async function compileLess(path, variables = {}) {
   }
 }
 
-/**
- * LESS needs seconds to loop over thousands of emojis: have it compile a single one,
- * and repeat the rule it gives.
- */
-async function compileEmojis(path) {
-  const css = await compileLess(path, { 'emoji-map': '{ emoji-file: emoji-name; }' });
-  const rule = /^[^\n{}]*emoji-name[^{}]*\{[^{}]*emoji-file[^{}]*\}\n/m;
-  if (!rule.test(css)) {
-    throw new Error('The rule of the emojis was not found in the compiled component');
-  }
-  return css.replace(rule, (model) =>
-    getEmojis()
-      .map(([file, name]) => model.replaceAll('emoji-file', file).replaceAll('emoji-name', name))
-      .join('')
-  );
-}
-
 async function buildPalette(theme, base, palette, isDefault, components, banner) {
   const compiled = [];
   for (const path of getComponents(SOURCES, components, 'less')) {
-    compiled.push(await (basename(path) === 'emoji.less' ? compileEmojis(path) : compileLess(path)));
+    compiled.push(await compileLess(path));
   }
   const css = rebaseAssets(compiled.join('\n').replaceAll('../../themes', 'themes'), theme, base);
 
@@ -293,10 +250,6 @@ function buildBaseAssets(output) {
   for (const image of ['bg.png', 'bg-rtl.png']) {
     cpSync(join(IMAGES, image), join(galette, 'images', image));
   }
-  cpSync(EMOJIS, join(galette, 'emojis'), {
-    recursive: true,
-    filter: (path) => path === EMOJIS || extname(path) === '.svg'
-  });
 }
 
 export async function buildAll() {

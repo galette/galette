@@ -73,6 +73,7 @@ Removals and requirements
 - The "default" theme is now named "classic", in webroot/themes/classic
 - Files you add to Galette pages (galette_local.css, galette_print_local.css and tracking.js) are now in config/local, whatever the theme is; name a stylesheet galette_local.classic.css to use it with the "classic" theme only. They are copied there on update, if they are still in webroot/themes/default
 - Local stylesheets are loaded after plugins ones
+- Emojis from Twemoji are no longer provided: they were only used on the dashboard
 - The post contribution script is deprecated, webhooks replace it: it will be removed in Galette 2.1, and can no longer be set when none is
 
 Plugins
