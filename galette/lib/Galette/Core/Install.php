@@ -59,6 +59,9 @@ class Install
     public const string INSTALL = 'i';
     public const string UPDATE = 'u';
 
+    /** Oldest version that can be updated, the first one to store its version in the database */
+    public const string OLDEST_VERSION = '0.70';
+
     //db version/galette version mapper
     /** @var array<string, string> */
     private array $versions_mapper = [
@@ -885,6 +888,14 @@ class Install
         } catch (\LogicException) {
             // no log: already logged by Db::getDbVersion()
             return null;
+        }
+        if ((float)$version < (float)self::OLDEST_VERSION) {
+            return sprintf(
+                //TRANS: %1$s is the oldest version that can be updated, %2$s the prefix of tables names
+                _T('No version of Galette has been found in the database. If it comes from a version older than %1$s, install the latest Galette 1.3 first, update the database with it, then install this version and start the update again. Otherwise, make sure the name of the database and the tables prefix ("%2$s") are the right ones.'),
+                self::OLDEST_VERSION,
+                PREFIX_DB
+            );
         }
         $migrations = new CoreMigrations($zdb);
         if ($migrations->isRestored($version)) {

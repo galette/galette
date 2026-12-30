@@ -70,7 +70,6 @@ if (!$conndb_ok) {
 
 //an update starts as soon as this step is passed, if installed version is known
 $update_from = false;
-$to_update = false;
 $refusal = null;
 if ($install->isUpgrade() && $db_connected === true && $supported_db && $permsdb_ok) {
     $detected = $install->getCurrentVersion($zdb);
@@ -78,11 +77,7 @@ if ($install->isUpgrade() && $db_connected === true && $supported_db && $permsdb
     if ($refusal !== null) {
         echo '<p class="ui red message">' . htmlspecialchars($refusal) . '</p>';
     } elseif ($detected !== false && !$zdb->isUpToDate()) {
-        $to_update = true;
-        if ((float)$detected >= 0.70) {
-            //older databases do not store their version, it is asked on next step
-            $update_from = GaletteInstall::getReleaseName($detected);
-        }
+        $update_from = GaletteInstall::getReleaseName($detected);
     }
 }
 if ($update_from !== false) {
@@ -98,10 +93,6 @@ if ($update_from !== false) {
                 <dd><?php echo htmlspecialchars(ltrim(GALETTE_VERSION, 'v')); ?></dd>
             </div>
         </dl>
-    <?php
-}
-if ($to_update) {
-    ?>
         <div class="ui orange message">
             <div class="header"><?php echo _T("Back up your database and your files first"); ?></div>
             <p><?php echo _T("The update cannot be undone: a backup is the only way to go back to the installed version."); ?></p>

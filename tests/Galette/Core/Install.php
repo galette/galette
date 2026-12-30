@@ -80,14 +80,10 @@ class Install extends BaseGaletteTestCase
         $update_scripts = \Galette\Core\Install::getUpdateScripts(
             GALETTE_BASE_PATH . '/install',
             'pgsql',
-            '0.6'
+            \Galette\Core\Install::OLDEST_VERSION
         );
 
         $knowns = [
-            '0.61'  => 'upgrade-to-0.61-pgsql.sql',
-            '0.62'  => 'upgrade-to-0.62-pgsql.sql',
-            '0.63'  => 'upgrade-to-0.63-pgsql.sql',
-            '0.70'  => 'upgrade-to-0.70.php',
             '0.71'  => 'upgrade-to-0.71-pgsql.sql',
             '0.74'  => 'upgrade-to-0.74-pgsql.sql',
             '0.75'  => 'upgrade-to-0.75-pgsql.sql',
@@ -114,24 +110,23 @@ class Install extends BaseGaletteTestCase
         $update_scripts = \Galette\Core\Install::getUpdateScripts(
             GALETTE_BASE_PATH . '/install',
             'pgsql',
-            '0.7'
+            '0.8'
         );
 
-        //if we're from 0.7.0, there are 4 less update scripts
-        $this->assertCount(count($knowns) - 4, $update_scripts);
+        //if we're from 0.8.0, there are 5 less update scripts
+        $this->assertCount(count($knowns) - 5, $update_scripts);
 
         $update_scripts = \Galette\Core\Install::getUpdateScripts(
             GALETTE_BASE_PATH . '/install'
         );
 
         //without specifying database nor version, we got all update scripts
-        $all_knowns = ['0.60' => 'upgrade-to-0.60-pgsql.sql'] + $knowns;
-        $this->assertEquals(array_values($update_scripts), array_keys($all_knowns));
+        $this->assertEquals(array_values($update_scripts), array_keys($knowns));
 
         $this->install->setMode(\Galette\Core\Install::UPDATE);
         $errors = [];
         $this->install->setDbType(\Galette\Core\Db::PGSQL, $errors);
-        $this->install->setInstalledVersion('0.6');
+        $this->install->setInstalledVersion(\Galette\Core\Install::OLDEST_VERSION);
         $update_scripts = $this->install->getScripts(
             GALETTE_BASE_PATH . '/install'
         );
