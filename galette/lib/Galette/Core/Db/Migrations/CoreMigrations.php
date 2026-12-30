@@ -35,6 +35,9 @@ final readonly class CoreMigrations
      */
     public const string STARTED_VERSION = '1.900';
 
+    /** Recorded along with migrations from their end until data have been initialized */
+    private const string INITIALIZATION = 'initialization';
+
     /**
      * Constructor
      *
@@ -52,6 +55,33 @@ final readonly class CoreMigrations
     public function getMissing(): array
     {
         return array_values(array_diff($this->getAvailable(), $this->getDone() ?? []));
+    }
+
+    /**
+     * Record that data are to be initialized: the database is not up to date until they are,
+     * even if there are no more migrations to run
+     */
+    public function startInitialization(): void
+    {
+        if (!$this->isInitializationPending()) {
+            $this->zdb->dbal->insert(PREFIX_DB . Migrator::TABLE, ['version' => self::INITIALIZATION]);
+        }
+    }
+
+    /**
+     * Record that data have been initialized
+     */
+    public function endInitialization(): void
+    {
+        $this->zdb->dbal->delete(PREFIX_DB . Migrator::TABLE, ['version' => self::INITIALIZATION]);
+    }
+
+    /**
+     * Has an update stopped before data were initialized?
+     */
+    public function isInitializationPending(): bool
+    {
+        return in_array(self::INITIALIZATION, $this->getRecorded() ?? [], strict: true);
     }
 
     /**
@@ -84,6 +114,7 @@ final readonly class CoreMigrations
             $this->zdb->dbal->delete(PREFIX_DB . Migrator::TABLE, ['version' => $version]);
         }
         $this->getMigrator()->markAsDone();
+        $this->endInitialization();
     }
 
     /**
@@ -148,13 +179,26 @@ final readonly class CoreMigrations
      */
     private function getDone(): ?array
     {
+        $versions = $this->getRecorded();
+        return $versions === null ? null : array_values(array_filter(
+            $versions,
+            static fn(string $version): bool => str_starts_with($version, self::CORE_NAMESPACE . '\\')
+        ));
+    }
+
+    /**
+     * Get everything that is recorded in migrations table
+     *
+     * @return ?list<string> Null if there is no such table
+     */
+    private function getRecorded(): ?array
+    {
         if (!$this->zdb->tableExists(Migrator::TABLE)) {
             return null;
         }
-        $versions = $this->zdb->dbal->fetchFirstColumn('SELECT version FROM ' . PREFIX_DB . Migrator::TABLE);
-        return array_values(array_filter(
-            array_map(strval(...), $versions),
-            static fn(string $version): bool => str_starts_with($version, self::CORE_NAMESPACE . '\\')
-        ));
+        return array_map(
+            strval(...),
+            $this->zdb->dbal->fetchFirstColumn('SELECT version FROM ' . PREFIX_DB . Migrator::TABLE)
+        );
     }
 }

@@ -634,6 +634,35 @@ class Install extends BaseGaletteTestCase
     }
 
     /**
+     * Test a configuration file that is refused does not replace database information already entered
+     */
+    public function testLoadRefusedConfigForUpdate(): void
+    {
+        $conffile = GALETTE_CONFIG_PATH . 'config.inc.php';
+        $backup = file_get_contents($conffile);
+
+        try {
+            $errors = [];
+            $this->install->setDbType(TYPE_DB, $errors);
+            $this->install->setDsn(host: 'former', port: '1234', name: 'db_name', user: 'user', pass: 'pass');
+            $this->install->setTablesPrefix('former_');
+            file_put_contents(
+                $conffile,
+                str_replace("'" . TYPE_DB . "'", "'unknown'", $this->install->getConfigFileContents())
+            );
+
+            $this->install->setDsn(host: 'entered', port: '1234', name: 'db_name', user: 'user', pass: 'pass');
+            $this->install->setTablesPrefix('entered_');
+            $this->assertFalse($this->install->loadExistingConfigForUpdate($errors));
+            $this->assertCount(1, $errors);
+            $this->assertSame('entered', $this->install->getDbHost());
+            $this->assertSame('entered_', $this->install->getTablesPrefix());
+        } finally {
+            file_put_contents($conffile, $backup);
+        }
+    }
+
+    /**
      * Test an invalid configuration file, from an unescaped password, is written again
      */
     public function testWriteConfFileReplacesInvalid(): void
@@ -846,13 +875,19 @@ define('PREFIX_DB', '" . PREFIX_DB . "');
     }
 
     /**
-     * Step before an update is not named as the one of an installation
+     * Steps of an update are not named as those of an installation
      */
-    public function testUpdateConfirmationStep(): void
+    public function testUpdateSteps(): void
     {
         $this->install->setMode(\Galette\Core\Install::UPDATE);
-        $this->install->atDbCheckStep();
+        $this->install->atCheckStep();
         $this->assertSame('Before updating', $this->install->getStepDetail('title'));
+        $this->assertSame('installation/update.html', $this->install->getStepDetail('documentation'));
+
+        $this->install->atDbUpgradeStep();
+        $this->assertSame('Update result', $this->install->getStepDetail('title'));
+        $this->install->atEndStep();
+        $this->assertSame('Update result', $this->install->getStepDetail('title'));
         $this->assertSame('installation/update.html', $this->install->getStepDetail('documentation'));
     }
 
@@ -887,6 +922,17 @@ define('PREFIX_DB', '" . PREFIX_DB . "');
         $this->assertStringContainsString('<li>Choose &lt;currency&gt;</li>', $html);
         $this->assertStringContainsString('<span class="count">2/2</span>', $html);
         $this->assertSame(1, substr_count($html, 'orange exclamation triangle'));
+
+        //messages of several reports come together, ahead of their details
+        $html = $this->install->getReportMessages([$report[1], $warning], 'Plugin <one>');
+        $this->assertStringContainsString('Failed operations - Plugin &lt;one&gt;</div>', $html);
+        $this->assertStringContainsString('To be checked - Plugin &lt;one&gt;</div>', $html);
+        $this->assertStringNotContainsString('<details', $html);
+        $this->assertSame('', $this->install->getReportMessages([$report[0]], 'Plugin'));
+
+        $html = $this->install->getReportDetails('Plugin', [$report[1], $warning]);
+        $this->assertStringStartsWith('<details class="checklist">', $html);
+        $this->assertStringNotContainsString(' message ', $html);
     }
 
     /**

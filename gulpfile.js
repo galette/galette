@@ -60,7 +60,8 @@ const paths = {
     logo: './ui/images/galette.webp',
     halloween_logo: './ui/images/galette_halloween.webp',
     xmas_logo: './ui/images/galette_xmas.webp',
-    photo:'./ui/images/default.png'
+    photo:'./ui/images/default.png',
+    telemetry: './ui/images/telemetry.svg'
   },
   styles: {
     summernote: [
@@ -195,7 +196,11 @@ function galette() {
     .pipe(gulp.dest(paths.assets.theme.images))
     .pipe(browserSync.stream());
 
-  return merge(favicon, logo, halloween_logo, xmas_logo, photo, preview);
+  const telemetry = gulp.src(paths.src.telemetry)
+    .pipe(gulp.dest(paths.assets.theme.images))
+    .pipe(browserSync.stream());
+
+  return merge(favicon, logo, halloween_logo, xmas_logo, photo, preview, telemetry);
 }
 
 function clean() {

@@ -336,6 +336,10 @@ class Db
             Analog::log('Database has to be updated, missing: ' . implode(', ', $missing), Analog::WARNING);
             return false;
         }
+        if ($migrations->isInitializationPending()) {
+            Analog::log('Database has to be updated, data have not been initialized', Analog::WARNING);
+            return false;
+        }
         return true;
     }
 

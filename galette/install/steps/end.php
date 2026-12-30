@@ -14,14 +14,8 @@ $session[hash('xxh128', GALETTE_ROOT)] = null;
 unset($session[hash('xxh128', GALETTE_ROOT)]);
 ?>
     <p class="ui green message">
-<?php
-if ($install->isInstall()) {
-    echo _T("Galette has been successfully installed!");
-}
-if ($install->isUpgrade()) {
-    echo _T("Galette has been successfully updated!");
-}
-?>
+        <?php echo _T("Galette has been successfully installed!"); ?>
+
     </p>
 
     <form action="<?php echo GALETTE_BASE_PATH; ?>" method="get">

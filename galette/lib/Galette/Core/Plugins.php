@@ -94,6 +94,8 @@ class Plugins
     #[Inject]
     protected Preferences $preferences;
     protected bool $autoload = false;
+    /** Whether plugins are only read, see readModules() */
+    private bool $read_only = false;
 
     #[Inject]
     protected Translator $translator;
@@ -323,6 +325,10 @@ class Plugins
             //do not let isExplicitlyDisabled() overwrite the root cause.
             return false;
         }
+        if ($this->read_only) {
+            $this->readModuleState($entry);
+            return true;
+        }
         if ($this->isExplicitlyDisabled()) {
             Analog::log(
                 sprintf('Plugin "%s" is explicitly disabled', $entry),
@@ -343,6 +349,42 @@ class Plugins
         }
         $this->check();
         return true;
+    }
+
+    /**
+     * Read modules definitions, and the version of their database, without building any
+     * plugin nor writing anything
+     *
+     * For databases that are not up to date: a plugin may need preferences or tables that are
+     * not there yet. Whether a plugin has been installed is only known from its version: those
+     * installed before versions were stored are not told apart. Use another instance to load them.
+     *
+     * @param Db     $zdb  Database instance
+     * @param string $path could be a separated list of paths
+     *                     (path separator depends on your OS).
+     */
+    public function readModules(Db $zdb, string $path): void
+    {
+        $this->read_only = true;
+        $this->setDb($zdb);
+        $this->autoload($path);
+        $this->loadDbModules();
+        $this->parseModules();
+        uasort($this->modules, $this->sortModules(...));
+    }
+
+    /**
+     * Set the state of a module that is only read
+     *
+     * @param string $id Module ID
+     */
+    private function readModuleState(string $id): void
+    {
+        if (file_exists($this->getDisabledPath($id)) || file_exists($this->getCurrentRoot() . '/_disabled')) {
+            $this->setDisabled(self::DISABLED_EXPLICIT);
+            return;
+        }
+        $this->postRegistrationChecks();
     }
 
     /**

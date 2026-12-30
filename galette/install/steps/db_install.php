@@ -18,17 +18,9 @@ declare(strict_types=1);
 $db_installed = $install->executeScripts($zdb);
 
 if ($db_installed === false) {
-    $msg = _T("Database has not been installed!");
-    if ($install->isUpgrade()) {
-        $msg = _T("Database has not been upgraded!");
-    }
-    echo '<p class="ui red message">' . $msg . '</p>';
+    echo '<p class="ui red message">' . _T("Database has not been installed!") . '</p>';
 } else {
-    $msg = _T("Database has been installed :)");
-    if ($install->isUpgrade()) {
-        $msg = _T("Database has been upgraded :)");
-    }
-    echo '<p class="ui green message">' . $msg . '</p>';
+    echo '<p class="ui green message">' . _T("Database has been installed :)") . '</p>';
 }
 echo $install->getReportChecklist(_T("Operations on the database"), $install->getDbInstallReport());
 ?>

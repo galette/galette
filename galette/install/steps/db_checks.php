@@ -9,7 +9,6 @@
 declare(strict_types=1);
 
 use Galette\Core\Db as GaletteDb;
-use Galette\Core\Install as GaletteInstall;
 
 /**
  * @var \Galette\Core\Install $install
@@ -56,56 +55,18 @@ if (!$conndb_ok) {
 } elseif ($supported_db === true) {
     if (!$permsdb_ok) {
         echo '<div class="ui red message">';
-        echo '<p>';
-        if ($install->isInstall()) {
-            echo _T("GALETTE hasn't got enough permissions on the database to continue the installation.");
-        } elseif ($install->isUpgrade()) {
-            echo _T("GALETTE hasn't got enough permissions on the database to continue the update.");
-        }
-        echo '</p>';
+        echo '<p>' . _T("GALETTE hasn't got enough permissions on the database to continue the installation.") . '</p>';
         echo '</div>';
     }
     echo $install->getReportChecklist(_T("Permissions on the base"), $result);
-}
-
-//an update starts as soon as this step is passed, if installed version is known
-$update_from = false;
-$refusal = null;
-if ($install->isUpgrade() && $db_connected === true && $supported_db && $permsdb_ok) {
-    $detected = $install->getCurrentVersion($zdb);
-    $refusal = $install->getRefusal($zdb);
-    if ($refusal !== null) {
-        echo '<p class="ui red message">' . htmlspecialchars($refusal) . '</p>';
-    } elseif ($detected !== false && !$zdb->isUpToDate()) {
-        $update_from = GaletteInstall::getReleaseName($detected);
-    }
-}
-if ($update_from !== false) {
-    ?>
-        <dl class="update-versions">
-            <div>
-                <dt><?php echo _T("Installed version"); ?></dt>
-                <dd><?php echo htmlspecialchars($update_from); ?></dd>
-            </div>
-            <i class="arrow <?php echo $i18n->isRtl() ? 'left' : 'right'; ?> icon" aria-hidden="true"></i>
-            <div>
-                <dt><?php echo _T("New version"); ?></dt>
-                <dd><?php echo htmlspecialchars(ltrim(GALETTE_VERSION, 'v')); ?></dd>
-            </div>
-        </dl>
-        <div class="ui orange message">
-            <div class="header"><?php echo _T("Back up your database and your files first"); ?></div>
-            <p><?php echo _T("The update cannot be undone: a backup is the only way to go back to the installed version."); ?></p>
-        </div>
-    <?php
 }
 ?>
 
     <form action="installer.php" method="POST" class="ui form">
         <div class="installer-actions">
             <div>
-                <button type="submit"<?php echo (!$conndb_ok || !$permsdb_ok || $refusal !== null) ? ' disabled="disabled"' : ''; ?> class="ui right labeled primary icon button"><i class="angle double <?php echo $i18n->isRtl() ? 'left' : 'right'; ?> icon" aria-hidden="true"></i> <?php echo $update_from !== false ? _T("Update the database") : _T("Next step"); ?></button>
-                <?php echo ($conndb_ok && $permsdb_ok && $refusal === null) ? '<input type="hidden" name="install_dbperms_ok" value="1"/>' : ''; ?>
+                <button type="submit"<?php echo (!$conndb_ok || !$permsdb_ok) ? ' disabled="disabled"' : ''; ?> class="ui right labeled primary icon button"><i class="angle double <?php echo $i18n->isRtl() ? 'left' : 'right'; ?> icon" aria-hidden="true"></i> <?php echo _T("Next step"); ?></button>
+                <?php echo ($conndb_ok && $permsdb_ok) ? '<input type="hidden" name="install_dbperms_ok" value="1"/>' : ''; ?>
             </div>
             <div>
                 <button type="submit" id="btnback" name="stepback_btn" formnovalidate class="ui labeled icon button"><i class="angle double <?php echo $i18n->isRtl() ? 'right' : 'left'; ?> icon" aria-hidden="true"></i> <?php echo _T("Back"); ?></button>
