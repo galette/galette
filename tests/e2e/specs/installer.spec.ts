@@ -111,15 +111,15 @@ test.describe('Installer', () => {
       { update_ok: '1' },
       { update_retry: '1' },
       { update_plugins: '1' },
-      { update_telemetry: '1' },
+      { send_telemetry: '1' },
       { stepback_btn: '1' },
       { install_permsok: '1' },
       { install_dbtype: 'mysql', install_dbhost: 'example.org', install_dbport: '3306', install_dbuser: 'u',
         install_dbpass: 'p', install_dbname: 'n', install_dbprefix: 'galette_' },
       { install_dbperms_ok: '1' },
       { install_dbwrite_ok: '1' },
-      { install_telemetry_ok: '1' },
-      { install_prefs_ok: '1' },
+      { install_adminlogin: 'admin', install_adminpass: 'p' },
+      { install_retry: '1' },
     ]) {
       const response = await page.request.post('/installer.php', { form });
       const body = await response.text();

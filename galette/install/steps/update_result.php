@@ -33,7 +33,7 @@ if (!$core['success']) {
         <div class="update-details">
             <?php echo $install->getReportDetails($release, $core['report']); ?>
         </div>
-        <form action="installer.php" method="post" class="ui form update-form">
+        <form action="installer.php" method="post" class="ui form wait-form">
             <div class="installer-actions">
                 <div>
                     <input type="hidden" name="update_retry" value="1"/>
@@ -48,7 +48,7 @@ if (!$core['success']) {
 
 if ($plugins === null) {
     ?>
-        <form action="installer.php" method="post" class="ui form update-form" id="update_plugins">
+        <form action="installer.php" method="post" class="ui form wait-form" id="update_plugins">
             <p><?php echo _T("Galette has been updated, its plugins remain to be."); ?></p>
             <div class="installer-actions">
                 <div>
@@ -101,7 +101,7 @@ if ($is_blocked) {
 }
 if ($wizard->hasFailedPlugins()) {
     ?>
-        <form action="installer.php" method="post" class="ui form update-form">
+        <form action="installer.php" method="post" class="ui form wait-form">
     <?php
     if (!$is_blocked) {
         echo '<p>' . _T("You can try again now, or later from the plugins page of Galette.") . '</p>';
@@ -133,7 +133,7 @@ if ($state['enable_file_left'] ?? false) {
         . '<br/>' . _T("Remember to remove it manually to re-secure the installer.") . '</p>';
 }
 
-include __DIR__ . '/update_telemetry.php';
+(require __DIR__ . '/telemetry.php')($wizard);
 
 //when only plugins had to be updated, there is nothing to tell about Galette
 if ($core['report'] !== [] || $plugins['plugins'] !== []) {

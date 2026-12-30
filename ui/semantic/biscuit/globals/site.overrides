@@ -2228,6 +2228,9 @@ body.installer {
   .telemetry-panel h2 {
     margin: 0;
   }
+  .telemetry-panels {
+    margin-bottom: 22px;
+  }
   .update-wait {
     width: min(26rem, calc(100vw - 28px));
     padding: 26px;

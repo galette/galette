@@ -12,9 +12,10 @@ use Galette\Util\Password;
 
 /**
  * @var \Galette\Core\I18n $i18n
+ * @var \Galette\Core\Install $install
  */
 ?>
-<form id="adminform" action="installer.php" method="post" class="ui form">
+<form id="adminform" action="installer.php" method="post" class="ui form wait-form">
     <h2><?php echo _T("Please chose the parameters of the admin account on Galette"); ?></h2>
     <div class="required field">
         <label for="install_adminlogin"><?php echo _T("Username:"); ?></label>
@@ -39,7 +40,7 @@ use Galette\Util\Password;
 
     <div class="installer-actions">
         <div>
-            <button type="submit" class="ui right labeled primary icon button"><i class="angle double <?php echo $i18n->isRtl() ? 'left' : 'right'; ?> icon" aria-hidden="true"></i> <?php echo _T("Next step"); ?></button>
+            <button type="submit" class="ui right labeled primary icon button"><i class="angle double <?php echo $i18n->isRtl() ? 'left' : 'right'; ?> icon" aria-hidden="true"></i> <?php echo _T("Install"); ?></button>
         </div>
     </div>
 </form>
@@ -72,3 +73,12 @@ use Galette\Util\Password;
         });
     });
 </script>
+<?php
+(require __DIR__ . '/wait.php')(
+    $install,
+    _T("Installation in progress"),
+    [
+        ['label' => _T("Database installation"), 'state' => 'done'],
+        ['label' => _T("Galette initialization"), 'state' => 'current']
+    ]
+);

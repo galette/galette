@@ -128,7 +128,7 @@ if ($ready) {
     <?php
 }
 ?>
-    <form action="installer.php" method="post" class="ui form update-form">
+    <form action="installer.php" method="post" class="ui form wait-form">
         <div class="installer-actions">
             <div>
 <?php

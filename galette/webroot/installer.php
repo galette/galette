@@ -10,16 +10,14 @@ declare(strict_types=1);
 
 use Galette\Core\Galette;
 use Galette\Core\Install as GaletteInstall;
+use Galette\Core\InstallWizard;
 use Galette\Core\Db as GaletteDb;
 use Analog\Analog;
 use Analog\Handler;
 use Analog\Handler\LevelName;
 use Galette\Core\Assets;
-use Galette\Core\Plugins;
-use Galette\Core\Preferences;
 use Galette\Core\Themes;
 use Galette\Core\UpdateWizard;
-use Galette\Util\Telemetry;
 
 define('GALETTE_ROOT', __DIR__ . '/../'); //@phpstan-ignore theCodingMachineSafe.function
 define('GALETTE_INSTALLER', value: true); //@phpstan-ignore theCodingMachineSafe.function
@@ -38,7 +36,7 @@ $logfile = 'galette_install';
 define('GALETTE_BASE_PATH', '../'); //@phpstan-ignore theCodingMachineSafe.function
 
 require_once __DIR__ . '/../includes/galette.inc.php';
-/** @var Plugins $plugins */
+/** @var \Galette\Core\Plugins $plugins */
 
 session_start([ //@phpstan-ignore theCodingMachineSafe.function
     'use_strict_mode' => true,
@@ -67,15 +65,14 @@ if (isset($session[hash('xxh128', GALETTE_ROOT)]) && !isset($_GET['raz'])) {
 
 $error_detected = [];
 
-//what is kept from one request to the next one while updating
-$update_key = hash('xxh128', GALETTE_ROOT) . '_update';
+//what is kept from one request to the next one
+$wizard_key = hash('xxh128', GALETTE_ROOT) . ($install->isUpgrade() ? '_update' : '_install');
 if (
-    $install->isUpgrade()
-    && $install->isEndStep()
+    $install->isEndStep()
     && $install->isInstallEnabled()
-    && !($session[$update_key]['enable_file_left'] ?? false)
+    && !($session[$wizard_key]['enable_file_left'] ?? false)
 ) {
-    //installer has been enabled again: this is another update
+    //installer has been enabled again: this is an update
     $install = new GaletteInstall();
 }
 
@@ -95,12 +92,11 @@ if (
     $install->setMode($expected_mode);
 }
 //The installer is disabled unless the enable file is present (fail-safe). This
-//applies to both install and update. The check is dropped once telemetry step
-//has been passed, so the init and end screens keep rendering after the enable
-//file has been removed - which happens while the init screen is built. Any
-//earlier step is still guarded: removing the file always closes the installer.
+//applies to both install and update. The check is dropped once everything is
+//done, so the result keeps rendering after the enable file has been removed.
+//Any earlier step is still guarded: removing the file always closes the installer.
 $install_disabled = !$install->isInstallEnabled()
-    && !$install->isStepPassed(GaletteInstall::STEP_TELEMETRY);
+    && !$install->isStepPassed(GaletteInstall::STEP_GALETTE_INIT);
 
 //Anyone can reach this page: the code stored in the enable file has to be
 //entered first. It is checked again on each request, along with the file.
@@ -114,7 +110,7 @@ if (!$install_disabled && isset($_POST['install_code']) && is_string($_POST['ins
     }
 }
 $install_locked = !$install_disabled
-    && !$install->isStepPassed(GaletteInstall::STEP_TELEMETRY)
+    && !$install->isStepPassed(GaletteInstall::STEP_GALETTE_INIT)
     && !$install->checkEnableCode($session[$code_key] ?? '');
 //nothing about this instance is told until the code has been entered
 $install_closed = $install_disabled || $install_locked;
@@ -256,57 +252,55 @@ if ($install_closed) {
             $_POST['install_adminlogin'],
             $_POST['install_adminpass']
         );
-        $install->atTelemetryStep();
+        $install->atGaletteInitStep();
     }
-} elseif (isset($_POST['install_telemetry_ok']) && $install->isTelemetryStep()) {
-    if (isset($_POST['send_telemetry'])) {
-        $preferences = new Preferences($zdb); // @phpstan-ignore variable.undefined ($zdb is defined since postCheckDb step, and we're at telemetry.)
-        $plugins = new Plugins();
-        $telemetry = new Telemetry(
-            $zdb, // @phpstan-ignore variable.undefined ($zdb is defined since postCheckDb step, and we're at telemetry.)
-            $preferences,
-            $plugins
-        );
-        try {
-            $telemetry->send();
-        } catch (Throwable $e) {
-            Analog::log($e->getMessage(), Analog::ERROR);
-        }
-    }
-    $install->atGaletteInitStep();
-} elseif (isset($_POST['install_prefs_ok']) && $install->isGaletteInitStep()) {
-    $install->atEndStep();
+}
+
+$i18n = $gapp->getContainer()->get(\Galette\Core\I18n::class);
+$install_key = hash('xxh128', GALETTE_ROOT);
+$wizard_key = $install_key . ($install->isUpgrade() ? '_update' : '_install');
+$persist = function (array $state) use (&$session, $install, $wizard_key, $install_key): void {
+    $session[$wizard_key] = $state;
+    $session[$install_key] = serialize($install);
+    //written now, then locked again: another request has to wait for this one
+    session_write_close(); //@phpstan-ignore theCodingMachineSafe.function
+    session_start(); //@phpstan-ignore theCodingMachineSafe.function
+};
+$done = false;
+
+$install_wizard = null;
+if ($install->isInstall() && !$install_closed && ($install->isGaletteInitStep() || $install->isEndStep())) {
+    $install_wizard = new InstallWizard(
+        install: $install,
+        i18n: $i18n,
+        state: $session[$wizard_key] ?? [],
+        persist: $persist
+    );
+    $done = $install_wizard->handle($_POST);
+    $_SESSION['galette'][$session_name][$wizard_key] = $install_wizard->getState();
 }
 
 $wizard = null;
 if ($install->isUpgrade() && !$install_closed && !$install->isDbStep()) {
-    $install_key = hash('xxh128', GALETTE_ROOT);
     $wizard = new UpdateWizard(
         install: $install,
         container: $gapp->getContainer(),
-        state: $session[$update_key] ?? [],
-        persist: function (array $state) use (&$session, $install, $update_key, $install_key): void {
-            $session[$update_key] = $state;
-            $session[$install_key] = serialize($install);
-            //written now, then locked again: another request has to wait for this one
-            session_write_close(); //@phpstan-ignore theCodingMachineSafe.function
-            session_start(); //@phpstan-ignore theCodingMachineSafe.function
-        }
+        state: $session[$wizard_key] ?? [],
+        persist: $persist
     );
     if ($use_credentials ?? false) {
         $wizard->useCredentials();
     }
     $done = $wizard->handle($_POST, $error_detected);
-    $_SESSION['galette'][$session_name][$update_key] = $wizard->getState();
-    if ($done) {
-        //so that nothing is posted again if the page is reloaded
-        $_SESSION['galette'][$session_name][$install_key] = serialize($install);
-        header('Location: installer.php', replace: true, response_code: 303);
-        exit;
-    }
+    $_SESSION['galette'][$session_name][$wizard_key] = $wizard->getState();
 }
 
-$i18n = $gapp->getContainer()->get(\Galette\Core\I18n::class);
+if ($done) {
+    //so that nothing is posted again if the page is reloaded
+    $_SESSION['galette'][$session_name][$install_key] = serialize($install);
+    header('Location: installer.php', replace: true, response_code: 303);
+    exit;
+}
 
 //preferences do not exist yet, or may not be up to date
 $theme = Themes::resolve(Themes::DEFAULT);
@@ -423,18 +417,9 @@ $steps = [
         'title' => _T("Admin parameters")
     ],
     [
-        'id' => GaletteInstall::STEP_TELEMETRY,
-        'current' => $install->isTelemetryStep(),
-        'title' => _T("Telemetry")
-    ],
-    [
-        'id' => GaletteInstall::STEP_GALETTE_INIT,
-        'current' => $install->isGaletteInitStep(),
-        'title' => _T("Galette initialization")
-    ],
-    [
         'id' => GaletteInstall::STEP_END,
-        'current' => $install->isEndStep(),
+        //what follows admin parameters is only displayed if it fails
+        'current' => $install->isGaletteInitStep() || $install->isEndStep(),
         'title' => _T("End!")
     ]
 ];
@@ -530,12 +515,8 @@ if ($install_disabled) {
     include_once __DIR__ . '/../install/steps/db_install.php';
 } elseif ($install->isAdminStep()) {
     include_once __DIR__ . '/../install/steps/admin.php';
-} elseif ($install->isTelemetryStep()) {
-    include_once __DIR__ . '/../install/steps/telemetry.php';
-} elseif ($install->isGaletteInitStep()) {
-    include_once __DIR__ . '/../install/steps/galette.php';
-} elseif ($install->isEndStep()) {
-    include_once __DIR__ . '/../install/steps/end.php';
+} elseif ($install_wizard !== null) {
+    include_once __DIR__ . '/../install/steps/install_result.php';
 }
 ?>
                     </div>
@@ -563,9 +544,7 @@ if ($install_disabled) {
     </body>
 </html>
 <?php
-if (!$install->isEndStep() || $install->isUpgrade()) {
-    $session[hash('xxh128', GALETTE_ROOT)] = serialize($install);
-}
+$session[hash('xxh128', GALETTE_ROOT)] = serialize($install);
 
 if (isset($profiler)) {
     $profiler->stop();

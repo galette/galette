@@ -12,7 +12,6 @@ namespace Galette\Core;
 
 use Analog\Analog;
 use Closure;
-use Galette\Util\Telemetry;
 use Psr\Container\ContainerInterface;
 use Throwable;
 
@@ -43,6 +42,8 @@ use Throwable;
  */
 class UpdateWizard
 {
+    use InstallerTelemetry;
+
     /** What the server lacks, if so */
     private ?Requirements $requirements = null;
     private ?string $connection_error = null;
@@ -50,7 +51,6 @@ class UpdateWizard
     private array $permissions = [];
     /** @var ?Plan */
     private ?array $plan = null;
-    private ?Db $zdb = null;
 
     /**
      * Constructor
@@ -88,8 +88,9 @@ class UpdateWizard
             if (isset($post['update_plugins'])) {
                 return $this->updatePlugins();
             }
-            if (isset($post['update_telemetry'])) {
-                return $this->sendTelemetry();
+            if (isset($post['send_telemetry'])) {
+                $this->state['telemetry'] = $this->sendTelemetry();
+                return true;
             }
         }
         return false;
@@ -333,63 +334,10 @@ class UpdateWizard
     }
 
     /**
-     * Send telemetry data
-     */
-    private function sendTelemetry(): bool
-    {
-        try {
-            $this->getTelemetry()->send();
-            $this->state['telemetry'] = true;
-        } catch (Throwable $e) {
-            Logs::exception($e, 'Unable to send telemetry', Analog::ERROR);
-            $this->state['telemetry'] = false;
-        }
-        return true;
-    }
-
-    /**
-     * Get telemetry data, for them to be reviewed before they are sent
-     *
-     * @return ?array<string, mixed>
-     */
-    public function getTelemetryInfos(): ?array
-    {
-        try {
-            return $this->getTelemetry()->getTelemetryInfos();
-        } catch (Throwable $e) {
-            Logs::exception($e, 'Unable to get telemetry data', Analog::ERROR);
-            return null;
-        }
-    }
-
-    /**
-     * Get telemetry
-     */
-    protected function getTelemetry(): Telemetry
-    {
-        $zdb = $this->getDb();
-        $plugins = new Plugins();
-        $plugins->readModules($zdb, GALETTE_PLUGINS_PATH);
-        return new Telemetry($zdb, new Preferences($zdb), $plugins);
-    }
-
-    /**
      * Get update of current database
      */
     protected function getUpdate(): Update
     {
         return new Update($this->install, $this->getDb());
-    }
-
-    /**
-     * Get database instance
-     */
-    private function getDb(): Db
-    {
-        if ($this->zdb === null) {
-            $this->install->initDbConstants();
-            $this->zdb = new Db();
-        }
-        return $this->zdb;
     }
 }

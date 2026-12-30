@@ -48,9 +48,8 @@ class Install
     public const int STEP_DB_UPGRADE = 5;
     public const int STEP_DB_INSTALL = 6;
     public const int STEP_ADMIN = 7;
-    public const int STEP_TELEMETRY = 8;
-    public const int STEP_GALETTE_INIT = 9;
-    public const int STEP_END = 10;
+    public const int STEP_GALETTE_INIT = 8;
+    public const int STEP_END = 9;
 
     /** Minimal length of the code stored in the enable file */
     public const int ENABLE_CODE_MIN_LENGTH = 8;
@@ -149,16 +148,12 @@ class Install
                 $step_title = _T("Admin parameters");
                 $step_documentation = 'installation/galette.html#admin-parameters';
                 break;
-            case self::STEP_TELEMETRY:
-                $step_title = _T("Telemetry");
-                $step_documentation = 'installation/galette.html#telemetry';
-                break;
             case self::STEP_GALETTE_INIT:
                 $step_title = _T("Galette initialization");
                 $step_documentation = 'installation/galette.html#initialize';
                 break;
             case self::STEP_END:
-                $step_title = $this->isUpgrade() ? _T("Update result") : _T("End!");
+                $step_title = $this->isUpgrade() ? _T("Update result") : _T("Installation result");
                 $step_documentation = $this->isUpgrade() ? 'installation/update.html' : 'installation/galette.html#installation-end';
                 break;
         }
@@ -1368,22 +1363,6 @@ class Install
     public function getTheme(): ?string
     {
         return $this->theme;
-    }
-
-    /**
-     * Set step to telemetry
-     */
-    public function atTelemetryStep(): void
-    {
-        $this->step = self::STEP_TELEMETRY;
-    }
-
-    /**
-     * Are we at telemetry step?
-     */
-    public function isTelemetryStep(): bool
-    {
-        return $this->step === self::STEP_TELEMETRY;
     }
 
     /**

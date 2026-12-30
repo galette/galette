@@ -62,7 +62,7 @@ if (!$conndb_ok) {
 }
 ?>
 
-    <form action="installer.php" method="POST" class="ui form">
+    <form action="installer.php" method="POST" class="ui form wait-form">
         <div class="installer-actions">
             <div>
                 <button type="submit"<?php echo (!$conndb_ok || !$permsdb_ok) ? ' disabled="disabled"' : ''; ?> class="ui right labeled primary icon button"><i class="angle double <?php echo $i18n->isRtl() ? 'left' : 'right'; ?> icon" aria-hidden="true"></i> <?php echo _T("Next step"); ?></button>
@@ -73,3 +73,11 @@ if (!$conndb_ok) {
             </div>
         </div>
     </form>
+<?php
+if ($conndb_ok && $permsdb_ok) {
+    (require __DIR__ . '/wait.php')(
+        $install,
+        _T("Installation in progress"),
+        [['label' => _T("Database installation"), 'state' => 'current']]
+    );
+}
