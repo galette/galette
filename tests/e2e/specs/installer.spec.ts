@@ -143,6 +143,12 @@ test.describe('Installer', () => {
     // Version is detected, but there is nothing to update: the user has to
     // confirm before update scripts are played again.
     await expect(page.locator(VERSION_STEP)).toBeVisible();
+
+    // Current version is not a previous one: none is selected, nor announced so
+    await page.locator(VERSION_STEP).click();
+    await expect(page.locator('input[name="previous_version"]').first()).toBeAttached();
+    await expect(page.locator('input[name="previous_version"]:checked')).toHaveCount(0);
+    await expect(page.locator('#main .ui.green.message')).toHaveCount(0);
   });
 
   test('Installer - removing the enable file closes a running installer', async ({ page }) => {
