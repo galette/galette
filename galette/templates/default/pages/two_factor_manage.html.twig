@@ -71,9 +71,11 @@
         {% endif %}
             </p>
         </div>
+        {% if not login.isImpersonated() %}
         <a href="{{ url_for('two-factor-enrol') }}" class="ui primary button">
             <i class="mobile alternate icon" aria-hidden="true"></i>
             {{ _T("Enable two-factor authentication") }}
         </a>
+        {% endif %}
     {% endif %}
 {% endblock %}

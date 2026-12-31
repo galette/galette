@@ -1100,6 +1100,109 @@ class AuthControllerTest extends GaletteRoutingTestCase
     }
 
     /**
+     * A mandatory second factor is asked to the member, not to the super
+     * administrator impersonating them
+     */
+    public function testRequiredPolicyIgnoresImpersonation(): void
+    {
+        global $preferences;
+
+        $member = $this->createMember($this->dataAdherentOne());
+        $preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_REQUIRED_ALL;
+
+        //the super administrator complied, and is already past the challenge
+        $this->logSuperAdmin();
+        $superadmin = new \Galette\Core\TwoFactorSuperAdmin($preferences);
+        $superadmin->create('GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ');
+        $superadmin->enable();
+
+        $test_response = $this->app->handle(
+            $this->createRequest('impersonate', ['id' => (string)$member->id], 'POST')
+        );
+        $this->assertSame(301, $test_response->getStatusCode());
+        $this->assertTrue($this->login->isImpersonated());
+        $this->flash_data = [];
+
+        //not diverted to enrolment
+        $test_response = $this->app->handle($this->createRequest('me'));
+        $this->assertSame(200, $test_response->getStatusCode());
+
+        //and able to go back
+        $test_response = $this->app->handle($this->createRequest('unimpersonate', method: 'POST'));
+        $this->assertSame(301, $test_response->getStatusCode());
+        $this->assertTrue($this->session->login->isSuperAdmin());
+        $this->expectFlashData(['success_detected' => ['Impersonating ended']]);
+
+        //the member still has to enrol
+        $this->login->logOut();
+        $this->assertTrue($this->login->logIn($member->login, 'J^B-()f'));
+        $this->assertFalse($this->login->isImpersonated());
+        $test_response = $this->app->handle($this->createRequest('me'));
+        $this->assertSame(302, $test_response->getStatusCode());
+        $this->assertSame(
+            ['Location' => [$this->routeparser->urlFor('two-factor-enrol')]],
+            $test_response->getHeaders()
+        );
+        $this->flash_data = [];
+    }
+
+    /**
+     * Enrolling while impersonating would bind the member's account to the
+     * device of the super administrator
+     */
+    public function testCannotEnrolWhileImpersonating(): void
+    {
+        global $preferences;
+
+        $member = $this->createMember($this->dataAdherentOne());
+        $preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_OPTIONAL;
+        $tfa = new \Galette\Core\TwoFactorAuth($preferences, new \Galette\Core\SystemClock(), $this->zdb);
+        $secret = new \Galette\Core\TwoFactorSecret($this->zdb);
+        $enrol_link = 'href="' . $this->routeparser->urlFor('two-factor-enrol') . '"';
+        $refused = [
+            'error_detected' => ['Two-factor authentication cannot be enabled on behalf of someone else.']
+        ];
+
+        $this->logSuperAdmin();
+        $this->assertTrue($this->login->impersonate($member->id));
+
+        //displaying the page would already store a secret
+        $test_response = $this->app->handle($this->createRequest('two-factor-enrol'));
+        $this->assertSame(301, $test_response->getStatusCode());
+        $this->assertSame(
+            ['Location' => [$this->routeparser->urlFor('two-factor-manage')]],
+            $test_response->getHeaders()
+        );
+        $this->expectFlashData($refused);
+        $this->assertFalse($secret->load($member->id));
+
+        //a valid code for a secret displayed in this session is refused too
+        $shared = $tfa->createSecret();
+        $secret->create($member->id, $shared);
+        $_SESSION['two_factor_pending_secret'] = ['secret' => hash('sha256', $shared), 'time' => time()];
+        $test_response = $this->app->handle($this->enrolRequest($tfa->getCodeAt($shared)));
+        $this->assertSame(301, $test_response->getStatusCode());
+        $this->expectFlashData($refused);
+        $this->assertTrue($secret->load($member->id));
+        $this->assertFalse($secret->isEnabled());
+
+        //nor is it offered
+        $test_response = $this->app->handle($this->createRequest('two-factor-manage'));
+        $this->assertSame(200, $test_response->getStatusCode());
+        $this->assertStringNotContainsString($enrol_link, (string)$test_response->getBody());
+
+        //the member themselves can enrol
+        $this->login->logOut();
+        $this->assertTrue($this->login->logIn($member->login, 'J^B-()f'));
+        $test_response = $this->app->handle($this->createRequest('two-factor-manage'));
+        $this->assertStringContainsString($enrol_link, (string)$test_response->getBody());
+        $this->assertSame(200, $this->app->handle($this->enrolRequest($tfa->getCodeAt($shared)))->getStatusCode());
+        $this->assertTrue($secret->load($member->id));
+        $this->assertTrue($secret->isEnabled());
+        $this->flash_data = [];
+    }
+
+    /**
      * The super administrator is held to the policy like anyone else, and the
      * enrolment it is sent to must actually work for it -- otherwise the two
      * pages bounce it back and forth and the one account that must always get

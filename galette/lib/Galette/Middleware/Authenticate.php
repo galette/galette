@@ -188,6 +188,12 @@ class Authenticate
             return false;
         }
 
+        //the operator would register their own device on the member's account; the
+        //member will be asked at their next login
+        if ($this->login->isImpersonated()) {
+            return false;
+        }
+
         if (!$this->tfa->isRequiredFor($this->login)) {
             return false;
         }
