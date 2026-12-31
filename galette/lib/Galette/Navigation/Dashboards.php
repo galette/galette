@@ -81,7 +81,7 @@ class Dashboards
                     label: _T("My family"),
                     route: new RouteTarget('myFamily'),
                     title: _T("View my children, and invitations between parents"),
-                    image: 'icons/users.svg'
+                    image: 'icons/family.svg'
                 );
             }
 

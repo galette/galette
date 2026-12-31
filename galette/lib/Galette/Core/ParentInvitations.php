@@ -38,6 +38,8 @@ class ParentInvitations
     public const int VALIDITY = 30;
     /** Invitations that can wait at the same time for one child */
     public const int MAX_PENDING = 5;
+    /** Prefix of the cookie that hides an invitation from the pages it is announced on */
+    public const string COOKIE = 'galette_parent_invitation_';
 
     /**
      * Constructor
@@ -132,6 +134,47 @@ class ParentInvitations
     public function getReceived(int $parent_id): array
     {
         return $this->getList(['id_parent' => $parent_id]);
+    }
+
+    /**
+     * Get invitations to tell the logged in member about, the oldest first
+     *
+     * Members are named: this is all the invited member learns about them.
+     *
+     * @param Login                $login     Logged in member
+     * @param array<string, mixed> $dismissed Cookies: an invitation that has been hidden has its own
+     *
+     * @return list<array{id: int, child: string, inviter: string, can_edit: bool, expiration: string}>
+     */
+    public function getAnnounced(Login $login, array $dismissed = []): array
+    {
+        if (!$login->isLogged() || $login->isSuperAdmin() || (int)$login->id <= 0) {
+            return [];
+        }
+
+        $received = array_filter(
+            $this->getReceived((int)$login->id),
+            static fn(array $invitation): bool => !isset($dismissed[self::COOKIE . $invitation['id']])
+        );
+        if ($received === []) {
+            return [];
+        }
+
+        $names = Adherent::getSNames(
+            $this->zdb,
+            array_merge(array_column($received, 'child'), array_column($received, 'inviter'))
+        );
+        $announced = [];
+        foreach ($received as $invitation) {
+            $announced[] = [
+                'id'         => $invitation['id'],
+                'child'      => trim($names[$invitation['child']] ?? ''),
+                'inviter'    => trim($names[$invitation['inviter']] ?? ''),
+                'can_edit'   => $invitation['can_edit'],
+                'expiration' => $invitation['expiration']
+            ];
+        }
+        return $announced;
     }
 
     /**

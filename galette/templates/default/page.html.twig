@@ -96,6 +96,10 @@
                         {% include 'elements/noscript.html.twig' %}
                         {% include 'elements/installer_enabled.html.twig' %}
                         {% include "elements/messages_inline.html.twig" %}
+    {# the family page shows all of them, hidden ones included #}
+    {% if login.isLogged() and received is not defined %}
+                        {% include "elements/family_invitations.html.twig" with {invitations: parent_invitations(), dismissible: true} %}
+    {% endif %}
                         {% block content %}{{ _T('Page content') }}{% endblock %}
                     </div>
                 </section>

@@ -328,7 +328,17 @@ test.describe.serial('Family', () => {
     const results = await axeBuilder(page).include('#family_children').include('#family_invite').include('#family_sent').analyze();
     expect(results.violations, formatViolations(results.violations)).toEqual([]);
 
+    //announced on every page, until it is hidden: the family page still has it
     page = await loggedInAs('readOnlyParent');
+    await page.goto('/dashboard');
+    await expect(page.locator('.family-invitation')).toHaveCount(1);
+    const announced = await axeBuilder(page).include('.family-invitation').analyze();
+    expect(announced.violations, formatViolations(announced.violations)).toEqual([]);
+    await page.locator('.family-invitation-hide').click();
+    await expect(page.locator('.family-invitation')).toHaveCount(0);
+    await page.reload();
+    await expect(page.locator('.family-invitation')).toHaveCount(0);
+
     await page.goto('/family');
     const invitation = page.locator('.family-invitation');
     await expect(invitation).toHaveCount(1);

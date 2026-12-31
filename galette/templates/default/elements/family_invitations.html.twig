@@ -1,0 +1,57 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+
+{#
+ # Invitations to become a parent the logged in member has received.
+ #
+ # Announced on every page, where `dismissible` lets each of them be hidden:
+ # a cookie of its own then keeps it away, see `ParentInvitations::getAnnounced()`.
+ # The family page shows them all, and they are answered from both.
+ #}
+{% for invitation in invitations %}
+    <section class="family-invitation" aria-labelledby="family_invitation_{{ invitation.id }}">
+        <img src="{{ base_path() }}/{{ theme_asset('images/icons/family.svg') }}" alt="" width="72" height="72"/>
+        <div>
+            <div class="header" id="family_invitation_{{ invitation.id }}">
+                {#- TRANS: %1$s is the name of a parent, %2$s the name of their child -#}
+                {{ _T('%1$s invites you to become a parent of %2$s')|format(invitation.inviter, invitation.child) }}
+            </div>
+            <p>
+                {% if invitation.can_edit %}
+                {{ _T("You will see this member card, its contributions and its transactions, and will be allowed to change the card.") }}
+                {% else %}
+                {{ _T("You will see this member card, its contributions and its transactions, without being allowed to change them.") }}
+                {% endif %}
+                {# TRANS: %1$s is a date -#}
+                {{ _T('This invitation waits for your answer until %1$s.')|format(invitation.expiration|date(_T("Y-m-d"))) }}
+            </p>
+            <form action="{{ url_for('acceptParentInvitation', {'id': invitation.id}) }}" method="post" class="actions">
+                <button type="submit" class="ui primary labeled icon button">
+                    <i class="check icon" aria-hidden="true"></i>
+                    {{ _T("Accept") }}
+                </button>
+                <button type="submit" class="ui labeled icon button" formaction="{{ url_for('refuseParentInvitation', {'id': invitation.id}) }}">
+                    <i class="times icon" aria-hidden="true"></i>
+                    {{ _T("Refuse") }}
+                </button>
+            </form>
+        </div>
+    {% if dismissible ?? false %}
+        {# shown by `common.js`: it does nothing without javascript #}
+        {% set hide_label = _T('Hide: this invitation stays on "My family"') %}
+        <button
+            type="button"
+            class="family-invitation-hide displaynone"
+            data-cookie="{{ constant('Galette\\Core\\ParentInvitations::COOKIE') }}{{ invitation.id }}"
+            data-days="{{ constant('Galette\\Core\\ParentInvitations::VALIDITY') }}"
+            aria-label="{{ hide_label }}"
+            title="{{ hide_label }}"
+        >
+            <i class="times icon" aria-hidden="true"></i>
+        </button>
+    {% endif %}
+    </section>
+{% endfor %}

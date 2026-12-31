@@ -234,6 +234,33 @@ class FamilyControllerTest extends GaletteRoutingTestCase
         $this->assertStringContainsString('invites you to become a parent of', $page);
         $this->assertStringNotContainsString((string)$this->one->email, $page);
 
+        //announced on every page, until it is hidden: the family page still shows it
+        $announced = $this->invitations->getAnnounced($this->login);
+        $this->assertCount(1, $announced);
+        $this->assertStringContainsString(
+            $announced[0]['inviter'] . ' invites you to become a parent of ' . $announced[0]['child'],
+            $page
+        );
+        $this->assertTrue($announced[0]['can_edit']);
+        $this->assertSame(
+            [],
+            $this->invitations->getAnnounced($this->login, [ParentInvitations::COOKIE . $announced[0]['id'] => '1'])
+        );
+        $this->assertStringNotContainsString('family-invitation-hide', $page);
+        $this->assertStringContainsString(
+            'family-invitation-hide',
+            $this->container->get(\Slim\Views\Twig::class)->fetch(
+                'pages/desktop.html.twig',
+                [
+                    'show_dashboard' => '1',
+                    'has_news' => false,
+                    'hide_telemetry' => true,
+                    'telemetry_reminder' => false,
+                    'mails_need_url' => false
+                ]
+            )
+        );
+
         $args = $this->received();
         $this->expectRedirect(
             $this->post('acceptParentInvitation', [], $args),

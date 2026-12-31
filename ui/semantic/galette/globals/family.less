@@ -1,0 +1,69 @@
+/*******************************
+            Family
+*******************************/
+/* Shared by all themes: imported at the end of their site.overrides.
+   Invitation to become a parent, announced on every page and on the family one. */
+
+.family-invitation {
+  position: relative;
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  margin: 0 0 22px;
+  padding: 16px 22px;
+  padding-inline-end: 52px;
+  border-radius: 18px;
+  background: @telemetryBackground;
+  color: @textColor;
+  & > img {
+    flex: none;
+  }
+  & > div {
+    flex: 1;
+    min-width: 0;
+  }
+  .header {
+    font-size: 1.15em;
+    font-weight: bold;
+  }
+  p {
+    margin: 4px 0 0;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin: 12px 0 0;
+  }
+  .ui.button {
+    margin: 0;
+  }
+  .family-invitation-hide {
+    position: absolute;
+    top: 8px;
+    inset-inline-end: 8px;
+    min-width: 36px;
+    min-height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    i.icon {
+      margin: 0;
+    }
+  }
+}
+@media only screen and (max-width: @largestMobileScreen) {
+  .family-invitation {
+    gap: 14px;
+    padding: 14px 16px;
+    padding-inline-end: 46px;
+    align-items: flex-start;
+    & > img {
+      width: 48px;
+      height: auto;
+    }
+  }
+}

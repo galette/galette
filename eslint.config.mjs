@@ -32,7 +32,9 @@ export default defineConfig([
         languageOptions: {
             globals: {
                 // dropdown-a11y.js, concatenated before common.js
-                _dropdownA11y: 'readonly'
+                _dropdownA11y: 'readonly',
+                // js-cookie, in the same bundle
+                Cookies: 'readonly'
             }
         }
     },

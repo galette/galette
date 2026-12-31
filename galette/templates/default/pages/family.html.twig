@@ -20,33 +20,7 @@
 {% set invitable = children|filter(c => c.id in editable) %}
 
 {% block content %}
-    {% for invitation in received %}
-    <div class="ui info visible message family-invitation">
-        <div class="header">
-            {#- TRANS: %1$s is the name of a parent, %2$s the name of their child -#}
-            {{ _T('%1$s invites you to become a parent of %2$s')|format(names[invitation.inviter]|trim, names[invitation.child]|trim) }}
-        </div>
-        <p>
-            {% if invitation.can_edit %}
-            {{ _T("You will see this member card, its contributions and its transactions, and will be allowed to change the card.") }}
-            {% else %}
-            {{ _T("You will see this member card, its contributions and its transactions, without being allowed to change them.") }}
-            {% endif %}
-            {# TRANS: %1$s is a date -#}
-            {{ _T('This invitation waits for your answer until %1$s.')|format(invitation.expiration|date(_T("Y-m-d"))) }}
-        </p>
-        <form action="{{ url_for('acceptParentInvitation', {'id': invitation.id}) }}" method="post" class="ui form">
-            <button type="submit" class="ui primary labeled icon button">
-                <i class="check icon" aria-hidden="true"></i>
-                {{ _T("Accept") }}
-            </button>
-            <button type="submit" class="ui labeled icon button" formaction="{{ url_for('refuseParentInvitation', {'id': invitation.id}) }}">
-                <i class="times icon" aria-hidden="true"></i>
-                {{ _T("Refuse") }}
-            </button>
-        </form>
-    </div>
-    {% endfor %}
+    {% include 'elements/family_invitations.html.twig' with {invitations: received} %}
 
     <h2 class="ui dividing header">{{ _T("My children") }}</h2>
     {% if children|length == 0 %}

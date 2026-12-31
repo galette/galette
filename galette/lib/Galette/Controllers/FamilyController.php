@@ -51,16 +51,8 @@ class FamilyController extends AbstractController
             throw new HttpNotFoundException($request);
         }
 
-        $received = $invitations->getReceived($me);
         $sent = $invitations->getSent($me);
-        $names = Adherent::getSNames(
-            $this->zdb,
-            array_merge(
-                array_column($received, 'child'),
-                array_column($received, 'inviter'),
-                array_column($sent, 'child')
-            )
-        );
+        $names = Adherent::getSNames($this->zdb, array_column($sent, 'child'));
 
         $this->view->render(
             $response,
@@ -71,7 +63,8 @@ class FamilyController extends AbstractController
                 'editable'   => (new Ownership($this->zdb))->childrenIds($me, write: true),
                 'can_invite' => $this->accessControl->can('member:invite-parent'),
                 'can_add'    => $this->accessControl->can('member:create-child'),
-                'received'   => $received,
+                //all of them, those hidden from other pages included
+                'received'   => $invitations->getAnnounced($this->login),
                 'sent'       => $sent,
                 'names'      => $names,
                 'selected_child' => (int)($request->getQueryParams()['child'] ?? 0)
