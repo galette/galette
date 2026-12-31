@@ -9,10 +9,10 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-12-28 14:55+0100\n"
+"POT-Creation-Date: 2026-12-30 23:25+0000\n"
 "PO-Revision-Date: 2026-12-30 16:52+0000\n"
-"Last-Translator: Jože Felicijan <felicijan@users.noreply.hosted.weblate.org>"
-"\n"
+"Last-Translator: Jože Felicijan "
+"<felicijan@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Slovenian <https://hosted.weblate.org/projects/galette/"
 "galette/sl/>\n"
 "Language: sl\n"
@@ -1514,6 +1514,9 @@ msgstr "%1$s (pojavi se %2$s)"
 msgid "Managed groups"
 msgstr "Upravljane skupine"
 
+msgid "Parents"
+msgstr ""
+
 msgid "CSV import model"
 msgstr "CSV import model"
 
@@ -2105,6 +2108,23 @@ msgstr "Valuta je bila spremenjena"
 msgid "Minimum version for %1$s engine is %2$s, %1$s %3$s found!"
 msgstr "Najmanjša različica za iskalnik %1$s je %2$s, najdenih je %1$s %3$s!"
 
+msgid "Tables Creation"
+msgstr "Ustvarjanje tabel"
+
+msgid "Removal of former tables"
+msgstr ""
+
+#. TRANS: %1$s is a table name
+#, php-format
+msgid "Table %1$s"
+msgstr ""
+
+msgid "Links between tables"
+msgstr ""
+
+msgid "Default data"
+msgstr "Privzeti podatki"
+
 msgid "Code to confirm an email address could not be sent"
 msgstr "Kode za potrditev e-poštnega naslova ni bilo mogoče poslati"
 
@@ -2202,6 +2222,10 @@ msgid "Unknown lang (%1$s)"
 msgstr "Neznan jezik (%1$s)"
 
 #. TRANS: installation step title, where the system requirements are verified
+msgid "Before updating"
+msgstr "Pred posodobitvijo"
+
+#. TRANS: installation step title, where the system requirements are verified
 msgctxt "installation step"
 msgid "Checks"
 msgstr "Preverjanja"
@@ -2212,35 +2236,29 @@ msgstr "Način namestitve"
 msgid "Database"
 msgstr "Zbirka podatkov"
 
-msgid "Before updating"
-msgstr "Pred posodobitvijo"
-
 msgid "Database access and permissions"
 msgstr "Dostop do baze podatkov in dovoljenja"
 
-msgid "Previous version selection"
-msgstr "Izbira prejšnje različice"
-
-msgid "Database upgrade"
-msgstr "Nadgradnja baze podatkov"
-
-msgid "Tables Creation"
-msgstr "Ustvarjanje tabel"
+msgid "Update result"
+msgstr ""
 
 msgid "Admin parameters"
 msgstr "Skrbniški parametri"
 
-msgid "Telemetry"
-msgstr "Telemetrija"
-
 msgid "Galette initialization"
 msgstr "Inicializacija Galette"
 
-msgid "End!"
-msgstr "Konec!"
+msgid "Installation result"
+msgstr ""
+
+msgid "Warning"
+msgstr "Opozorilo"
 
 msgid "Failed operations"
 msgstr "Neuspešne operacije"
+
+msgid "To be checked"
+msgstr ""
 
 msgid "Database type unknown"
 msgstr "Vrsta baze podatkov neznana"
@@ -2286,6 +2304,40 @@ msgstr "Operacija ALTER je dovoljena"
 
 msgid "ALTER operation not allowed"
 msgstr "Operacija ALTER ni dovoljena"
+
+msgid ""
+"The version of the database cannot be read: it cannot be updated. See the "
+"logs of Galette for details."
+msgstr ""
+
+#. TRANS: %1$s is the oldest version that can be updated, %2$s the prefix of tables names
+#, php-format
+msgid ""
+"No version of Galette has been found in the database. If it comes from a "
+"version older than %1$s, install the latest Galette 1.3 first, update the "
+"database with it, then install this version and start the update again. "
+"Otherwise, make sure the name of the database and the tables prefix "
+"(\"%2$s\") are the right ones."
+msgstr ""
+
+#. TRANS: %1$s is the prefix of tables names
+#, php-format
+msgid ""
+"A backup has been restored over a more recent database, some tables of which "
+"are still there. Remove all tables whose name starts with \"%1$s\", restore "
+"the backup, then start the update again."
+msgstr ""
+
+msgid ""
+"The database comes from a newer version of Galette: install this version, or "
+"restore a backup."
+msgstr ""
+
+msgid "Database has not been installed!"
+msgstr "Podatkovna baza ni nameščena!"
+
+msgid "Database has not been upgraded!"
+msgstr "Baza podatkov ni bila posodobljena!"
 
 #. TRANS: parameter is the update script version
 #, php-format
@@ -2357,9 +2409,6 @@ msgstr "Zadnja stran (%1$s)"
 
 msgid "All"
 msgstr "Vse"
-
-msgid "Default data"
-msgstr "Privzeti podatki"
 
 msgid "No such module."
 msgstr "Takšnega modula ni."
@@ -2587,6 +2636,24 @@ msgstr ""
 "- »%1$s« ne more dovoliti %2$s: spletni strežnik bi lahko zagnal takšne "
 "datoteke."
 
+msgid "Photos"
+msgstr "Fotografije"
+
+msgid "Cache"
+msgstr "Predpomnilnik"
+
+msgid "Temporary images"
+msgstr "Začasne slike"
+
+msgid "Attachments"
+msgstr "Priloge"
+
+msgid "Files"
+msgstr "Datoteke"
+
+msgid "Plugins data"
+msgstr "Podatki vtičnikov"
+
 msgid "REST API enabled"
 msgstr "REST API je omogočen"
 
@@ -2615,6 +2682,12 @@ msgstr ""
 #. TRANS: name of a theme, the historical look of Galette
 msgid "Classic"
 msgstr "Klasična"
+
+msgid "Unable to connect to the database"
+msgstr "Ni mogoče vzpostaviti povezave z bazo podatkov"
+
+msgid "The update of plugins has been interrupted."
+msgstr ""
 
 msgid "Member id:"
 msgstr "ID člana:"
@@ -2715,8 +2788,8 @@ msgstr "ID GNUpg (GPG):"
 msgid "fingerprint:"
 msgstr "prstni odtis:"
 
-msgid "Parent:"
-msgstr "Starš:"
+msgid "Parents:"
+msgstr ""
 
 msgid "Member number:"
 msgstr "Številka člana:"
@@ -3367,6 +3440,26 @@ msgstr "Status #%1$s ne obstaja v zbirki podatkov."
 msgid "Gender %1$s does not exists!"
 msgstr "Spol %1$s ne obstaja!"
 
+#. TRANS: %1$s is a member identifier
+#, php-format
+msgid "You are not allowed to attach a member to member %1$s!"
+msgstr ""
+
+#. TRANS: %1$s is a member identifier
+#, php-format
+msgid "You are not allowed to attach member %1$s!"
+msgstr ""
+
+#. TRANS: %1$s is what was given as the identifier of a member
+#, php-format
+msgid "%1$s is not the identifier of a member, it cannot be a parent!"
+msgstr ""
+
+#. TRANS: %1$s is what was given as the identifier of a member
+#, php-format
+msgid "%1$s is not the identifier of a member, it cannot be attached!"
+msgstr ""
+
 msgid "A member cannot be its own parent!"
 msgstr "Član ne more biti svoj lastni starš!"
 
@@ -3379,6 +3472,16 @@ msgstr ""
 msgid "A member cannot be attached to a member who is attached to another one!"
 msgstr ""
 "Element ne more biti pritrjen na element, ki je pritrjen na nekega drugega!"
+
+#. TRANS: %1$s is a member identifier
+#, php-format
+msgid "Member %1$s does not exist, it cannot be a parent!"
+msgstr ""
+
+#. TRANS: %1$s is a member identifier
+#, php-format
+msgid "Member %1$s does not exist, it cannot be attached!"
+msgstr ""
 
 msgid "Fail to add new member."
 msgstr "Dodajanje novega člana ni uspelo."
@@ -4726,6 +4829,127 @@ msgstr "Vaša baza podatkov Galette ni prisotna ali ni posodobljena."
 msgid "Please run install or upgrade procedure (check the documentation)"
 msgstr "Zaženite postopek namestitve ali nadgradnje (preverite dokumentacijo)"
 
+msgid "Texts and contents"
+msgstr ""
+
+#. TRANS: %1$s is a number of texts, all languages included
+#, php-format
+msgid ""
+"Emails texts that were not customized now follow translations updates: %1$s."
+msgstr ""
+"Besedila e-poštnih sporočil, ki niso bila prilagojena, zdaj sledijo "
+"posodobitvam prevodov: %1$s."
+
+#. TRANS: %1$s is a file path
+#, php-format
+msgid ""
+"Emails texts are all kept as customized ones: default ones of former "
+"versions are unknown, %1$s is missing."
+msgstr ""
+"Besedila e-poštnih sporočil so v celoti prilagojena; privzeta besedila iz "
+"prejšnjih različic niso znana, %1$s manjka."
+
+#. TRANS: %1$s is a number of texts, all languages included
+#, php-format
+msgid "Customized emails texts, kept as they are: %1$s."
+msgstr ""
+"Besedila e-poštnih sporočil po meri, ohranjena v nespremenjeni obliki: %1$s."
+
+msgid "Roles and permissions"
+msgstr ""
+
+msgid ""
+"Members positions from the maps plugin have been taken over, the plugin can "
+"be removed."
+msgstr ""
+"Lokacije članov iz vtičnika za zemljevide so bile prenesene; vtičnik lahko "
+"odstranite."
+
+msgid "API and webhooks"
+msgstr ""
+
+msgid ""
+"Two-factor authentication remains optional: the mandatory policy that was "
+"stored did not apply. It can be chosen from the security settings."
+msgstr ""
+"Dvofaktorska avtentikacija ostaja neobvezna: shranjeno obvezno pravilo ni "
+"bilo uveljavljeno. To lahko spremenite v varnostnih nastavitvah."
+
+#. TRANS: %1$s is a file path, %2$s a command
+#, php-format
+msgid ""
+"Secrets such as the SMTP password are still stored in clear: encryption key "
+"%1$s cannot be created. Make its directory writable, then run %2$s."
+msgstr ""
+"Skrivnosti, kot je geslo za SMTP, so še vedno shranjene v nešifrirani "
+"obliki: šifrirnega ključa %1$s ni mogoče ustvariti. Omogočite pisanje v "
+"njegov imenik in nato zaženite %2$s."
+
+msgid "Stored secrets have been encrypted."
+msgstr "Shranjene skrivnosti so bile šifrirane."
+
+#. TRANS: generic label of the settings page of a plugin
+msgid "Preferences"
+msgstr "Nastavitve"
+
+#. TRANS: %1$s and %2$s are files paths
+#, php-format
+msgid "%1$s has been copied to %2$s."
+msgstr "Datoteka %1$s je bila kopirana v %2$s."
+
+#. TRANS: %1$s and %2$s are files paths
+#, php-format
+msgid "%1$s cannot be copied to %2$s: copy it, or it will not be used."
+msgstr ""
+
+#. TRANS: %1$s is a file path, %2$s a directory
+#, php-format
+msgid ""
+"%1$s uses images or other files with relative addresses, that no longer "
+"work: copy these files to %2$s, or change the addresses."
+msgstr ""
+
+msgid ""
+"The currency of the association is not set: amounts are displayed without "
+"any until it is chosen from the preferences."
+msgstr ""
+"Valuta združenja ni določena: zneski so prikazani brez oznake valute, dokler "
+"ta ni izbrana v nastavitvah."
+
+#. TRANS: %1$s is the minimum number of characters
+#, php-format
+msgid ""
+"New passwords must have at least %1$s characters, be hard to guess and not "
+"be common ones. Existing passwords still work; requirements can be changed "
+"from the security settings."
+msgstr ""
+"Nova gesla morajo vsebovati vsaj %1$s znakov, biti težka za uganitev in ne "
+"smejo biti pogosta. Obstoječa gesla še naprej delujejo; zahteve lahko "
+"spremenite v varnostnih nastavitvah."
+
+msgid "Foreign keys"
+msgstr ""
+
+#. TRANS: %1$s is a table name
+#, php-format
+msgid "Table %1$s has been converted to InnoDB/utf8mb4."
+msgstr "Tabela %1$s je bila pretvorjena v InnoDB/utf8mb4."
+
+#. TRANS: %1$s is a number of rows, %2$s a column name, %3$s a table name
+#, php-format
+msgid "%1$s orphaned rows (unknown %2$s) have been removed from %3$s."
+msgstr "%1$s osirotelih vrstic (neznano %2$s) je bilo odstranjenih iz %3$s."
+
+#. TRANS: %1$s is a number of scheduled payments
+#, php-format
+msgid ""
+"%1$s scheduled payments had an unknown payment type, it has been replaced "
+"with \"Other\"."
+msgstr ""
+
+msgid "Parents of members"
+msgstr ""
+
 msgid "View my member card"
 msgstr "Ogled moje članske izkaznice"
 
@@ -4966,10 +5190,6 @@ msgstr "Pošta"
 msgid "Security parameters"
 msgstr "Varnostni parametri"
 
-#. TRANS: generic label of the settings page of a plugin
-msgid "Preferences"
-msgstr "Nastavitve"
-
 #. TRANS: parameter is the member name
 #, php-format
 msgid "%1$s: edit information"
@@ -5157,11 +5377,8 @@ msgid "Votes results"
 msgstr "Rezultati glasovanja"
 
 msgid ""
-"Cannot remove a member other members are attached to: detach or remove them "
-"first"
+"Cannot remove the only parent of a member: detach or remove that member first"
 msgstr ""
-"Ni mogoče odstraniti člana, na katerega so vezani drugi člani: najprej jih "
-"odvežite ali odstranite"
 
 msgid "Delete members cards, transactions and dues"
 msgstr "Izbriši članske kartice, transakcije in članarine"
@@ -5187,6 +5404,18 @@ msgstr "Načrtovana plačila izbrisana (%1$s)"
 msgid "YYYY-MM-DD"
 msgstr "DD.MM.YYYY"
 
+#, php-format
+msgid "Unable to convert table %1$s to InnoDB/utf8mb4: %2$s"
+msgstr "Ni mogoče pretvoriti tabele %1$s v InnoDB/utf8mb4: %2$s"
+
+#, php-format
+msgid "Foreign key on %1$s.%2$s has been added."
+msgstr "Tuji ključ na %1$s. %2$s je bil dodan."
+
+#, php-format
+msgid "Unable to add foreign key on %1$s.%2$s: %3$s"
+msgstr "Tujega ključa %1$s ni mogoče dodati. %2$s: %3$s"
+
 #. TRANS: %1$s is the picture identifier, %2$s its format
 #, php-format
 msgid "Picture %1$s has an unknown format (%2$s), it has not been restored."
@@ -5205,26 +5434,6 @@ msgstr[3] "%1$d slik je bilo zapisano na %2$s."
 #, php-format
 msgid "Unable to write picture %1$s."
 msgstr "Slike %1$s ni mogoče zapisati."
-
-#, php-format
-msgid "Table %1$s has been converted to InnoDB/utf8mb4."
-msgstr "Tabela %1$s je bila pretvorjena v InnoDB/utf8mb4."
-
-#, php-format
-msgid "Unable to convert table %1$s to InnoDB/utf8mb4: %2$s"
-msgstr "Ni mogoče pretvoriti tabele %1$s v InnoDB/utf8mb4: %2$s"
-
-#, php-format
-msgid "%1$s orphaned rows (unknown %2$s) have been removed from %3$s."
-msgstr "%1$s osirotelih vrstic (neznano %2$s) je bilo odstranjenih iz %3$s."
-
-#, php-format
-msgid "Foreign key on %1$s.%2$s has been added."
-msgstr "Tuji ključ na %1$s. %2$s je bil dodan."
-
-#, php-format
-msgid "Unable to add foreign key on %1$s.%2$s: %3$s"
-msgstr "Tujega ključa %1$s ni mogoče dodati. %2$s: %3$s"
 
 msgid "Decimals are not allowed in amounts"
 msgstr "V zneskih decimalna mesta niso dovoljena"
@@ -5540,17 +5749,20 @@ msgstr ""
 "JavaScript je v vašem brskalniku onemogočen, Galette pa ga potrebuje za "
 "pravilno delovanje."
 
-msgid "Version selection"
-msgstr "Izbira različice"
-
 msgid "Database installation"
 msgstr "Namestitev baze podatkov"
+
+msgid "End!"
+msgstr "Konec!"
 
 msgid "The installer is disabled."
 msgstr "Namestitveni program je onemogočen."
 
 msgid "Installation code"
 msgstr "Namestitvena koda"
+
+msgid "Galette is up to date"
+msgstr ""
 
 msgid "Installation steps"
 msgstr "Koraki namestitve"
@@ -5778,107 +5990,6 @@ msgstr "Izbire za polje %d so bile preseljene."
 msgid "Unable to migrate choices for field %d: %s"
 msgstr "Izbir za polje %d ni mogoče preseliti: %s"
 
-msgid "System roles have been created."
-msgstr "Sistemske vloge so bile ustvarjene."
-
-msgid ""
-"Two-factor authentication remains optional: the mandatory policy that was "
-"stored did not apply. It can be chosen from the security settings."
-msgstr ""
-"Dvofaktorska avtentikacija ostaja neobvezna: shranjeno obvezno pravilo ni "
-"bilo uveljavljeno. To lahko spremenite v varnostnih nastavitvah."
-
-#. TRANS: %1$s is the minimum number of characters
-#, php-format
-msgid ""
-"New passwords must have at least %1$s characters, be hard to guess and not "
-"be common ones. Existing passwords still work; requirements can be changed "
-"from the security settings."
-msgstr ""
-"Nova gesla morajo vsebovati vsaj %1$s znakov, biti težka za uganitev in ne "
-"smejo biti pogosta. Obstoječa gesla še naprej delujejo; zahteve lahko "
-"spremenite v varnostnih nastavitvah."
-
-#. TRANS: %1$s is a file name, %2$s a directory
-#, php-format
-msgid "%1$s has been copied to %2$s."
-msgstr "Datoteka %1$s je bila kopirana v %2$s."
-
-#. TRANS: %1$s is a file name, %2$s and %3$s are directories
-#, php-format
-msgid ""
-"%1$s cannot be copied from %2$s to %3$s: copy it, or it will not be used."
-msgstr ""
-"Datoteke %1$s ni mogoče kopirati iz %2$s v %3$s: kopirajte jo, sicer ne bo "
-"uporabljena."
-
-#. TRANS: %1$s and %2$s are files names, %3$s a directory
-#, php-format
-msgid ""
-"If you had added %1$s or %2$s to the theme, copy them from the former "
-"version to %3$s."
-msgstr ""
-"Če ste temi dodali %1$s ali %2$s, ju kopirajte iz prejšnje različice v %3$s."
-
-#. TRANS: %1$s is a file name, %2$s and %3$s are directories
-#, php-format
-msgid ""
-"%1$s is still used from %2$s, which is no longer part of Galette: move it to "
-"%3$s."
-msgstr ""
-"%1$s se še vedno uporablja iz %2$s, ki ni več del Galette: premaknite jo v "
-"%3$s."
-
-#. TRANS: %1$s is a number of texts, all languages included
-#, php-format
-msgid ""
-"Emails texts that were not customized now follow translations updates: %1$s."
-msgstr ""
-"Besedila e-poštnih sporočil, ki niso bila prilagojena, zdaj sledijo "
-"posodobitvam prevodov: %1$s."
-
-#. TRANS: %1$s is a file path
-#, php-format
-msgid ""
-"Emails texts are all kept as customized ones: default ones of former "
-"versions are unknown, %1$s is missing."
-msgstr ""
-"Besedila e-poštnih sporočil so v celoti prilagojena; privzeta besedila iz "
-"prejšnjih različic niso znana, %1$s manjka."
-
-#. TRANS: %1$s is a number of texts, all languages included
-#, php-format
-msgid "Customized emails texts, kept as they are: %1$s."
-msgstr ""
-"Besedila e-poštnih sporočil po meri, ohranjena v nespremenjeni obliki: %1$s."
-
-msgid ""
-"The currency of the association is not set: amounts are displayed without "
-"any until it is chosen from the preferences."
-msgstr ""
-"Valuta združenja ni določena: zneski so prikazani brez oznake valute, dokler "
-"ta ni izbrana v nastavitvah."
-
-#. TRANS: %1$s is a file path, %2$s a command
-#, php-format
-msgid ""
-"Secrets such as the SMTP password are still stored in clear: encryption key "
-"%1$s cannot be created. Make its directory writable, then run %2$s."
-msgstr ""
-"Skrivnosti, kot je geslo za SMTP, so še vedno shranjene v nešifrirani "
-"obliki: šifrirnega ključa %1$s ni mogoče ustvariti. Omogočite pisanje v "
-"njegov imenik in nato zaženite %2$s."
-
-msgid "Stored secrets have been encrypted."
-msgstr "Shranjene skrivnosti so bile šifrirane."
-
-msgid ""
-"Members positions from the maps plugin have been taken over, the plugin can "
-"be removed."
-msgstr ""
-"Lokacije članov iz vtičnika za zemljevide so bile prenesene; vtičnik lahko "
-"odstranite."
-
 msgid "Please chose the parameters of the admin account on Galette"
 msgstr "Prosimo, izberite parametre skrbniškega računa na Galette"
 
@@ -5899,8 +6010,8 @@ msgstr ""
 msgid "Password mismatch!"
 msgstr "Neujemanje gesla!"
 
-msgid "Next step"
-msgstr "Naslednji korak"
+msgid "Install"
+msgstr "Namesti"
 
 msgid "Password accepted."
 msgstr "Geslo sprejeto."
@@ -5908,41 +6019,155 @@ msgstr "Geslo sprejeto."
 msgid "Show password"
 msgstr "Prikaži geslo"
 
-msgid "Photos"
-msgstr "Fotografije"
-
-msgid "Cache"
-msgstr "Predpomnilnik"
-
-msgid "Temporary images"
-msgstr "Začasne slike"
-
-msgid "Attachments"
-msgstr "Priloge"
-
-msgid "Files"
-msgstr "Datoteke"
-
-msgid "Plugins data"
-msgstr "Podatki vtičnikov"
-
-msgid ""
-"Galette is already installed here: it will be updated, and your data and "
-"settings kept."
+msgid "Installation in progress"
 msgstr ""
-"Sistem Galette je na tej lokaciji že nameščen: posodobljen bo, vaši podatki "
-"in nastavitve pa bodo ohranjeni."
-
-msgid "The database is not changed until you confirm the update, on next step."
-msgstr ""
-"Podatkovna zbirka se ne spremeni, dokler v naslednjem koraku ne potrdite "
-"posodobitve."
 
 msgid "Welcome to the Galette Install!"
 msgstr "Dobrodošli pri namestitvi Galette!"
 
 msgid "Galette requirements are met :)"
 msgstr "Galettejeve zahteve so izpolnjene :)"
+
+msgid "Retry"
+msgstr "Poskusi znova"
+
+msgid "Next step"
+msgstr "Naslednji korak"
+
+#. TRANS: %1$s is the name of the file
+#, php-format
+msgid "Galette is unable to write a code in the %1$s file."
+msgstr "Programu Galette ni uspelo zapisati kode v datoteko %1$s."
+
+#, php-format
+msgid ""
+"To go on, enter the code written in the %1$s file of Galette data directory."
+msgstr ""
+"Za nadaljevanje vnesite kodo, ki je zapisana v datoteki %1$s v podatkovnem "
+"imeniku programa Galette."
+
+#, php-format
+msgid ""
+"If you cannot read it, replace it with a code of your own, at least %1$s "
+"characters long."
+msgstr ""
+"Če je ne morete prebrati, jo nadomestite s svojo kodo, ki naj bo dolga vsaj "
+"%1$s znakov."
+
+msgid "Homepage"
+msgstr "Domača stran"
+
+msgid "If it hadn't been made, create a database and a user for Galette."
+msgstr ""
+"Če še ni bila ustvarjena, ustvarite bazo podatkov in uporabnika za Galette."
+
+msgid ""
+"The needed permissions are CREATE, DROP, DELETE, UPDATE, SELECT and INSERT."
+msgstr "Potrebna dovoljenja so CREATE, DROP, DELETE, UPDATE, SELECT in INSERT."
+
+msgid "Enter connection data for the existing database."
+msgstr "Vnesite podatke za povezavo z obstoječo zbirko podatkov."
+
+msgid "Database type:"
+msgstr "Vrsta baze podatkov:"
+
+msgid "Host:"
+msgstr "Gostitelj:"
+
+msgid "Port:"
+msgstr "Pristanišče:"
+
+msgid "User:"
+msgstr "Uporabnik:"
+
+msgid "Provided by the server environment"
+msgstr "Zagotavlja strežniško okolje"
+
+msgid "Database:"
+msgstr "Zbirka podatkov:"
+
+msgid "Table prefix:"
+msgstr "Predpona tabele:"
+
+msgid "(Indicate the CURRENT prefix of your Galette tables)"
+msgstr "(Navedite TRENUTNO predpono vaših Galette tabel)"
+
+msgid "Back"
+msgstr "Nazaj"
+
+msgid "Incompatible database version."
+msgstr "Nezdružljiva različica baze podatkov."
+
+msgid "Connection to database successfull"
+msgstr "Povezava z bazo podatkov je bila uspešna"
+
+msgid "Permissions to database are OK."
+msgstr "Dovoljenja za dostop do baze podatkov so v redu."
+
+msgid ""
+"Database can't be reached. Please go back to enter the connection parameters "
+"again."
+msgstr ""
+"Do podatkovne baze ni mogoče dostopati. Prosimo, vrnite se in ponovno "
+"vnesite parametre povezave."
+
+msgid ""
+"GALETTE hasn't got enough permissions on the database to continue the "
+"installation."
+msgstr ""
+"GALETTE nima dovolj dovoljenj za dostop do baze podatkov za nadaljevanje "
+"namestitve."
+
+msgid "Permissions on the base"
+msgstr "Dovoljenja na osnovni postaji"
+
+msgid "Database has been installed :)"
+msgstr "Baza podatkov je nameščena :)"
+
+msgid "Operations on the database"
+msgstr "Operacije v zbirki podatkov"
+
+msgid "For security reasons, Galette installer is disabled by default."
+msgstr ""
+"Iz varnostnih razlogov je namestitveni program Galette privzeto onemogočen."
+
+#, php-format
+msgid ""
+"To enable installer, create the empty %1$s file in Galette data directory, "
+"then reload this page:"
+msgstr ""
+"Če želite omogočiti namestitveni program, ustvarite prazno datoteko %1$s v "
+"podatkovnem imeniku Galette, nato znova naložite to stran:"
+
+msgid "I have created the file, reload"
+msgstr "Ustvaril sem datoteko, znova naloži"
+
+msgid "The installation has been interrupted."
+msgstr ""
+
+msgid "Galette has not been installed."
+msgstr ""
+
+msgid ""
+"Fix what has failed, then try again: the database does not have to be "
+"installed again."
+msgstr ""
+
+msgid "Initialized data"
+msgstr "Inicializirani podatki"
+
+msgid "Galette has been successfully installed!"
+msgstr "Galette je bil uspešno nameščen!"
+
+#. TRANS: parameter is the file path
+#, php-format
+msgid "Unable to remove installer enable file (%1$s)"
+msgstr ""
+"Ni mogoče odstraniti datoteke za omogočanje namestitvenega programa (%1$s)"
+
+msgid "Remember to remove it manually to re-secure the installer."
+msgstr ""
+"Ne pozabite ga odstraniti ročno, da ponovno zaščitite namestitveni program."
 
 msgid ""
 "Your PHP date settings are not correct. Maybe you've missed the timezone "
@@ -6028,95 +6253,54 @@ msgstr ""
 "V sistemu Windows preverite, ali so ti imeniki v plošči z lastnostmi v "
 "načinu samo za branje."
 
-msgid "Retry"
-msgstr "Poskusi znova"
+msgid "Help us know about you!"
+msgstr "Pomagajte nam izvedeti več o vas!"
 
-#. TRANS: %1$s is the name of the file
-#, php-format
-msgid "Galette is unable to write a code in the %1$s file."
-msgstr "Programu Galette ni uspelo zapisati kode v datoteko %1$s."
-
-#, php-format
-msgid ""
-"To go on, enter the code written in the %1$s file of Galette data directory."
+msgid "A few anonymous figures, in one click."
 msgstr ""
-"Za nadaljevanje vnesite kodo, ki je zapisana v datoteki %1$s v podatkovnem "
-"imeniku programa Galette."
 
-#, php-format
-msgid ""
-"If you cannot read it, replace it with a code of your own, at least %1$s "
-"characters long."
+msgid "An error occurred sending telemetry information :("
+msgstr "Pri pošiljanju telemetričnih podatkov je prišlo do napake :("
+
+msgid "Send"
+msgstr "Pošlji"
+
+msgid "What will be sent?"
 msgstr ""
-"Če je ne morete prebrati, jo nadomestite s svojo kodo, ki naj bo dolga vsaj "
-"%1$s znakov."
 
-msgid "Homepage"
-msgstr "Domača stran"
-
-msgid "If it hadn't been made, create a database and a user for Galette."
+msgid "The version of Galette, its plugins and its language"
 msgstr ""
-"Če še ni bila ustvarjena, ustvarite bazo podatkov in uporabnika za Galette."
 
 msgid ""
-"The needed permissions are CREATE, DROP, DELETE, UPDATE, SELECT and INSERT."
-msgstr "Potrebna dovoljenja so CREATE, DROP, DELETE, UPDATE, SELECT in INSERT."
+"The features you use, and rough figures: a range for the count of members, "
+"never the exact one"
+msgstr ""
 
-msgid "Enter connection data for the existing database."
-msgstr "Vnesite podatke za povezavo z obstoječo zbirko podatkov."
+msgid "What Galette runs on: system, web server, PHP and database"
+msgstr ""
 
-msgid "Database type:"
-msgstr "Vrsta baze podatkov:"
-
-msgid "Host:"
-msgstr "Gostitelj:"
-
-msgid "Port:"
-msgstr "Pristanišče:"
-
-msgid "User:"
-msgstr "Uporabnik:"
-
-msgid "Provided by the server environment"
-msgstr "Zagotavlja strežniško okolje"
-
-msgid "Database:"
-msgstr "Zbirka podatkov:"
-
-msgid "Table prefix:"
-msgstr "Predpona tabele:"
-
-msgid "(Indicate the CURRENT prefix of your Galette tables)"
-msgstr "(Navedite TRENUTNO predpono vaših Galette tabel)"
-
-msgid "Back"
-msgstr "Nazaj"
-
-msgid "Incompatible database version."
-msgstr "Nezdružljiva različica baze podatkov."
-
-msgid "Connection to database successfull"
-msgstr "Povezava z bazo podatkov je bila uspešna"
-
-msgid "Permissions to database are OK."
-msgstr "Dovoljenja za dostop do baze podatkov so v redu."
-
-msgid "Unable to connect to the database"
-msgstr "Ni mogoče vzpostaviti povezave z bazo podatkov"
+msgid "A random identifier, not to count you twice"
+msgstr ""
 
 msgid ""
-"Database can't be reached. Please go back to enter the connection parameters "
-"again."
+"Nothing about your organization or its members. Once sent, figures are "
+"refreshed every week."
 msgstr ""
-"Do podatkovne baze ni mogoče dostopati. Prosimo, vrnite se in ponovno "
-"vnesite parametre povezave."
 
-msgid ""
-"GALETTE hasn't got enough permissions on the database to continue the "
-"installation."
+msgid "Raw data"
 msgstr ""
-"GALETTE nima dovolj dovoljenj za dostop do baze podatkov za nadaljevanje "
-"namestitve."
+
+msgid "Close"
+msgstr "Zapri"
+
+msgid "Tell us who you are!"
+msgstr ""
+
+msgid "Register your organization as a Galette user"
+msgstr "Registrirajte svojo organizacijo kot uporabnika Galette"
+
+msgid "Register"
+msgstr "Registracija"
 
 msgid ""
 "GALETTE hasn't got enough permissions on the database to continue the update."
@@ -6124,14 +6308,45 @@ msgstr ""
 "GALETTE nima dovolj dovoljenj za dostop do baze podatkov za nadaljevanje "
 "posodabljanja."
 
-msgid "Permissions on the base"
-msgstr "Dovoljenja na osnovni postaji"
+msgid ""
+"The update has been interrupted. Start it again: it goes on from where it "
+"stopped."
+msgstr ""
+
+#. TRANS: %1$s is Galette version
+#, php-format
+msgid ""
+"The database is the one of Galette %1$s: there is nothing to update for "
+"Galette itself."
+msgstr ""
+
+msgid ""
+"Your data and settings are kept. Nothing is changed until you start the "
+"update."
+msgstr ""
 
 msgid "Installed version"
 msgstr "Nameščena različica"
 
 msgid "New version"
 msgstr "Nova različica"
+
+msgid "Plugins to update"
+msgstr ""
+
+msgid "Incompatible plugins"
+msgstr ""
+
+msgid ""
+"They will be disabled until you install a version that works with this "
+"version of Galette. Their data are kept."
+msgstr ""
+
+msgid "Plugins that are now part of Galette"
+msgstr ""
+
+msgid "Once the update is done, you can remove their directories."
+msgstr ""
 
 msgid "Back up your database and your files first"
 msgstr "Najprej varnostno kopirajte svojo zbirko podatkov in datoteke"
@@ -6143,138 +6358,50 @@ msgstr ""
 "Posodobitve ni mogoče razveljaviti: varnostna kopija je edini način za "
 "vrnitev na prejšnjo nameščeno različico."
 
-msgid "Update the database"
-msgstr "Posodobite zbirko podatkov"
-
-msgid "Database has not been installed!"
-msgstr "Podatkovna baza ni nameščena!"
-
-msgid "Database has not been upgraded!"
-msgstr "Baza podatkov ni bila posodobljena!"
-
-msgid "Database has been installed :)"
-msgstr "Baza podatkov je nameščena :)"
-
-msgid "Database has been upgraded :)"
-msgstr "Baza podatkov je bila posodobljena :)"
-
-msgid "Operations on the database"
-msgstr "Operacije v zbirki podatkov"
-
-msgid "It seems you already use latest Galette version!"
-msgstr "Zdi se, da že uporabljate najnovejšo različico Galette!"
-
-msgid "Are you sure you want to upgrade?"
-msgstr "Ali ste prepričani, da želite nadgraditi?"
-
-msgid "Home"
-msgstr "Domov"
-
 msgid "Update"
 msgstr "Posodobitev"
 
-msgid "Select your previous Galette version below, and then click next."
-msgstr "Spodaj izberite prejšnjo različico Galette in nato kliknite naprej."
-
-msgid "No update script found!"
-msgstr "Ni najdenega skripta za posodobitev!"
+msgid "Galette has not been updated."
+msgstr ""
 
 msgid ""
-"Previous version is older than 0.7. <strong>Make sure you select the right "
-"version</strong>."
+"Fix what has failed, then try again: the update goes on from where it "
+"stopped."
 msgstr ""
-"Prejšnja različica je starejša od 0.7. <strong>Prepričajte se, da izberete "
-"pravilno različico</strong>."
+
+msgid "Galette has been updated, its plugins remain to be."
+msgstr ""
+
+msgid "Update plugins"
+msgstr ""
+
+msgid "Galette has been updated, but some plugins have not."
+msgstr ""
+
+msgid "Some plugins have not been updated."
+msgstr ""
+
+msgid "The update is successful!"
+msgstr ""
+
+msgid "A plugin prevents Galette from starting"
+msgstr ""
 
 msgid ""
-"Your previous version should be selected and <strong>displayed in bold</"
-"strong>."
+"Install a version of this plugin that works, or remove its directory, then "
+"try again. Its data are kept."
 msgstr ""
-"Vaša prejšnja različica bi morala biti izbrana in <strong>prikazana krepko</"
-"strong>."
 
-msgid "Your current Galette version is..."
-msgstr "Vaša trenutna različica Galette je ..."
-
-#. TRANS: parameter is the version
-#, php-format
-msgid "older than %1$s"
-msgstr "starejše od %1$s"
-
-msgid "comprised between"
-msgstr "sestavljeno med"
-
-msgid "and"
-msgstr "in"
-
-msgid "Cancel"
-msgstr "Prekliči"
-
-msgid "For security reasons, Galette installer is disabled by default."
+msgid "You can try again now, or later from the plugins page of Galette."
 msgstr ""
-"Iz varnostnih razlogov je namestitveni program Galette privzeto onemogočen."
 
-#, php-format
-msgid ""
-"To enable installer, create the empty %1$s file in Galette data directory, "
-"then reload this page:"
+msgid "Update in progress"
 msgstr ""
-"Če želite omogočiti namestitveni program, ustvarite prazno datoteko %1$s v "
-"podatkovnem imeniku Galette, nato znova naložite to stran:"
-
-msgid "I have created the file, reload"
-msgstr "Ustvaril sem datoteko, znova naloži"
-
-msgid "Galette has been successfully installed!"
-msgstr "Galette je bil uspešno nameščen!"
-
-msgid "Galette has been successfully updated!"
-msgstr "Galette je bila uspešno posodobljena!"
-
-msgid "Configuration file created!"
-msgstr "Konfiguracijska datoteka ustvarjena!"
-
-msgid "Data initialized."
-msgstr "Podatki inicializirani."
-
-#. TRANS: parameter is the file path
-#, php-format
-msgid "Unable to remove installer enable file (%1$s)"
-msgstr ""
-"Ni mogoče odstraniti datoteke za omogočanje namestitvenega programa (%1$s)"
-
-msgid "Remember to remove it manually to re-secure the installer."
-msgstr ""
-"Ne pozabite ga odstraniti ročno, da ponovno zaščitite namestitveni program."
-
-msgid "Initialized data"
-msgstr "Inicializirani podatki"
-
-msgid "Send anonymous and imprecise data about your Galette instance"
-msgstr "Pošljite anonimne in nenatančne podatke o svojem primerku Galette"
-
-msgid "Send telemetry information"
-msgstr "Pošlji telemetrične podatke"
-
-msgid "Register your organization as a Galette user"
-msgstr "Registrirajte svojo organizacijo kot uporabnika Galette"
-
-msgid "Register"
-msgstr "Registracija"
 
 msgid ""
-"Telemetry data are <strong>anonymous</strong>; nothing about your "
-"organization or its members will be sent."
+"It may take a few minutes. Do not close this page, the result will be "
+"displayed."
 msgstr ""
-"Telemetrični podatki so <strong>anonimni</strong>; ne bo poslano nič o vaši "
-"organizaciji ali njenih članih."
-
-msgid ""
-"Also note that all data are sent over a <strong>HTTPS secured connection</"
-"strong>."
-msgstr ""
-"Upoštevajte tudi, da se vsi podatki pošiljajo prek <strong>zaščitene "
-"povezave HTTPS</strong>."
 
 msgid "Disable debug bar"
 msgstr "Onemogoči vrstico za odpravljanje napak"
@@ -6441,6 +6568,73 @@ msgid ""
 msgstr ""
 "Ali upravljate neprofitno organizacijo ali podjetje? Če je tako, označite "
 "polje in nato v polje, ki se bo prikazalo, vnesite njeno ime."
+
+msgid "Children"
+msgstr ""
+
+#, php-format
+msgid "Parents of %1$s"
+msgstr ""
+
+#, php-format
+msgid "Children of %1$s"
+msgstr ""
+
+msgid "Attach to a parent"
+msgstr ""
+
+#, php-format
+msgid "Detach from %1$s"
+msgstr ""
+
+#, php-format
+msgid "Stay attached to %1$s"
+msgstr ""
+
+msgid "Attach a child"
+msgstr ""
+
+#, php-format
+msgid "Detach %1$s"
+msgstr ""
+
+#, php-format
+msgid "Keep %1$s attached"
+msgstr ""
+
+msgid ""
+"Parents or children have been modified. Don't forget to save your changes."
+msgstr ""
+
+#, php-format
+msgid "What %1$s can do"
+msgstr ""
+
+msgid ""
+"Every parent sees the profile of the member. Choose what each of them can do."
+msgstr ""
+
+msgctxt "member family"
+msgid "added"
+msgstr ""
+
+msgctxt "member family"
+msgid "will be detached"
+msgstr ""
+
+msgctxt "member family"
+msgid "Can edit the profile"
+msgstr ""
+
+msgctxt "member family"
+msgid "Read only"
+msgstr ""
+
+msgid "Cancel"
+msgstr "Prekliči"
+
+msgid "Search for name or ID"
+msgstr "Išči po imenu ali ID-ju"
 
 msgid "Member of group"
 msgstr "Član skupine"
@@ -7008,9 +7202,6 @@ msgstr "Vodje"
 msgid "Add persons to the group"
 msgstr "Dodaj osebe v skupino"
 
-msgid "Search for name or ID"
-msgstr "Išči po imenu ali ID-ju"
-
 msgid "Persons to add"
 msgstr "Osebe za dodajanje"
 
@@ -7112,9 +7303,6 @@ msgstr "Zdaj"
 msgid "An error occurred retrieving members :("
 msgstr "Pri pridobivanju članov je prišlo do napake :("
 
-msgid "Close"
-msgstr "Zapri"
-
 msgid "An error occurred retrieving dates :("
 msgstr "Pri pridobivanju datumov je prišlo do napake :("
 
@@ -7168,6 +7356,10 @@ msgstr "Razveljavi"
 msgid "Loading..."
 msgstr "Nalaganje ..."
 
+msgctxt "member family"
+msgid "read only"
+msgstr ""
+
 msgid "Continue"
 msgstr "Nadaljuj"
 
@@ -7176,9 +7368,6 @@ msgstr "Vnesite e-poštni naslov"
 
 msgid "An error occurred sending test email :("
 msgstr "Pri pošiljanju testnega e-poštnega sporočila je prišlo do napake :("
-
-msgid "Send"
-msgstr "Pošlji"
 
 msgid "An error occurred testing mail server connection :("
 msgstr "Pri testiranju povezave s poštnim strežnikom je prišlo do napake :("
@@ -7414,6 +7603,16 @@ msgstr "Prenesi VCard"
 msgid "Display QR Code"
 msgstr "Prikaži QR kodo"
 
+#, php-format
+msgid "Email of %1$s"
+msgstr ""
+
+msgid "Manage parents"
+msgstr ""
+
+msgid "Manage children"
+msgstr ""
+
 msgid ""
 "You are actually logged-in as superadmin. Some functionnalities may not be "
 "available since this is *not* a regular member."
@@ -7463,6 +7662,9 @@ msgstr "Vsaka stran menija s tem, čemu služi"
 msgid "Mobile main menu"
 msgstr "Glavni meni za mobilne naprave"
 
+msgid "Home"
+msgstr "Domov"
+
 msgid "Go back to Galette homepage"
 msgstr "Nazaj na domačo stran Galette"
 
@@ -7475,6 +7677,12 @@ msgstr "Meni javnih strani"
 msgctxt "self registration"
 msgid "Register"
 msgstr "Vpišite se"
+
+msgid "Nothing matches these filters."
+msgstr ""
+
+msgid "Clear filter"
+msgstr "Počisti filter"
 
 msgid "Currency:"
 msgstr "Valuta:"
@@ -7955,9 +8163,6 @@ msgstr "S fotografijami?"
 msgid "Generate"
 msgstr "Ustvari"
 
-msgid "Install"
-msgstr "Namesti"
-
 msgid "Warning: Don't forget to backup your current database."
 msgstr "Opozorilo: Ne pozabite varnostno kopirati trenutne baze podatkov."
 
@@ -8014,22 +8219,6 @@ msgstr "Obstoječe spremenljivke"
 
 msgid "Show existing variables"
 msgstr "Prikaži obstoječe spremenljivke"
-
-msgid ""
-"Nothing is automated in the process; it's up to you to send (or resend) data."
-msgstr ""
-"V tem procesu ni nič avtomatizirano; od vas je odvisno, ali boste podatke "
-"poslali (ali ponovno poslali)."
-
-msgid ""
-"You can review below the raw data that would be send if you press the 'Send' "
-"button."
-msgstr ""
-"Spodaj si lahko ogledate surove podatke, ki bi bili poslani, če bi kliknili "
-"gumb »Pošlji«."
-
-msgid "An error occurred sending telemetry information :("
-msgstr "Pri pošiljanju telemetričnih podatkov je prišlo do napake :("
 
 msgid "Your telemetry data are more than one year old."
 msgstr "Vaši telemetrični podatki so stari več kot eno leto."
@@ -8448,6 +8637,9 @@ msgstr "Brez"
 msgid "between"
 msgstr "vmes"
 
+msgid "and"
+msgstr "in"
+
 msgid "Show public infos"
 msgstr "Prikaži javne informacije"
 
@@ -8540,9 +8732,6 @@ msgstr "konča z"
 
 msgid "Filter"
 msgstr "Filter"
-
-msgid "Clear filter"
-msgstr "Počisti filter"
 
 msgid "Choice"
 msgstr "Izbira"
@@ -8787,9 +8976,6 @@ msgstr "Izdanih je bilo nekaj opozoril:"
 
 msgid "Please correct above warnings to continue."
 msgstr "Za nadaljevanje popravite zgornja opozorila."
-
-msgid "Warning"
-msgstr "Opozorilo"
 
 msgid "Dynamic field"
 msgstr "Dodatno polje"
@@ -9223,16 +9409,6 @@ msgstr ""
 "obnovitev gesla, spletno naročnino ali spletna plačila – niso poslana, "
 "dokler v nastavitvah ni določen osnovni URL sistema Galette."
 
-msgid "Help us know about you!"
-msgstr "Pomagajte nam izvedeti več o vas!"
-
-msgid ""
-"Take a moment to share some information with us so we can know better "
-"Galette's uses."
-msgstr ""
-"Vzemite si trenutek in nam posredujte nekaj informacij, da bomo lahko bolje "
-"spoznali uporabo Galette."
-
 msgid ""
 "The panel will be automatically hidden once you have registered and send "
 "telemetry data. Check the box if you want to hide it anyways."
@@ -9267,6 +9443,15 @@ msgstr "Dodatne informacije so prikazane skupaj z dokumentom."
 msgid "Filename"
 msgstr "Ime datoteke"
 
+msgid "No document yet"
+msgstr ""
+
+msgid "Rules, minutes of meetings, forms: add the first one."
+msgstr ""
+
+msgid "Add a document"
+msgstr "Dodaj dokument"
+
 #, php-format
 msgid "%1$s document"
 msgid_plural "%1$s documents"
@@ -9274,9 +9459,6 @@ msgstr[0] "Dokument %1$s"
 msgstr[1] "%1$s dokumenta"
 msgstr[2] "%1$s dokumentov"
 msgstr[3] "%1$s dokumentov"
-
-msgid "Add a document"
-msgstr "Dodaj dokument"
 
 msgid "No document"
 msgstr "Ni dokumenta"
@@ -9341,6 +9523,12 @@ msgstr "Preskoči ta korak"
 msgid "Save and continue"
 msgstr "Shrani in nadaljuj"
 
+msgid "No group yet"
+msgstr ""
+
+msgid "No group"
+msgstr "Brez skupine"
+
 msgid "Search for a group or a manager"
 msgstr "Išči skupino ali vodjo"
 
@@ -9365,9 +9553,6 @@ msgstr "Izvozi vse skupine in njihove člane kot PDF"
 
 msgid "All groups PDF"
 msgstr "Vse skupine PDF"
-
-msgid "No group"
-msgstr "Brez skupine"
 
 msgid "Members of subgroups are not counted in their parent group."
 msgstr "Člani podskupin niso všteti v njihovo nadrejeno skupino."
@@ -9619,6 +9804,9 @@ msgstr "Pošiljatelj"
 msgid "Subject"
 msgstr "Zadeva"
 
+msgid "No mailing yet"
+msgstr ""
+
 msgid "Create new mailing"
 msgstr "Ustvari novo pošto"
 
@@ -9794,21 +9982,6 @@ msgstr[3] "%1$d članov, ki jih ni mogoče prikazati, ima enako ime."
 msgid "This is another person, store anyway"
 msgstr "To je nekdo drug, vsekakor ga shrani"
 
-msgid "Attached to:"
-msgstr "Priloženo:"
-
-msgid "Detach?"
-msgstr "Odklopiti?"
-
-msgid "Attach member"
-msgstr "Pripni člana"
-
-msgid "Parent member"
-msgstr "Starševski član"
-
-msgid "Parent of:"
-msgstr "Starš:"
-
 msgid "After member creation:"
 msgstr "Po ustvarjanju člana:"
 
@@ -9857,9 +10030,6 @@ msgstr "Izberite svoje mesto."
 #, php-format
 msgid "In the database, town is set to: '%1$s'"
 msgstr "V podatkovni bazi je mesto nastavljeno na: '%1$s'"
-
-msgid "Family"
-msgstr "Družina"
 
 msgid "Roles:"
 msgstr "Vloge:"
@@ -10979,6 +11149,12 @@ msgstr "Zamenjajte parametre s trenutnim naprednim iskanjem"
 msgid "Show parameters"
 msgstr "Prikaži parametre"
 
+msgid "No saved search yet"
+msgstr ""
+
+msgid "Searches are saved from the members list, or from the advanced search."
+msgstr ""
+
 #, php-format
 msgid "%1$s search"
 msgid_plural "%1$s searches"
@@ -11015,6 +11191,12 @@ msgstr "Za izvedbo tega dejanja izberite vsaj en vnos s seznama."
 
 msgid "Scheduled date"
 msgstr "Načrtovani datum"
+
+msgid "No scheduled payment yet"
+msgstr ""
+
+msgid "Payments are scheduled from a contribution."
+msgstr ""
 
 msgid "Show payments by"
 msgstr "Prikaži plačila po"
@@ -11428,11 +11610,11 @@ msgstr ""
 msgid "No webhook yet"
 msgstr "Še ni spletne kljuke"
 
-msgid "Nothing is sent to any external service."
-msgstr "Nič se ne pošilja nobeni zunanji storitvi."
-
 msgid "No webhook available"
 msgstr "Spletni kavelj ni na voljo"
+
+msgid "Nothing is sent to any external service."
+msgstr "Nič se ne pošilja nobeni zunanji storitvi."
 
 msgid "Webhooks with an access level higher than yours are not listed."
 msgstr ""
@@ -11466,6 +11648,177 @@ msgstr "Dostave"
 
 msgid "Public page content"
 msgstr "Vsebina javne strani"
+
+#~ msgid "Previous version selection"
+#~ msgstr "Izbira prejšnje različice"
+
+#~ msgid "Database upgrade"
+#~ msgstr "Nadgradnja baze podatkov"
+
+#~ msgid "Telemetry"
+#~ msgstr "Telemetrija"
+
+#~ msgid "Parent:"
+#~ msgstr "Starš:"
+
+#~ msgid ""
+#~ "Cannot remove a member other members are attached to: detach or remove "
+#~ "them first"
+#~ msgstr ""
+#~ "Ni mogoče odstraniti člana, na katerega so vezani drugi člani: najprej "
+#~ "jih odvežite ali odstranite"
+
+#~ msgid "Version selection"
+#~ msgstr "Izbira različice"
+
+#~ msgid "System roles have been created."
+#~ msgstr "Sistemske vloge so bile ustvarjene."
+
+#, php-format
+#~ msgid ""
+#~ "%1$s cannot be copied from %2$s to %3$s: copy it, or it will not be used."
+#~ msgstr ""
+#~ "Datoteke %1$s ni mogoče kopirati iz %2$s v %3$s: kopirajte jo, sicer ne "
+#~ "bo uporabljena."
+
+#, php-format
+#~ msgid ""
+#~ "If you had added %1$s or %2$s to the theme, copy them from the former "
+#~ "version to %3$s."
+#~ msgstr ""
+#~ "Če ste temi dodali %1$s ali %2$s, ju kopirajte iz prejšnje različice v "
+#~ "%3$s."
+
+#, php-format
+#~ msgid ""
+#~ "%1$s is still used from %2$s, which is no longer part of Galette: move it "
+#~ "to %3$s."
+#~ msgstr ""
+#~ "%1$s se še vedno uporablja iz %2$s, ki ni več del Galette: premaknite jo "
+#~ "v %3$s."
+
+#~ msgid ""
+#~ "Galette is already installed here: it will be updated, and your data and "
+#~ "settings kept."
+#~ msgstr ""
+#~ "Sistem Galette je na tej lokaciji že nameščen: posodobljen bo, vaši "
+#~ "podatki in nastavitve pa bodo ohranjeni."
+
+#~ msgid ""
+#~ "The database is not changed until you confirm the update, on next step."
+#~ msgstr ""
+#~ "Podatkovna zbirka se ne spremeni, dokler v naslednjem koraku ne potrdite "
+#~ "posodobitve."
+
+#~ msgid "Update the database"
+#~ msgstr "Posodobite zbirko podatkov"
+
+#~ msgid "Database has been upgraded :)"
+#~ msgstr "Baza podatkov je bila posodobljena :)"
+
+#~ msgid "It seems you already use latest Galette version!"
+#~ msgstr "Zdi se, da že uporabljate najnovejšo različico Galette!"
+
+#~ msgid "Are you sure you want to upgrade?"
+#~ msgstr "Ali ste prepričani, da želite nadgraditi?"
+
+#~ msgid "Select your previous Galette version below, and then click next."
+#~ msgstr "Spodaj izberite prejšnjo različico Galette in nato kliknite naprej."
+
+#~ msgid "No update script found!"
+#~ msgstr "Ni najdenega skripta za posodobitev!"
+
+#~ msgid ""
+#~ "Previous version is older than 0.7. <strong>Make sure you select the "
+#~ "right version</strong>."
+#~ msgstr ""
+#~ "Prejšnja različica je starejša od 0.7. <strong>Prepričajte se, da "
+#~ "izberete pravilno različico</strong>."
+
+#~ msgid ""
+#~ "Your previous version should be selected and <strong>displayed in bold</"
+#~ "strong>."
+#~ msgstr ""
+#~ "Vaša prejšnja različica bi morala biti izbrana in <strong>prikazana "
+#~ "krepko</strong>."
+
+#~ msgid "Your current Galette version is..."
+#~ msgstr "Vaša trenutna različica Galette je ..."
+
+#, php-format
+#~ msgid "older than %1$s"
+#~ msgstr "starejše od %1$s"
+
+#~ msgid "comprised between"
+#~ msgstr "sestavljeno med"
+
+#~ msgid "Galette has been successfully updated!"
+#~ msgstr "Galette je bila uspešno posodobljena!"
+
+#~ msgid "Configuration file created!"
+#~ msgstr "Konfiguracijska datoteka ustvarjena!"
+
+#~ msgid "Data initialized."
+#~ msgstr "Podatki inicializirani."
+
+#~ msgid "Send anonymous and imprecise data about your Galette instance"
+#~ msgstr "Pošljite anonimne in nenatančne podatke o svojem primerku Galette"
+
+#~ msgid "Send telemetry information"
+#~ msgstr "Pošlji telemetrične podatke"
+
+#~ msgid ""
+#~ "Telemetry data are <strong>anonymous</strong>; nothing about your "
+#~ "organization or its members will be sent."
+#~ msgstr ""
+#~ "Telemetrični podatki so <strong>anonimni</strong>; ne bo poslano nič o "
+#~ "vaši organizaciji ali njenih članih."
+
+#~ msgid ""
+#~ "Also note that all data are sent over a <strong>HTTPS secured connection</"
+#~ "strong>."
+#~ msgstr ""
+#~ "Upoštevajte tudi, da se vsi podatki pošiljajo prek <strong>zaščitene "
+#~ "povezave HTTPS</strong>."
+
+#~ msgid ""
+#~ "Nothing is automated in the process; it's up to you to send (or resend) "
+#~ "data."
+#~ msgstr ""
+#~ "V tem procesu ni nič avtomatizirano; od vas je odvisno, ali boste podatke "
+#~ "poslali (ali ponovno poslali)."
+
+#~ msgid ""
+#~ "You can review below the raw data that would be send if you press the "
+#~ "'Send' button."
+#~ msgstr ""
+#~ "Spodaj si lahko ogledate surove podatke, ki bi bili poslani, če bi "
+#~ "kliknili gumb »Pošlji«."
+
+#~ msgid ""
+#~ "Take a moment to share some information with us so we can know better "
+#~ "Galette's uses."
+#~ msgstr ""
+#~ "Vzemite si trenutek in nam posredujte nekaj informacij, da bomo lahko "
+#~ "bolje spoznali uporabo Galette."
+
+#~ msgid "Attached to:"
+#~ msgstr "Priloženo:"
+
+#~ msgid "Detach?"
+#~ msgstr "Odklopiti?"
+
+#~ msgid "Attach member"
+#~ msgstr "Pripni člana"
+
+#~ msgid "Parent member"
+#~ msgstr "Starševski član"
+
+#~ msgid "Parent of:"
+#~ msgstr "Starš:"
+
+#~ msgid "Family"
+#~ msgstr "Družina"
 
 #, php-format
 #~ msgid ""
