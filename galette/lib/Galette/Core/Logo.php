@@ -26,6 +26,8 @@ class Logo extends Picture
     // Will be used to query the correct id
     protected int $db_id = 0;
     protected bool $custom = true;
+    //chosen by an administrator: kept as is
+    protected bool $rewrite_small = false;
 
     /**
      * Default constructor.
