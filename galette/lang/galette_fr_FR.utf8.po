@@ -17,7 +17,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-12-28 14:55+0100\n"
+"POT-Creation-Date: 2026-12-30 23:25+0000\n"
 "PO-Revision-Date: 2026-12-20 09:00+0000\n"
 "Last-Translator: Johan Cwiklinski "
 "<trasher@users.noreply.hosted.weblate.org>\n"
@@ -1514,6 +1514,9 @@ msgstr "%1$s (occurrence %2$s)"
 msgid "Managed groups"
 msgstr "Groupes gérés"
 
+msgid "Parents"
+msgstr "Parents"
+
 msgid "CSV import model"
 msgstr "Modèle d’import CSV"
 
@@ -2134,6 +2137,23 @@ msgstr "Devise modifiée"
 msgid "Minimum version for %1$s engine is %2$s, %1$s %3$s found!"
 msgstr "La version minimale pour le moteur %1$s est %2$s, %1$s %3$s trouvé !"
 
+msgid "Tables Creation"
+msgstr "Création des tables"
+
+msgid "Removal of former tables"
+msgstr "Suppression des anciennes tables"
+
+#. TRANS: %1$s is a table name
+#, php-format
+msgid "Table %1$s"
+msgstr "Table %1$s"
+
+msgid "Links between tables"
+msgstr "Liens entre les tables"
+
+msgid "Default data"
+msgstr "Données par défaut"
+
 msgid "Code to confirm an email address could not be sent"
 msgstr ""
 "Le code de confirmation d’une adresse de courriel n’a pas pu être envoyé"
@@ -2234,6 +2254,10 @@ msgid "Unknown lang (%1$s)"
 msgstr "Langue (%1$s) inconnue"
 
 #. TRANS: installation step title, where the system requirements are verified
+msgid "Before updating"
+msgstr "Avant la mise à jour"
+
+#. TRANS: installation step title, where the system requirements are verified
 msgctxt "installation step"
 msgid "Checks"
 msgstr "Vérifications"
@@ -2244,35 +2268,29 @@ msgstr "Type d’installation"
 msgid "Database"
 msgstr "Base de données"
 
-msgid "Before updating"
-msgstr "Avant la mise à jour"
-
 msgid "Database access and permissions"
 msgstr "Accès et permissions de la base de données"
 
-msgid "Previous version selection"
-msgstr "Sélection de la version précédente"
-
-msgid "Database upgrade"
-msgstr "Mise à jour de la base de données"
-
-msgid "Tables Creation"
-msgstr "Création des tables"
+msgid "Update result"
+msgstr "Résultat de la mise à jour"
 
 msgid "Admin parameters"
 msgstr "Paramètres administrateur"
 
-msgid "Telemetry"
-msgstr "Télémétrie"
-
 msgid "Galette initialization"
 msgstr "Initialisation de Galette"
 
-msgid "End!"
-msgstr "Fin !"
+msgid "Installation result"
+msgstr "Résultat de l’installation"
+
+msgid "Warning"
+msgstr "Attention"
 
 msgid "Failed operations"
 msgstr "Opérations en échec"
+
+msgid "To be checked"
+msgstr "À vérifier"
 
 msgid "Database type unknown"
 msgstr "Type de base inconnu"
@@ -2318,6 +2336,53 @@ msgstr "Opération ALTER autorisée"
 
 msgid "ALTER operation not allowed"
 msgstr "Opération ALTER non autorisée"
+
+msgid ""
+"The version of the database cannot be read: it cannot be updated. See the "
+"logs of Galette for details."
+msgstr ""
+"La version de la base de données ne peut pas être lue : la mise à jour est "
+"impossible. Consultez les journaux de Galette pour plus de détails."
+
+#. TRANS: %1$s is the oldest version that can be updated, %2$s the prefix of tables names
+#, php-format
+msgid ""
+"No version of Galette has been found in the database. If it comes from a "
+"version older than %1$s, install the latest Galette 1.3 first, update the "
+"database with it, then install this version and start the update again. "
+"Otherwise, make sure the name of the database and the tables prefix "
+"(\"%2$s\") are the right ones."
+msgstr ""
+"Aucune version de Galette n’a été trouvée dans la base de données. Si elle "
+"vient d’une version antérieure à %1$s, installez d’abord la dernière version "
+"1.3 de Galette, mettez la base à jour avec elle, puis installez cette "
+"version et relancez la mise à jour. Sinon, vérifiez que le nom de la base et "
+"le préfixe des tables (« %2$s ») sont les bons."
+
+#. TRANS: %1$s is the prefix of tables names
+#, php-format
+msgid ""
+"A backup has been restored over a more recent database, some tables of which "
+"are still there. Remove all tables whose name starts with \"%1$s\", restore "
+"the backup, then start the update again."
+msgstr ""
+"Une sauvegarde a été restaurée par-dessus une base de données plus récente, "
+"dont certaines tables sont encore là. Supprimez toutes les tables dont le "
+"nom commence par « %1$s », restaurez la sauvegarde, puis relancez la mise à "
+"jour."
+
+msgid ""
+"The database comes from a newer version of Galette: install this version, or "
+"restore a backup."
+msgstr ""
+"La base de données vient d’une version plus récente de Galette : installez "
+"cette version plus récente, ou restaurez une sauvegarde."
+
+msgid "Database has not been installed!"
+msgstr "La base de données n’a pas été installée !"
+
+msgid "Database has not been upgraded!"
+msgstr "La base de données n’a pas été mise à jour !"
 
 #. TRANS: parameter is the update script version
 #, php-format
@@ -2390,9 +2455,6 @@ msgstr "Dernière page (%1$s)"
 
 msgid "All"
 msgstr "Tout"
-
-msgid "Default data"
-msgstr "Données par défaut"
 
 msgid "No such module."
 msgstr "Module inconnu."
@@ -2633,6 +2695,24 @@ msgstr ""
 "- « %1$s » ne peut pas autoriser %2$s : un serveur web pourrait exécuter de "
 "tels fichiers."
 
+msgid "Photos"
+msgstr "Photos"
+
+msgid "Cache"
+msgstr "Cache"
+
+msgid "Temporary images"
+msgstr "Images temporaires"
+
+msgid "Attachments"
+msgstr "Pièces jointes"
+
+msgid "Files"
+msgstr "Fichiers"
+
+msgid "Plugins data"
+msgstr "Données des plugins"
+
 msgid "REST API enabled"
 msgstr "API REST activée"
 
@@ -2661,6 +2741,12 @@ msgstr ""
 #. TRANS: name of a theme, the historical look of Galette
 msgid "Classic"
 msgstr "Classique"
+
+msgid "Unable to connect to the database"
+msgstr "Connexion à la base impossible"
+
+msgid "The update of plugins has been interrupted."
+msgstr "La mise à jour des plugins a été interrompue."
 
 msgid "Member id:"
 msgstr "ID de l'adhérent :"
@@ -2761,8 +2847,8 @@ msgstr "Id GNUpg (GPG) :"
 msgid "fingerprint:"
 msgstr "fingerprint :"
 
-msgid "Parent:"
-msgstr "Parent :"
+msgid "Parents:"
+msgstr "Parents :"
 
 msgid "Member number:"
 msgstr "Numéro adhérent :"
@@ -3426,6 +3512,28 @@ msgstr "Le statut #%1$s n’existe pas dans la base de données."
 msgid "Gender %1$s does not exists!"
 msgstr "Le genre %1$s n'existe pas !"
 
+#. TRANS: %1$s is a member identifier
+#, php-format
+msgid "You are not allowed to attach a member to member %1$s!"
+msgstr "Vous n’êtes pas autorisé à attacher un adhérent à l’adhérent %1$s !"
+
+#. TRANS: %1$s is a member identifier
+#, php-format
+msgid "You are not allowed to attach member %1$s!"
+msgstr "Vous n’êtes pas autorisé à attacher l’adhérent %1$s !"
+
+#. TRANS: %1$s is what was given as the identifier of a member
+#, php-format
+msgid "%1$s is not the identifier of a member, it cannot be a parent!"
+msgstr ""
+"%1$s n’est pas l’identifiant d’un adhérent, il ne peut pas être un parent !"
+
+#. TRANS: %1$s is what was given as the identifier of a member
+#, php-format
+msgid "%1$s is not the identifier of a member, it cannot be attached!"
+msgstr ""
+"%1$s n’est pas l’identifiant d’un adhérent, il ne peut pas être attaché !"
+
 msgid "A member cannot be its own parent!"
 msgstr "Un adhérent ne peut pas être son propre parent !"
 
@@ -3439,6 +3547,16 @@ msgid "A member cannot be attached to a member who is attached to another one!"
 msgstr ""
 "Un adhérent ne peut pas être attaché à un adhérent lui-même attaché à un "
 "autre !"
+
+#. TRANS: %1$s is a member identifier
+#, php-format
+msgid "Member %1$s does not exist, it cannot be a parent!"
+msgstr "L’adhérent %1$s n’existe pas, il ne peut pas être un parent !"
+
+#. TRANS: %1$s is a member identifier
+#, php-format
+msgid "Member %1$s does not exist, it cannot be attached!"
+msgstr "L’adhérent %1$s n’existe pas, il ne peut pas être attaché !"
 
 msgid "Fail to add new member."
 msgstr "Échec de l’ajout d’un nouvel adhérent."
@@ -4812,6 +4930,135 @@ msgstr ""
 "Veuillez lancer la procédure d’installation ou de mise à jour (consultez la "
 "documentation)"
 
+msgid "Texts and contents"
+msgstr "Textes et contenus"
+
+#. TRANS: %1$s is a number of texts, all languages included
+#, php-format
+msgid ""
+"Emails texts that were not customized now follow translations updates: %1$s."
+msgstr ""
+"Textes des courriels non personnalisés, qui suivent désormais les mises à "
+"jour des traductions : %1$s."
+
+#. TRANS: %1$s is a file path
+#, php-format
+msgid ""
+"Emails texts are all kept as customized ones: default ones of former "
+"versions are unknown, %1$s is missing."
+msgstr ""
+"Les textes des courriels sont tous conservés comme personnalisés : les "
+"textes par défaut des versions précédentes sont inconnus, %1$s est manquant."
+
+#. TRANS: %1$s is a number of texts, all languages included
+#, php-format
+msgid "Customized emails texts, kept as they are: %1$s."
+msgstr "Textes des courriels personnalisés, conservés tels quels : %1$s."
+
+msgid "Roles and permissions"
+msgstr "Rôles et permissions"
+
+msgid ""
+"Members positions from the maps plugin have been taken over, the plugin can "
+"be removed."
+msgstr ""
+"Les positions des adhérents du plugin Maps ont été reprises, le plugin peut "
+"être supprimé."
+
+msgid "API and webhooks"
+msgstr "API et webhooks"
+
+msgid ""
+"Two-factor authentication remains optional: the mandatory policy that was "
+"stored did not apply. It can be chosen from the security settings."
+msgstr ""
+"L'authentification à deux facteurs reste facultative : l'obligation "
+"enregistrée ne s'appliquait pas. Elle peut être choisie dans les réglages de "
+"sécurité."
+
+#. TRANS: %1$s is a file path, %2$s a command
+#, php-format
+msgid ""
+"Secrets such as the SMTP password are still stored in clear: encryption key "
+"%1$s cannot be created. Make its directory writable, then run %2$s."
+msgstr ""
+"Les secrets comme le mot de passe SMTP sont toujours enregistrés en clair : "
+"la clé de chiffrement %1$s ne peut pas être créée. Rendez son répertoire "
+"accessible en écriture, puis lancez %2$s."
+
+msgid "Stored secrets have been encrypted."
+msgstr "Les secrets enregistrés ont été chiffrés."
+
+#. TRANS: generic label of the settings page of a plugin
+msgid "Preferences"
+msgstr "Préférences"
+
+#. TRANS: %1$s and %2$s are files paths
+#, php-format
+msgid "%1$s has been copied to %2$s."
+msgstr "%1$s a été copié dans %2$s."
+
+#. TRANS: %1$s and %2$s are files paths
+#, php-format
+msgid "%1$s cannot be copied to %2$s: copy it, or it will not be used."
+msgstr ""
+"%1$s ne peut pas être copié vers %2$s : copiez-le, sinon il ne sera pas "
+"utilisé."
+
+#. TRANS: %1$s is a file path, %2$s a directory
+#, php-format
+msgid ""
+"%1$s uses images or other files with relative addresses, that no longer "
+"work: copy these files to %2$s, or change the addresses."
+msgstr ""
+"%1$s utilise des images ou d’autres fichiers avec des adresses relatives, "
+"qui ne fonctionnent plus : copiez ces fichiers dans %2$s, ou modifiez les "
+"adresses."
+
+msgid ""
+"The currency of the association is not set: amounts are displayed without "
+"any until it is chosen from the preferences."
+msgstr ""
+"La devise de l’association n’est pas définie : les montants sont affichés "
+"sans devise tant qu’elle n’a pas été choisie dans les préférences."
+
+#. TRANS: %1$s is the minimum number of characters
+#, php-format
+msgid ""
+"New passwords must have at least %1$s characters, be hard to guess and not "
+"be common ones. Existing passwords still work; requirements can be changed "
+"from the security settings."
+msgstr ""
+"Les nouveaux mots de passe doivent compter au moins %1$s caractères, être "
+"difficiles à deviner et ne pas être courants. Les mots de passe existants "
+"fonctionnent toujours ; les exigences peuvent être modifiées dans les "
+"réglages de sécurité."
+
+msgid "Foreign keys"
+msgstr "Clés étrangères"
+
+#. TRANS: %1$s is a table name
+#, php-format
+msgid "Table %1$s has been converted to InnoDB/utf8mb4."
+msgstr "La table %1$s a été convertie en InnoDB/utf8mb4."
+
+#. TRANS: %1$s is a number of rows, %2$s a column name, %3$s a table name
+#, php-format
+msgid "%1$s orphaned rows (unknown %2$s) have been removed from %3$s."
+msgstr "%1$s lignes orphelines (%2$s inconnue) ont été supprimées de %3$s."
+
+#. TRANS: %1$s is a number of scheduled payments
+#, php-format
+msgid ""
+"%1$s scheduled payments had an unknown payment type, it has been replaced "
+"with \"Other\"."
+msgstr ""
+"%1$s paiements planifiés avaient un type de paiement inconnu, il a été "
+"remplacé par « Autre »."
+
+msgid "Parents of members"
+msgstr "Parents des adhérents"
+
 msgid "View my member card"
 msgstr "Voir ma fiche membre"
 
@@ -5058,10 +5305,6 @@ msgstr "Courriel"
 msgid "Security parameters"
 msgstr "Paramètres de sécurité"
 
-#. TRANS: generic label of the settings page of a plugin
-msgid "Preferences"
-msgstr "Préférences"
-
 #. TRANS: parameter is the member name
 #, php-format
 msgid "%1$s: edit information"
@@ -5249,11 +5492,10 @@ msgid "Votes results"
 msgstr "Résultats des votes"
 
 msgid ""
-"Cannot remove a member other members are attached to: detach or remove them "
-"first"
+"Cannot remove the only parent of a member: detach or remove that member first"
 msgstr ""
-"Impossible de supprimer un adhérent auquel d’autres adhérents sont "
-"attachés : détachez-les ou supprimez-les d’abord"
+"Impossible de supprimer le seul parent d’un adhérent : détachez ou supprimez "
+"d’abord cet adhérent"
 
 msgid "Delete members cards, transactions and dues"
 msgstr "Suppression des fiches adhérent, transactions et cotisations"
@@ -5280,6 +5522,18 @@ msgstr "Paiements planifiés supprimés (%1$s)"
 msgid "YYYY-MM-DD"
 msgstr "DD/MM/YYYY"
 
+#, php-format
+msgid "Unable to convert table %1$s to InnoDB/utf8mb4: %2$s"
+msgstr "Impossible de convertir la table %1$s en InnoDB/utf8mb4 : %2$s"
+
+#, php-format
+msgid "Foreign key on %1$s.%2$s has been added."
+msgstr "La clé étrangère %1$s.%2$s a été ajoutée."
+
+#, php-format
+msgid "Unable to add foreign key on %1$s.%2$s: %3$s"
+msgstr "Impossible d'ajouter une clé étrangère sur %1$s.%2$s : %3$s"
+
 #. TRANS: %1$s is the picture identifier, %2$s its format
 #, php-format
 msgid "Picture %1$s has an unknown format (%2$s), it has not been restored."
@@ -5296,26 +5550,6 @@ msgstr[1] "%1$d images ont été écrites dans %2$s."
 #, php-format
 msgid "Unable to write picture %1$s."
 msgstr "Impossible d'écrire l'image %1$s."
-
-#, php-format
-msgid "Table %1$s has been converted to InnoDB/utf8mb4."
-msgstr "La table %1$s a été convertie en InnoDB/utf8mb4."
-
-#, php-format
-msgid "Unable to convert table %1$s to InnoDB/utf8mb4: %2$s"
-msgstr "Impossible de convertir la table %1$s en InnoDB/utf8mb4 : %2$s"
-
-#, php-format
-msgid "%1$s orphaned rows (unknown %2$s) have been removed from %3$s."
-msgstr "%1$s lignes orphelines (%2$s inconnue) ont été supprimées de %3$s."
-
-#, php-format
-msgid "Foreign key on %1$s.%2$s has been added."
-msgstr "La clé étrangère %1$s.%2$s a été ajoutée."
-
-#, php-format
-msgid "Unable to add foreign key on %1$s.%2$s: %3$s"
-msgstr "Impossible d'ajouter une clé étrangère sur %1$s.%2$s : %3$s"
 
 msgid "Decimals are not allowed in amounts"
 msgstr "Les décimales ne sont pas autorisées dans les montants"
@@ -5609,17 +5843,20 @@ msgstr ""
 "JavaScript est désactivé dans votre navigateur Internet, et Galette en a "
 "besoin pour fonctionner correctement."
 
-msgid "Version selection"
-msgstr "Sélection de la version"
-
 msgid "Database installation"
 msgstr "Installation de la base de données"
+
+msgid "End!"
+msgstr "Fin !"
 
 msgid "The installer is disabled."
 msgstr "L'installeur est désactivé."
 
 msgid "Installation code"
 msgstr "Code d'installation"
+
+msgid "Galette is up to date"
+msgstr "Galette est à jour"
 
 msgid "Installation steps"
 msgstr "Étapes de l'installation"
@@ -5852,109 +6089,6 @@ msgstr "Les choix du champ %d ont été migrés."
 msgid "Unable to migrate choices for field %d: %s"
 msgstr "Impossible de migrer les choix du champ %d : %s"
 
-msgid "System roles have been created."
-msgstr "Les rôles système ont été créés."
-
-msgid ""
-"Two-factor authentication remains optional: the mandatory policy that was "
-"stored did not apply. It can be chosen from the security settings."
-msgstr ""
-"L'authentification à deux facteurs reste facultative : l'obligation "
-"enregistrée ne s'appliquait pas. Elle peut être choisie dans les réglages de "
-"sécurité."
-
-#. TRANS: %1$s is the minimum number of characters
-#, php-format
-msgid ""
-"New passwords must have at least %1$s characters, be hard to guess and not "
-"be common ones. Existing passwords still work; requirements can be changed "
-"from the security settings."
-msgstr ""
-"Les nouveaux mots de passe doivent compter au moins %1$s caractères, être "
-"difficiles à deviner et ne pas être courants. Les mots de passe existants "
-"fonctionnent toujours ; les exigences peuvent être modifiées dans les "
-"réglages de sécurité."
-
-#. TRANS: %1$s is a file name, %2$s a directory
-#, php-format
-msgid "%1$s has been copied to %2$s."
-msgstr "%1$s a été copié dans %2$s."
-
-#. TRANS: %1$s is a file name, %2$s and %3$s are directories
-#, php-format
-msgid ""
-"%1$s cannot be copied from %2$s to %3$s: copy it, or it will not be used."
-msgstr ""
-"%1$s ne peut pas être copié de %2$s vers %3$s : copiez-le, sinon il ne sera "
-"pas utilisé."
-
-#. TRANS: %1$s and %2$s are files names, %3$s a directory
-#, php-format
-msgid ""
-"If you had added %1$s or %2$s to the theme, copy them from the former "
-"version to %3$s."
-msgstr ""
-"Si vous aviez ajouté %1$s ou %2$s au thème, copiez-les depuis l’ancienne "
-"version vers %3$s."
-
-#. TRANS: %1$s is a file name, %2$s and %3$s are directories
-#, php-format
-msgid ""
-"%1$s is still used from %2$s, which is no longer part of Galette: move it to "
-"%3$s."
-msgstr ""
-"%1$s est toujours utilisé depuis %2$s, qui ne fait plus partie de Galette : "
-"déplacez-le vers %3$s."
-
-#. TRANS: %1$s is a number of texts, all languages included
-#, php-format
-msgid ""
-"Emails texts that were not customized now follow translations updates: %1$s."
-msgstr ""
-"Textes des courriels non personnalisés, qui suivent désormais les mises à "
-"jour des traductions : %1$s."
-
-#. TRANS: %1$s is a file path
-#, php-format
-msgid ""
-"Emails texts are all kept as customized ones: default ones of former "
-"versions are unknown, %1$s is missing."
-msgstr ""
-"Les textes des courriels sont tous conservés comme personnalisés : les "
-"textes par défaut des versions précédentes sont inconnus, %1$s est manquant."
-
-#. TRANS: %1$s is a number of texts, all languages included
-#, php-format
-msgid "Customized emails texts, kept as they are: %1$s."
-msgstr "Textes des courriels personnalisés, conservés tels quels : %1$s."
-
-msgid ""
-"The currency of the association is not set: amounts are displayed without "
-"any until it is chosen from the preferences."
-msgstr ""
-"La devise de l’association n’est pas définie : les montants sont affichés "
-"sans devise tant qu’elle n’a pas été choisie dans les préférences."
-
-#. TRANS: %1$s is a file path, %2$s a command
-#, php-format
-msgid ""
-"Secrets such as the SMTP password are still stored in clear: encryption key "
-"%1$s cannot be created. Make its directory writable, then run %2$s."
-msgstr ""
-"Les secrets comme le mot de passe SMTP sont toujours enregistrés en clair : "
-"la clé de chiffrement %1$s ne peut pas être créée. Rendez son répertoire "
-"accessible en écriture, puis lancez %2$s."
-
-msgid "Stored secrets have been encrypted."
-msgstr "Les secrets enregistrés ont été chiffrés."
-
-msgid ""
-"Members positions from the maps plugin have been taken over, the plugin can "
-"be removed."
-msgstr ""
-"Les positions des adhérents du plugin Maps ont été reprises, le plugin peut "
-"être supprimé."
-
 msgid "Please chose the parameters of the admin account on Galette"
 msgstr "Veuillez choisir les paramètres du compte administrateur Galette"
 
@@ -5975,8 +6109,8 @@ msgstr ""
 msgid "Password mismatch!"
 msgstr "Les mots de passe ne correspondent pas !"
 
-msgid "Next step"
-msgstr "Étape suivante"
+msgid "Install"
+msgstr "Installer"
 
 msgid "Password accepted."
 msgstr "Mot de passe accepté."
@@ -5984,41 +6118,160 @@ msgstr "Mot de passe accepté."
 msgid "Show password"
 msgstr "Afficher le mot de passe"
 
-msgid "Photos"
-msgstr "Photos"
-
-msgid "Cache"
-msgstr "Cache"
-
-msgid "Temporary images"
-msgstr "Images temporaires"
-
-msgid "Attachments"
-msgstr "Pièces jointes"
-
-msgid "Files"
-msgstr "Fichiers"
-
-msgid "Plugins data"
-msgstr "Données des plugins"
-
-msgid ""
-"Galette is already installed here: it will be updated, and your data and "
-"settings kept."
-msgstr ""
-"Galette est déjà installé ici : il sera mis à jour, vos données et vos "
-"réglages seront conservés."
-
-msgid "The database is not changed until you confirm the update, on next step."
-msgstr ""
-"La base de données n'est pas modifiée tant que vous n'avez pas confirmé la "
-"mise à jour, à l'étape suivante."
+msgid "Installation in progress"
+msgstr "Installation en cours"
 
 msgid "Welcome to the Galette Install!"
 msgstr "Bienvenue à l’installation de Galette !"
 
 msgid "Galette requirements are met :)"
 msgstr "Les prérequis de Galette sont respectés :)"
+
+msgid "Retry"
+msgstr "Réessayer"
+
+msgid "Next step"
+msgstr "Étape suivante"
+
+#. TRANS: %1$s is the name of the file
+#, php-format
+msgid "Galette is unable to write a code in the %1$s file."
+msgstr "Galette ne peut pas écrire de code dans le fichier %1$s."
+
+#, php-format
+msgid ""
+"To go on, enter the code written in the %1$s file of Galette data directory."
+msgstr ""
+"Pour continuer, saisissez le code inscrit dans le fichier %1$s du dossier de "
+"données de Galette."
+
+#, php-format
+msgid ""
+"If you cannot read it, replace it with a code of your own, at least %1$s "
+"characters long."
+msgstr ""
+"Si vous ne pouvez pas le lire, remplacez-le par un code de votre choix, d'au "
+"moins %1$s caractères."
+
+msgid "Homepage"
+msgstr "Page d’accueil"
+
+msgid "If it hadn't been made, create a database and a user for Galette."
+msgstr ""
+"Si ce n’est pas déjà fait, créez une base de données et un utilisateur pour "
+"Galette."
+
+msgid ""
+"The needed permissions are CREATE, DROP, DELETE, UPDATE, SELECT and INSERT."
+msgstr ""
+"Les droits nécessaires sont CREATE, DROP, DELETE, UPDATE, SELECT et INSERT."
+
+msgid "Enter connection data for the existing database."
+msgstr "Veuillez entrer les paramètres de connexion à la base existante."
+
+msgid "Database type:"
+msgstr "Type de base de données :"
+
+msgid "Host:"
+msgstr "Hôte :"
+
+msgid "Port:"
+msgstr "Port :"
+
+msgid "User:"
+msgstr "Utilisateur :"
+
+msgid "Provided by the server environment"
+msgstr "Fourni par l’environnement du serveur"
+
+msgid "Database:"
+msgstr "Nom de la base :"
+
+msgid "Table prefix:"
+msgstr "Préfixe de table :"
+
+msgid "(Indicate the CURRENT prefix of your Galette tables)"
+msgstr "(Indiquez le préfixe ACTUEL de vos tables Galette)"
+
+msgid "Back"
+msgstr "Retour"
+
+msgid "Incompatible database version."
+msgstr "Version de base de données Incompatible."
+
+msgid "Connection to database successfull"
+msgstr "La connexion à la base est établie"
+
+msgid "Permissions to database are OK."
+msgstr "Les droits d’accès à la base sont corrects."
+
+msgid ""
+"Database can't be reached. Please go back to enter the connection parameters "
+"again."
+msgstr ""
+"La base n’est pas accessible. Veuillez revenir en arrière pour saisir à "
+"nouveau les paramètres de connexion."
+
+msgid ""
+"GALETTE hasn't got enough permissions on the database to continue the "
+"installation."
+msgstr ""
+"Galette ne dispose pas de droits suffisants sur la base de données pour "
+"poursuivre l’installation."
+
+msgid "Permissions on the base"
+msgstr "Permissions sur la base"
+
+msgid "Database has been installed :)"
+msgstr "La base de données a été installée :)"
+
+msgid "Operations on the database"
+msgstr "Opérations sur la base de données"
+
+msgid "For security reasons, Galette installer is disabled by default."
+msgstr ""
+"Pour des raisons de sécurité, l'installeur de Galette est désactivé par "
+"défaut."
+
+#, php-format
+msgid ""
+"To enable installer, create the empty %1$s file in Galette data directory, "
+"then reload this page:"
+msgstr ""
+"Pour activer l'installeur, créez le fichier vide %1$s dans le dossier des "
+"données de Galette, puis rechargez la page :"
+
+msgid "I have created the file, reload"
+msgstr "J'ai créé le fichier, recharger"
+
+msgid "The installation has been interrupted."
+msgstr "L’installation a été interrompue."
+
+msgid "Galette has not been installed."
+msgstr "Galette n’a pas été installé."
+
+msgid ""
+"Fix what has failed, then try again: the database does not have to be "
+"installed again."
+msgstr ""
+"Corrigez ce qui a échoué, puis essayez à nouveau : la base de données n’a "
+"pas à être réinstallée."
+
+msgid "Initialized data"
+msgstr "Données initialisées"
+
+msgid "Galette has been successfully installed!"
+msgstr "Galette a été installé avec succès !"
+
+#. TRANS: parameter is the file path
+#, php-format
+msgid "Unable to remove installer enable file (%1$s)"
+msgstr ""
+"Impossible de supprimer le fichier d'activation de l'installation (%1$s)"
+
+msgid "Remember to remove it manually to re-secure the installer."
+msgstr ""
+"Rappelez-vous de le supprimer manuellement pour sécuriser l'installateur."
 
 msgid ""
 "Your PHP date settings are not correct. Maybe you've missed the timezone "
@@ -6106,97 +6359,60 @@ msgstr ""
 "Sous Windows, vérifiez que les dossiers en question ne sont pas en lecture "
 "seule dans leurs propriétés."
 
-msgid "Retry"
-msgstr "Réessayer"
+msgid "Help us know about you!"
+msgstr "Aidez-nous à vous connaître !"
 
-#. TRANS: %1$s is the name of the file
-#, php-format
-msgid "Galette is unable to write a code in the %1$s file."
-msgstr "Galette ne peut pas écrire de code dans le fichier %1$s."
+msgid "A few anonymous figures, in one click."
+msgstr "Quelques chiffres anonymes, en un clic."
 
-#, php-format
-msgid ""
-"To go on, enter the code written in the %1$s file of Galette data directory."
+msgid "An error occurred sending telemetry information :("
 msgstr ""
-"Pour continuer, saisissez le code inscrit dans le fichier %1$s du dossier de "
-"données de Galette."
+"Une erreur est survenue lors de l'envoi des informations de télémétrie :("
 
-#, php-format
-msgid ""
-"If you cannot read it, replace it with a code of your own, at least %1$s "
-"characters long."
-msgstr ""
-"Si vous ne pouvez pas le lire, remplacez-le par un code de votre choix, d'au "
-"moins %1$s caractères."
+msgid "Send"
+msgstr "Envoyer"
 
-msgid "Homepage"
-msgstr "Page d’accueil"
+msgid "What will be sent?"
+msgstr "Qu’est-ce qui sera envoyé ?"
 
-msgid "If it hadn't been made, create a database and a user for Galette."
-msgstr ""
-"Si ce n’est pas déjà fait, créez une base de données et un utilisateur pour "
-"Galette."
+msgid "The version of Galette, its plugins and its language"
+msgstr "La version de Galette, ses plugins et sa langue"
 
 msgid ""
-"The needed permissions are CREATE, DROP, DELETE, UPDATE, SELECT and INSERT."
+"The features you use, and rough figures: a range for the count of members, "
+"never the exact one"
 msgstr ""
-"Les droits nécessaires sont CREATE, DROP, DELETE, UPDATE, SELECT et INSERT."
+"Les fonctionnalités que vous utilisez, et des ordres de grandeur : une "
+"fourchette pour le nombre d’adhérents, jamais le nombre exact"
 
-msgid "Enter connection data for the existing database."
-msgstr "Veuillez entrer les paramètres de connexion à la base existante."
+msgid "What Galette runs on: system, web server, PHP and database"
+msgstr ""
+"Ce sur quoi Galette fonctionne : système, serveur web, PHP et base de données"
 
-msgid "Database type:"
-msgstr "Type de base de données :"
-
-msgid "Host:"
-msgstr "Hôte :"
-
-msgid "Port:"
-msgstr "Port :"
-
-msgid "User:"
-msgstr "Utilisateur :"
-
-msgid "Provided by the server environment"
-msgstr "Fourni par l’environnement du serveur"
-
-msgid "Database:"
-msgstr "Nom de la base :"
-
-msgid "Table prefix:"
-msgstr "Préfixe de table :"
-
-msgid "(Indicate the CURRENT prefix of your Galette tables)"
-msgstr "(Indiquez le préfixe ACTUEL de vos tables Galette)"
-
-msgid "Back"
-msgstr "Retour"
-
-msgid "Incompatible database version."
-msgstr "Version de base de données Incompatible."
-
-msgid "Connection to database successfull"
-msgstr "La connexion à la base est établie"
-
-msgid "Permissions to database are OK."
-msgstr "Les droits d’accès à la base sont corrects."
-
-msgid "Unable to connect to the database"
-msgstr "Connexion à la base impossible"
+msgid "A random identifier, not to count you twice"
+msgstr "Un identifiant aléatoire, pour ne pas vous compter deux fois"
 
 msgid ""
-"Database can't be reached. Please go back to enter the connection parameters "
-"again."
+"Nothing about your organization or its members. Once sent, figures are "
+"refreshed every week."
 msgstr ""
-"La base n’est pas accessible. Veuillez revenir en arrière pour saisir à "
-"nouveau les paramètres de connexion."
+"Rien sur votre association ni sur ses adhérents. Après le premier envoi, les "
+"chiffres sont actualisés chaque semaine."
 
-msgid ""
-"GALETTE hasn't got enough permissions on the database to continue the "
-"installation."
-msgstr ""
-"Galette ne dispose pas de droits suffisants sur la base de données pour "
-"poursuivre l’installation."
+msgid "Raw data"
+msgstr "Données brutes"
+
+msgid "Close"
+msgstr "Fermer"
+
+msgid "Tell us who you are!"
+msgstr "Dites-nous qui vous êtes !"
+
+msgid "Register your organization as a Galette user"
+msgstr "Enregistrez votre association comme utilisateur de Galette"
+
+msgid "Register"
+msgstr "S’enregistrer"
 
 msgid ""
 "GALETTE hasn't got enough permissions on the database to continue the update."
@@ -6204,14 +6420,54 @@ msgstr ""
 "Galette ne dispose pas de droits suffisants sur la base de données pour "
 "poursuivre la mise à jour."
 
-msgid "Permissions on the base"
-msgstr "Permissions sur la base"
+msgid ""
+"The update has been interrupted. Start it again: it goes on from where it "
+"stopped."
+msgstr ""
+"La mise à jour a été interrompue. Relancez-la : elle reprendra là où elle "
+"s’est arrêtée."
+
+#. TRANS: %1$s is Galette version
+#, php-format
+msgid ""
+"The database is the one of Galette %1$s: there is nothing to update for "
+"Galette itself."
+msgstr ""
+"La base de données est celle de Galette %1$s : il n’y a rien à mettre à jour "
+"pour Galette même."
+
+msgid ""
+"Your data and settings are kept. Nothing is changed until you start the "
+"update."
+msgstr ""
+"Vos données et vos réglages sont conservés. Rien n’est modifié tant que vous "
+"ne lancez pas la mise à jour."
 
 msgid "Installed version"
 msgstr "Version installée"
 
 msgid "New version"
 msgstr "Nouvelle version"
+
+msgid "Plugins to update"
+msgstr "Plugins à mettre à jour"
+
+msgid "Incompatible plugins"
+msgstr "Plugins incompatibles"
+
+msgid ""
+"They will be disabled until you install a version that works with this "
+"version of Galette. Their data are kept."
+msgstr ""
+"Ils seront désactivés jusqu’à ce que vous installiez une version qui "
+"fonctionne avec cette version de Galette. Leurs données sont conservées."
+
+msgid "Plugins that are now part of Galette"
+msgstr "Plugins désormais intégrés à Galette"
+
+msgid "Once the update is done, you can remove their directories."
+msgstr ""
+"Une fois la mise à jour terminée, vous pourrez supprimer leurs dossiers."
 
 msgid "Back up your database and your files first"
 msgstr "Sauvegardez d'abord votre base de données et vos fichiers"
@@ -6223,142 +6479,58 @@ msgstr ""
 "La mise à jour ne peut pas être annulée : une sauvegarde est le seul moyen "
 "de revenir à la version installée."
 
-msgid "Update the database"
-msgstr "Mettre à jour la base de données"
-
-msgid "Database has not been installed!"
-msgstr "La base de données n’a pas été installée !"
-
-msgid "Database has not been upgraded!"
-msgstr "La base de données n’a pas été mise à jour !"
-
-msgid "Database has been installed :)"
-msgstr "La base de données a été installée :)"
-
-msgid "Database has been upgraded :)"
-msgstr "La base de données a été mise à jour :)"
-
-msgid "Operations on the database"
-msgstr "Opérations sur la base de données"
-
-msgid "It seems you already use latest Galette version!"
-msgstr "Il semble que vous utilisiez déjà la dernière version de Galette !"
-
-msgid "Are you sure you want to upgrade?"
-msgstr "Êtes-vous certain de vouloir effectuer une mise à jour ?"
-
-msgid "Home"
-msgstr "Accueil"
-
 msgid "Update"
 msgstr "Mise à jour"
 
-msgid "Select your previous Galette version below, and then click next."
-msgstr ""
-"Sélectionnez votre précédente version de Galette ci-dessous, puis cliquez "
-"sur suivant."
-
-msgid "No update script found!"
-msgstr "Aucun script de mise à jour trouvé !"
+msgid "Galette has not been updated."
+msgstr "Galette n’a pas été mis à jour."
 
 msgid ""
-"Previous version is older than 0.7. <strong>Make sure you select the right "
-"version</strong>."
+"Fix what has failed, then try again: the update goes on from where it "
+"stopped."
 msgstr ""
-"La version précédente est antérieure à 0.7. <strong>Assurez-vous de choisir "
-"la bonne version</strong>."
+"Corrigez ce qui a échoué, puis essayez à nouveau : la mise à jour reprendra "
+"là où elle s’est arrêtée."
+
+msgid "Galette has been updated, its plugins remain to be."
+msgstr "Galette a été mis à jour, il reste ses plugins."
+
+msgid "Update plugins"
+msgstr "Mettre à jour les plugins"
+
+msgid "Galette has been updated, but some plugins have not."
+msgstr "Galette a été mis à jour, mais certains plugins ne l’ont pas été."
+
+msgid "Some plugins have not been updated."
+msgstr "Certains plugins n’ont pas été mis à jour."
+
+msgid "The update is successful!"
+msgstr "La mise à jour a réussi !"
+
+msgid "A plugin prevents Galette from starting"
+msgstr "Un plugin empêche Galette de démarrer"
 
 msgid ""
-"Your previous version should be selected and <strong>displayed in bold</"
-"strong>."
+"Install a version of this plugin that works, or remove its directory, then "
+"try again. Its data are kept."
 msgstr ""
-"Votre version précédente devrait être sélectionnée et <strong>affichée en "
-"gras</strong>."
+"Installez une version de ce plugin qui fonctionne, ou supprimez son dossier, "
+"puis essayez à nouveau. Ses données sont conservées."
 
-msgid "Your current Galette version is..."
-msgstr "Votre version actuelle de Galette est..."
-
-#. TRANS: parameter is the version
-#, php-format
-msgid "older than %1$s"
-msgstr "antérieure à %1$s"
-
-msgid "comprised between"
-msgstr "comprise entre"
-
-msgid "and"
-msgstr "et"
-
-msgid "Cancel"
-msgstr "Annuler"
-
-msgid "For security reasons, Galette installer is disabled by default."
+msgid "You can try again now, or later from the plugins page of Galette."
 msgstr ""
-"Pour des raisons de sécurité, l'installeur de Galette est désactivé par "
-"défaut."
+"Vous pouvez essayer à nouveau maintenant, ou plus tard depuis la page des "
+"plugins de Galette."
 
-#, php-format
-msgid ""
-"To enable installer, create the empty %1$s file in Galette data directory, "
-"then reload this page:"
-msgstr ""
-"Pour activer l'installeur, créez le fichier vide %1$s dans le dossier des "
-"données de Galette, puis rechargez la page :"
-
-msgid "I have created the file, reload"
-msgstr "J'ai créé le fichier, recharger"
-
-msgid "Galette has been successfully installed!"
-msgstr "Galette a été installé avec succès !"
-
-msgid "Galette has been successfully updated!"
-msgstr "Galette a été mis à jour avec succès !"
-
-msgid "Configuration file created!"
-msgstr "Fichier de configuration créé !"
-
-msgid "Data initialized."
-msgstr "Les données ont été initialisées."
-
-#. TRANS: parameter is the file path
-#, php-format
-msgid "Unable to remove installer enable file (%1$s)"
-msgstr ""
-"Impossible de supprimer le fichier d'activation de l'installation (%1$s)"
-
-msgid "Remember to remove it manually to re-secure the installer."
-msgstr ""
-"Rappelez-vous de le supprimer manuellement pour sécuriser l'installateur."
-
-msgid "Initialized data"
-msgstr "Données initialisées"
-
-msgid "Send anonymous and imprecise data about your Galette instance"
-msgstr ""
-"Envoi de données anonymes et floues à propos de votre instance de Galette"
-
-msgid "Send telemetry information"
-msgstr "Envoyer des informations de télémétrie"
-
-msgid "Register your organization as a Galette user"
-msgstr "Enregistrez votre association comme utilisateur de Galette"
-
-msgid "Register"
-msgstr "S’enregistrer"
+msgid "Update in progress"
+msgstr "Mise à jour en cours"
 
 msgid ""
-"Telemetry data are <strong>anonymous</strong>; nothing about your "
-"organization or its members will be sent."
+"It may take a few minutes. Do not close this page, the result will be "
+"displayed."
 msgstr ""
-"Les données de télémétrie sont <strong>anonymes</strong> ; rien de ce qui "
-"concerne votre association ou vos membres de sera envoyé."
-
-msgid ""
-"Also note that all data are sent over a <strong>HTTPS secured connection</"
-"strong>."
-msgstr ""
-"Notez également que toutes les données sont envoyées au travers d’une "
-"<strong>connection sécurisée HTTPS</strong>."
+"Cela peut prendre quelques minutes. Ne fermez pas cette page, le résultat "
+"s’y affichera."
 
 msgid "Disable debug bar"
 msgstr "Désactiver la barre de débogage"
@@ -6529,6 +6701,77 @@ msgid ""
 msgstr ""
 "Êtes-vous responsable d’une association ou d’une entreprise ? Si oui, cochez "
 "la case, et entrez son nom dans le champ qui va apparaître."
+
+msgid "Children"
+msgstr "Enfants"
+
+#, php-format
+msgid "Parents of %1$s"
+msgstr "Parents de %1$s"
+
+#, php-format
+msgid "Children of %1$s"
+msgstr "Enfants de %1$s"
+
+msgid "Attach to a parent"
+msgstr "Attacher à un parent"
+
+#, php-format
+msgid "Detach from %1$s"
+msgstr "Détacher de %1$s"
+
+#, php-format
+msgid "Stay attached to %1$s"
+msgstr "Rester attaché à %1$s"
+
+msgid "Attach a child"
+msgstr "Attacher un enfant"
+
+#, php-format
+msgid "Detach %1$s"
+msgstr "Détacher %1$s"
+
+#, php-format
+msgid "Keep %1$s attached"
+msgstr "Garder %1$s attaché"
+
+msgid ""
+"Parents or children have been modified. Don't forget to save your changes."
+msgstr ""
+"Des parents ou des enfants ont été modifiés. N’oubliez pas d’enregistrer vos "
+"modifications."
+
+#, php-format
+msgid "What %1$s can do"
+msgstr "Ce que %1$s peut faire"
+
+msgid ""
+"Every parent sees the profile of the member. Choose what each of them can do."
+msgstr ""
+"Chaque parent voit la fiche de l’adhérent. Choisissez ce que chacun peut "
+"faire."
+
+msgctxt "member family"
+msgid "added"
+msgstr "ajouté"
+
+msgctxt "member family"
+msgid "will be detached"
+msgstr "sera détaché"
+
+msgctxt "member family"
+msgid "Can edit the profile"
+msgstr "Peut modifier la fiche"
+
+msgctxt "member family"
+msgid "Read only"
+msgstr "Lecture seule"
+
+msgid "Cancel"
+msgstr "Annuler"
+
+msgid "Search for name or ID"
+msgstr "Rechercher un nom ou un identifiant"
 
 msgid "Member of group"
 msgstr "Membre du groupe"
@@ -7099,9 +7342,6 @@ msgstr "Responsables"
 msgid "Add persons to the group"
 msgstr "Ajouter des personnes au groupe"
 
-msgid "Search for name or ID"
-msgstr "Rechercher un nom ou un identifiant"
-
 msgid "Persons to add"
 msgstr "Personnes à ajouter"
 
@@ -7203,9 +7443,6 @@ msgstr "Maintenant"
 msgid "An error occurred retrieving members :("
 msgstr "Une erreur est survenue lors de la récupération des adhérents :("
 
-msgid "Close"
-msgstr "Fermer"
-
 msgid "An error occurred retrieving dates :("
 msgstr "Une erreur est survenue lors de la récupération des dates :("
 
@@ -7261,6 +7498,10 @@ msgstr "Annuler"
 msgid "Loading..."
 msgstr "Chargement..."
 
+msgctxt "member family"
+msgid "read only"
+msgstr "lecture seule"
+
 msgid "Continue"
 msgstr "Continuer"
 
@@ -7269,9 +7510,6 @@ msgstr "Entrer l’adresse de courriel"
 
 msgid "An error occurred sending test email :("
 msgstr "Une erreur est survenue lors de l'envoi du courriel de test :("
-
-msgid "Send"
-msgstr "Envoyer"
 
 msgid "An error occurred testing mail server connection :("
 msgstr ""
@@ -7512,6 +7750,16 @@ msgstr "Télécharger la VCard"
 msgid "Display QR Code"
 msgstr "Afficher le code QR"
 
+#, php-format
+msgid "Email of %1$s"
+msgstr "Courriel de %1$s"
+
+msgid "Manage parents"
+msgstr "Gérer les parents"
+
+msgid "Manage children"
+msgstr "Gérer les enfants"
+
 msgid ""
 "You are actually logged-in as superadmin. Some functionnalities may not be "
 "available since this is *not* a regular member."
@@ -7562,6 +7810,9 @@ msgstr "Toutes les pages du menu, avec leur rôle"
 msgid "Mobile main menu"
 msgstr "Menu principal mobile"
 
+msgid "Home"
+msgstr "Accueil"
+
 msgid "Go back to Galette homepage"
 msgstr "Retour à la page d'accueil de Galette"
 
@@ -7574,6 +7825,12 @@ msgstr "Menu des pages publiques"
 msgctxt "self registration"
 msgid "Register"
 msgstr "S’inscrire"
+
+msgid "Nothing matches these filters."
+msgstr "Rien ne correspond à ces filtres."
+
+msgid "Clear filter"
+msgstr "Effacer le filtre"
 
 msgid "Currency:"
 msgstr "Devise :"
@@ -8057,9 +8314,6 @@ msgstr "Avec photos ?"
 msgid "Generate"
 msgstr "Générer"
 
-msgid "Install"
-msgstr "Installer"
-
 msgid "Warning: Don't forget to backup your current database."
 msgstr "Attention : pensez à sauvegarder votre base existante."
 
@@ -8118,23 +8372,6 @@ msgstr "Variables existantes"
 
 msgid "Show existing variables"
 msgstr "Afficher les variables existantes"
-
-msgid ""
-"Nothing is automated in the process; it's up to you to send (or resend) data."
-msgstr ""
-"Rien n’est automatisé dans les processus. C’est à vous que revient l’envoi "
-"(ou la mise à jour) de vos données."
-
-msgid ""
-"You can review below the raw data that would be send if you press the 'Send' "
-"button."
-msgstr ""
-"Vous pouvez vérifier ci-dessous les données qui seront envoyées si vous "
-"cliquez sur le bouton « Envoyer »."
-
-msgid "An error occurred sending telemetry information :("
-msgstr ""
-"Une erreur est survenue lors de l'envoi des informations de télémétrie :("
 
 msgid "Your telemetry data are more than one year old."
 msgstr "Vos informations de télémétrie datent de plus d’un an."
@@ -8550,6 +8787,9 @@ msgstr "Sans"
 msgid "between"
 msgstr "entre"
 
+msgid "and"
+msgstr "et"
+
 msgid "Show public infos"
 msgstr "Afficher les informations publiques"
 
@@ -8642,9 +8882,6 @@ msgstr "se termine par"
 
 msgid "Filter"
 msgstr "Filtrer"
-
-msgid "Clear filter"
-msgstr "Effacer le filtre"
 
 msgid "Choice"
 msgstr "Choix"
@@ -8896,9 +9133,6 @@ msgstr "Il y a eu quelques avertissements :"
 
 msgid "Please correct above warnings to continue."
 msgstr "Veuillez corriger les erreurs ci-dessous pour continuer."
-
-msgid "Warning"
-msgstr "Attention"
 
 msgid "Dynamic field"
 msgstr "Champ dynamique"
@@ -9335,16 +9569,6 @@ msgstr ""
 "du mot de passe, l'adhésion en ligne ou les paiements en ligne, ne sont pas "
 "envoyés tant que l'URL de Galette n'est pas renseignée dans les préférences."
 
-msgid "Help us know about you!"
-msgstr "Aidez-nous à vous connaître !"
-
-msgid ""
-"Take a moment to share some information with us so we can know better "
-"Galette's uses."
-msgstr ""
-"Prenez un moment pour partager quelques informations avec nous que nous "
-"puissions mieux connaître l’utilisation de Galette."
-
 msgid ""
 "The panel will be automatically hidden once you have registered and send "
 "telemetry data. Check the box if you want to hide it anyways."
@@ -9380,14 +9604,21 @@ msgstr "Informations additionnelles affichées avec le document."
 msgid "Filename"
 msgstr "Nom du fichier"
 
+msgid "No document yet"
+msgstr "Aucun document pour l’instant"
+
+msgid "Rules, minutes of meetings, forms: add the first one."
+msgstr ""
+"Règlement, comptes rendus de réunion, formulaires : ajoutez le premier."
+
+msgid "Add a document"
+msgstr "Ajouter un document"
+
 #, php-format
 msgid "%1$s document"
 msgid_plural "%1$s documents"
 msgstr[0] "%1$s document"
 msgstr[1] "%1$s documents"
-
-msgid "Add a document"
-msgstr "Ajouter un document"
 
 msgid "No document"
 msgstr "Aucun document"
@@ -9454,6 +9685,12 @@ msgstr "Passer cette étape"
 msgid "Save and continue"
 msgstr "Enregistrer et continuer"
 
+msgid "No group yet"
+msgstr "Aucun groupe pour l’instant"
+
+msgid "No group"
+msgstr "Aucun groupe"
+
 msgid "Search for a group or a manager"
 msgstr "Rechercher un groupe ou un responsable"
 
@@ -9474,9 +9711,6 @@ msgstr "Export de l’ensemble des groupes ainsi que leurs membres en PDF"
 
 msgid "All groups PDF"
 msgstr "PDF de l'ensemble des groupes"
-
-msgid "No group"
-msgstr "Aucun groupe"
 
 msgid "Members of subgroups are not counted in their parent group."
 msgstr ""
@@ -9734,6 +9968,9 @@ msgstr "Expéditeur"
 msgid "Subject"
 msgstr "Sujet"
 
+msgid "No mailing yet"
+msgstr "Aucun envoi pour l’instant"
+
 msgid "Create new mailing"
 msgstr "Créer un nouvel envoi"
 
@@ -9912,21 +10149,6 @@ msgstr[1] "%1$d membres que vous ne pouvez pas afficher portent le même nom."
 msgid "This is another person, store anyway"
 msgstr "C'est une autre personne, enregistrer malgré tout"
 
-msgid "Attached to:"
-msgstr "Attaché à :"
-
-msgid "Detach?"
-msgstr "Détacher ?"
-
-msgid "Attach member"
-msgstr "Attacher à un adhérent"
-
-msgid "Parent member"
-msgstr "Adhérent parent"
-
-msgid "Parent of:"
-msgstr "Parent de :"
-
 msgid "After member creation:"
 msgstr "Après la création de l'adhérent :"
 
@@ -9976,9 +10198,6 @@ msgstr "Sélectionnez votre ville."
 #, php-format
 msgid "In the database, town is set to: '%1$s'"
 msgstr "Dans la base, la ville définie est « %1$s »"
-
-msgid "Family"
-msgstr "Famille"
 
 msgid "Roles:"
 msgstr "Rôles :"
@@ -11109,6 +11328,14 @@ msgstr "Remplacer les paramètres par ceux de la recherche avancée en cours"
 msgid "Show parameters"
 msgstr "Afficher les paramètres"
 
+msgid "No saved search yet"
+msgstr "Aucune recherche enregistrée pour l’instant"
+
+msgid "Searches are saved from the members list, or from the advanced search."
+msgstr ""
+"Les recherches s’enregistrent depuis la liste des adhérents ou la recherche "
+"avancée."
+
 #, php-format
 msgid "%1$s search"
 msgid_plural "%1$s searches"
@@ -11145,6 +11372,12 @@ msgstr ""
 
 msgid "Scheduled date"
 msgstr "Date de planification"
+
+msgid "No scheduled payment yet"
+msgstr "Aucun paiement planifié pour l’instant"
+
+msgid "Payments are scheduled from a contribution."
+msgstr "Les paiements se planifient depuis une contribution."
 
 msgid "Show payments by"
 msgstr "Afficher les paiements par"
@@ -11561,11 +11794,11 @@ msgstr ""
 msgid "No webhook yet"
 msgstr "Aucun webhook pour l'instant"
 
-msgid "Nothing is sent to any external service."
-msgstr "Rien n'est envoyé à aucun service externe."
-
 msgid "No webhook available"
 msgstr "Aucun webhook disponible"
+
+msgid "Nothing is sent to any external service."
+msgstr "Rien n'est envoyé à aucun service externe."
 
 msgid "Webhooks with an access level higher than yours are not listed."
 msgstr ""
@@ -11595,6 +11828,180 @@ msgstr "Envois"
 
 msgid "Public page content"
 msgstr "Contenu page publique"
+
+#~ msgid "Previous version selection"
+#~ msgstr "Sélection de la version précédente"
+
+#~ msgid "Database upgrade"
+#~ msgstr "Mise à jour de la base de données"
+
+#~ msgid "Telemetry"
+#~ msgstr "Télémétrie"
+
+#~ msgid "Parent:"
+#~ msgstr "Parent :"
+
+#~ msgid ""
+#~ "Cannot remove a member other members are attached to: detach or remove "
+#~ "them first"
+#~ msgstr ""
+#~ "Impossible de supprimer un adhérent auquel d’autres adhérents sont "
+#~ "attachés : détachez-les ou supprimez-les d’abord"
+
+#~ msgid "Version selection"
+#~ msgstr "Sélection de la version"
+
+#~ msgid "System roles have been created."
+#~ msgstr "Les rôles système ont été créés."
+
+#, php-format
+#~ msgid ""
+#~ "%1$s cannot be copied from %2$s to %3$s: copy it, or it will not be used."
+#~ msgstr ""
+#~ "%1$s ne peut pas être copié de %2$s vers %3$s : copiez-le, sinon il ne "
+#~ "sera pas utilisé."
+
+#, php-format
+#~ msgid ""
+#~ "If you had added %1$s or %2$s to the theme, copy them from the former "
+#~ "version to %3$s."
+#~ msgstr ""
+#~ "Si vous aviez ajouté %1$s ou %2$s au thème, copiez-les depuis l’ancienne "
+#~ "version vers %3$s."
+
+#, php-format
+#~ msgid ""
+#~ "%1$s is still used from %2$s, which is no longer part of Galette: move it "
+#~ "to %3$s."
+#~ msgstr ""
+#~ "%1$s est toujours utilisé depuis %2$s, qui ne fait plus partie de "
+#~ "Galette : déplacez-le vers %3$s."
+
+#~ msgid ""
+#~ "Galette is already installed here: it will be updated, and your data and "
+#~ "settings kept."
+#~ msgstr ""
+#~ "Galette est déjà installé ici : il sera mis à jour, vos données et vos "
+#~ "réglages seront conservés."
+
+#~ msgid ""
+#~ "The database is not changed until you confirm the update, on next step."
+#~ msgstr ""
+#~ "La base de données n'est pas modifiée tant que vous n'avez pas confirmé "
+#~ "la mise à jour, à l'étape suivante."
+
+#~ msgid "Update the database"
+#~ msgstr "Mettre à jour la base de données"
+
+#~ msgid "Database has been upgraded :)"
+#~ msgstr "La base de données a été mise à jour :)"
+
+#~ msgid "It seems you already use latest Galette version!"
+#~ msgstr "Il semble que vous utilisiez déjà la dernière version de Galette !"
+
+#~ msgid "Are you sure you want to upgrade?"
+#~ msgstr "Êtes-vous certain de vouloir effectuer une mise à jour ?"
+
+#~ msgid "Select your previous Galette version below, and then click next."
+#~ msgstr ""
+#~ "Sélectionnez votre précédente version de Galette ci-dessous, puis cliquez "
+#~ "sur suivant."
+
+#~ msgid "No update script found!"
+#~ msgstr "Aucun script de mise à jour trouvé !"
+
+#~ msgid ""
+#~ "Previous version is older than 0.7. <strong>Make sure you select the "
+#~ "right version</strong>."
+#~ msgstr ""
+#~ "La version précédente est antérieure à 0.7. <strong>Assurez-vous de "
+#~ "choisir la bonne version</strong>."
+
+#~ msgid ""
+#~ "Your previous version should be selected and <strong>displayed in bold</"
+#~ "strong>."
+#~ msgstr ""
+#~ "Votre version précédente devrait être sélectionnée et <strong>affichée en "
+#~ "gras</strong>."
+
+#~ msgid "Your current Galette version is..."
+#~ msgstr "Votre version actuelle de Galette est..."
+
+#, php-format
+#~ msgid "older than %1$s"
+#~ msgstr "antérieure à %1$s"
+
+#~ msgid "comprised between"
+#~ msgstr "comprise entre"
+
+#~ msgid "Galette has been successfully updated!"
+#~ msgstr "Galette a été mis à jour avec succès !"
+
+#~ msgid "Configuration file created!"
+#~ msgstr "Fichier de configuration créé !"
+
+#~ msgid "Data initialized."
+#~ msgstr "Les données ont été initialisées."
+
+#~ msgid "Send anonymous and imprecise data about your Galette instance"
+#~ msgstr ""
+#~ "Envoi de données anonymes et floues à propos de votre instance de Galette"
+
+#~ msgid "Send telemetry information"
+#~ msgstr "Envoyer des informations de télémétrie"
+
+#~ msgid ""
+#~ "Telemetry data are <strong>anonymous</strong>; nothing about your "
+#~ "organization or its members will be sent."
+#~ msgstr ""
+#~ "Les données de télémétrie sont <strong>anonymes</strong> ; rien de ce qui "
+#~ "concerne votre association ou vos membres de sera envoyé."
+
+#~ msgid ""
+#~ "Also note that all data are sent over a <strong>HTTPS secured connection</"
+#~ "strong>."
+#~ msgstr ""
+#~ "Notez également que toutes les données sont envoyées au travers d’une "
+#~ "<strong>connection sécurisée HTTPS</strong>."
+
+#~ msgid ""
+#~ "Nothing is automated in the process; it's up to you to send (or resend) "
+#~ "data."
+#~ msgstr ""
+#~ "Rien n’est automatisé dans les processus. C’est à vous que revient "
+#~ "l’envoi (ou la mise à jour) de vos données."
+
+#~ msgid ""
+#~ "You can review below the raw data that would be send if you press the "
+#~ "'Send' button."
+#~ msgstr ""
+#~ "Vous pouvez vérifier ci-dessous les données qui seront envoyées si vous "
+#~ "cliquez sur le bouton « Envoyer »."
+
+#~ msgid ""
+#~ "Take a moment to share some information with us so we can know better "
+#~ "Galette's uses."
+#~ msgstr ""
+#~ "Prenez un moment pour partager quelques informations avec nous que nous "
+#~ "puissions mieux connaître l’utilisation de Galette."
+
+#~ msgid "Attached to:"
+#~ msgstr "Attaché à :"
+
+#~ msgid "Detach?"
+#~ msgstr "Détacher ?"
+
+#~ msgid "Attach member"
+#~ msgstr "Attacher à un adhérent"
+
+#~ msgid "Parent member"
+#~ msgstr "Adhérent parent"
+
+#~ msgid "Parent of:"
+#~ msgstr "Parent de :"
+
+#~ msgid "Family"
+#~ msgstr "Famille"
 
 #, php-format
 #~ msgid ""
