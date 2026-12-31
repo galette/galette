@@ -1,3 +1,13 @@
 /*******************************
     Galette Variable Overrides
 *******************************/
+
+/* soft colors, see label.overrides; dark palettes have their own */
+@pastelBorderColor      : fade(@black, 12);
+@pastelGreyBackground   : #e8e8e8;
+@pastelGreenBackground  : #e3f4ea;
+@pastelGreenBorderColor : fade(@green, 25);
+@pastelGreenColor       : darken(@green, 8);
+@pastelBlueBackground   : #e4eef8;
+@pastelBlueBorderColor  : fade(@blue, 25);
+@pastelBlueColor        : darken(@blue, 8);
