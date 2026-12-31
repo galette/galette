@@ -1,0 +1,29 @@
+{
+    "version": "1.2.0",
+    "icons": {
+        "galette/docs/source/classes.svg": "icons/classes",
+        "galette/docs/source/code.svg": "icons/code",
+        "galette/docs/source/plugin.svg": "icons/plugin",
+        "galette/docs/source/upgrade.svg": "icons/upgrade",
+        "ui/images/icons/contributions.svg": "icons/contributions",
+        "ui/images/icons/denied.svg": "icons/denied",
+        "ui/images/icons/documents.svg": "icons/documents",
+        "ui/images/icons/empty.svg": "icons/empty",
+        "ui/images/icons/failure.svg": "icons/failure",
+        "ui/images/icons/groups.svg": "icons/groups",
+        "ui/images/icons/mail.svg": "icons/mail",
+        "ui/images/icons/maps.svg": "plugins/maps",
+        "ui/images/icons/member.svg": "icons/member",
+        "ui/images/icons/plugin.svg": "icons/plugin",
+        "ui/images/icons/reminders.svg": "icons/reminders",
+        "ui/images/icons/settings.svg": "icons/settings",
+        "ui/images/icons/slice.svg": "icons/slice",
+        "ui/images/icons/transactions.svg": "icons/transactions",
+        "ui/images/icons/users.svg": "icons/users",
+        "ui/images/icons/warning.svg": "icons/warning",
+        "ui/images/preview.svg": "icons/theme-classic",
+        "ui/images/registration.svg": "small/registration",
+        "ui/images/telemetry.svg": "small/telemetry",
+        "ui/themes/biscuit/images/preview.svg": "icons/theme-biscuit"
+    }
+}

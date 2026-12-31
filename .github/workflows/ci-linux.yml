@@ -350,6 +350,21 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
+  icons:
+    # Copies opened for automated reviews only: CI already ran on the original pull request
+    if: >-
+      !(startsWith(github.head_ref, 'review/')
+      && github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    name: "Check drawings"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # Same version as in .galette-icons.json
+      - name: Compare drawings with galette/icons
+        uses: galette/icons@1.2.0
+
   lint-js:
     # Copies opened for automated reviews only: CI already ran on the original pull request
     if: >-

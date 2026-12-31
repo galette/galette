@@ -21,6 +21,7 @@
 /.coderabbit.yaml export-ignore
 /.pr_agent.toml export-ignore
 /.codecov.yml export-ignore
+/.galette-icons.json export-ignore
 /CLAUDE.md export-ignore
 /.licence-header export-ignore
 /.php-cs-fixer.common.php export-ignore
