@@ -114,6 +114,11 @@ class InstallWizardTest extends BaseGaletteTestCase
         $telemetry->method('send')->willReturnCallback(function (): void {
             $this->sent[] = 'telemetry';
         });
+        $telemetry->method('disable')->willReturnCallback(function (): bool {
+            $this->sent[] = 'refusal';
+            return true;
+        });
+        $telemetry->method('isEnabled')->willReturn(true);
         $persist = function (array $state): void {
             $this->persisted[] = $state;
         };
@@ -140,7 +145,7 @@ class InstallWizardTest extends BaseGaletteTestCase
     }
 
     /**
-     * Data are initialized once, the installer is closed, and telemetry is only sent when asked for
+     * Data are initialized once, the installer is closed, and telemetry is only refused when asked for
      */
     public function testInstall(): void
     {
@@ -158,9 +163,14 @@ class InstallWizardTest extends BaseGaletteTestCase
         $this->assertCount(1, $this->persisted);
         $this->assertSame([], $this->sent);
 
-        $this->request(['send_telemetry' => '1'], done: true);
-        $this->assertSame(['telemetry'], $this->sent);
-        $this->assertTrue($this->state['telemetry'] ?? false);
+        //nothing is sent from the installer anymore
+        $wizard = $this->request(['send_telemetry' => '1']);
+        $this->assertSame([], $this->sent);
+        $this->assertTrue($wizard->isTelemetryPending());
+
+        $this->request(['refuse_telemetry' => '1'], done: true);
+        $this->assertSame(['refusal'], $this->sent);
+        $this->assertTrue($this->state['telemetry_refused'] ?? false);
     }
 
     /**
@@ -182,6 +192,7 @@ class InstallWizardTest extends BaseGaletteTestCase
         //nothing on its own, telemetry neither
         $this->request();
         $this->request(['send_telemetry' => '1']);
+        $this->request(['refuse_telemetry' => '1']);
         $this->assertSame([], $this->sent);
 
         //administrator can be entered again

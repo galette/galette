@@ -19,6 +19,7 @@ use Galette\Entity\Adherent;
 use Galette\Core\TwoFactorSecret;
 use Galette\OAuth\OpenIdProvider;
 use Galette\Tests\GaletteRoutingTestCase;
+use Galette\Util\Telemetry;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -240,5 +241,27 @@ class DemoLocksTest extends GaletteRoutingTestCase
 
         $this->assertTrue(Adherent::updatePassword($this->zdb, self::notNull($member->id), 'Y3t-An0ther-P@ss'));
         $this->assertNotSame($after['password'], $this->getStored($member)['password']);
+    }
+
+    /**
+     * Telemetry is never sent on its own from a demonstration
+     */
+    public function testTelemetryIsNotSentOnItsOwn(): void
+    {
+        $telemetry = new Telemetry($this->zdb, $this->preferences, $this->plugins);
+        $this->assertTrue($telemetry->isEnabled());
+
+        //never sent
+        $this->assertFalse($telemetry->isDue());
+
+        //as if it had been sent before the instance became a demonstration
+        $update = $this->zdb->update(\Galette\Core\Preferences::TABLE);
+        $update
+            ->set(['val_pref' => (new \Safe\DateTime('-8 days'))->format('Y-m-d H:i:s')])
+            ->where(['nom_pref' => 'pref_telemetry_date']);
+        $this->zdb->execute($update);
+        $this->preferences->load();
+        $this->assertTrue($telemetry->isSent());
+        $this->assertFalse($telemetry->isDue());
     }
 }

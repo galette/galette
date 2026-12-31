@@ -329,6 +329,8 @@ class Install extends AbstractCommand
         }
 
         $io->success('Galette installation is complete!');
+        //the web installer tells it on its last page
+        $io->note('A few anonymous figures are sent every week. Telemetry can be disabled from the preferences.');
         return Command::SUCCESS;
     }
 

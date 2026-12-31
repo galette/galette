@@ -30,7 +30,8 @@ Improvements
 - Pages follow the light or dark mode of the device, until a member chooses one
 - Installer looks like the login page, on phones too; long lists are folded, failed operations are listed with their reason, and what has to be checked is shown apart; before an update, it tells which version is installed and asks for a backup
 - An update takes a single page and a single click: Galette first, then its plugins, with the result of each of them; it can also be run from command line, with "bin/console update"
-- A new installation takes two steps less, and ends with its result; telemetry is no longer sent unless it is asked for, from this last page
+- A new installation takes two steps less, and ends with its result
+- Telemetry is sent every week unless it is disabled, from the preferences or the end of the installer
 - Safer passwords: weak or common ones are refused, and members see how long it would take to guess theirs
 - Better support of screen readers and keyboard
 - Text follows the default size set in the browser; animations are reduced, and controls stay visible in high contrast modes, when the device asks for it

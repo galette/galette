@@ -285,7 +285,9 @@ class AjaxController extends AbstractController
             $message = _T('Telemetry information has been sent. Thank you!');
             $result = [
                 'success'   => true,
-                'message'   => $message
+                'message'   => $message,
+                //the preferences page shows it
+                'date'      => $this->preferences->getTelemetryDate()
             ];
         } catch (Throwable $e) {
             Logs::exception($e, 'Unable to send telemetry data', Analog::WARNING);
@@ -295,6 +297,32 @@ class AjaxController extends AbstractController
             ];
         }
         return $this->withJson($response, $result);
+    }
+
+    /**
+     * Refuse telemetry: it is sent on its own otherwise
+     */
+    #[Route(
+        name: 'telemetryRefuse',
+        pattern: '/ajax/telemetry/refuse',
+        methods: ['POST']
+    )]
+    public function telemetryRefuse(Response $response): Response
+    {
+        $telemetry = new Telemetry(
+            $this->zdb,
+            $this->preferences,
+            $this->plugins
+        );
+
+        $refused = $telemetry->disable();
+        return $this->withJson(
+            $response,
+            [
+                'success'   => $refused,
+                'message'   => $refused ? _T('Telemetry is disabled.') : _T('An error occurred :(')
+            ]
+        );
     }
 
     /**

@@ -10,7 +10,6 @@ declare(strict_types=1);
 
 namespace Galette\Twig;
 
-use Galette\Core\Db;
 use Galette\Core\FirstLaunch;
 use Galette\Core\Galette;
 use Galette\Core\I18n;
@@ -21,7 +20,6 @@ use Galette\Core\Plugins;
 use Galette\Core\Preferences;
 use Galette\Core\Themes;
 use Galette\Debug\DebugBar;
-use Galette\Util\Telemetry;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RKA\Session;
@@ -107,16 +105,6 @@ class ViewFactory
         $env->addGlobal('autocomplete', value: false);
         $env->addGlobal('debugbar_available', DebugBar::isEnabled());
         $env->addGlobal('debugbar_active', DebugBar::isActive($c->get(Session::class), $login));
-        if ($login->isAdmin() && $preferences->pref_telemetry_date) {
-            $telemetry = new Telemetry(
-                $c->get(Db::class),
-                $preferences,
-                $plugins
-            );
-            if ($telemetry->shouldRenew()) {
-                $env->addGlobal('renew_telemetry', value: true);
-            }
-        }
 
         $env->addGlobal('cur_route', value: null);
         $env->addGlobal('cur_subroute', value: null);

@@ -14,7 +14,10 @@
                 <li>{{ _T("What Galette runs on: system, web server, PHP and database") }}</li>
                 <li>{{ _T("A random identifier, not to count you twice") }}</li>
             </ul>
-            <p>{{ _T("Nothing about your organization or its members. Once sent, figures are refreshed every week.") }}</p>
+            {# refused: sending turns it back on #}
+            {% set telemetry_enabled = preferences.pref_telemetry_enabled %}
+            <p class="telemetry-on{{ not telemetry_enabled ? ' displaynone' }}">{{ _T("Nothing about your organization or its members. Figures are sent every week.") }}</p>
+            <p class="telemetry-off{{ telemetry_enabled ? ' displaynone' }}">{{ _T("Telemetry is disabled. Sending figures enables it again.") }}</p>
             <details>
                 <summary>{{ _T("Raw data") }}</summary>
                 <pre tabindex="0" dir="ltr"></pre>
@@ -34,47 +37,56 @@
                     _telemetryDialog.showModal();
                 };
 
-                var _telemetrySent = function(data) {
-    {% if renew_telemetry is defined %}
-                    Cookies.set(
-                        'renew_telemetry',
-                        1,
-                        {
-                            expires: 365,
-                            path: '/'
-                        }
-                    );
-    {% endif %}
-                    var _panel = $('#telemetry_block');
-                    if (_panel.find('#telemetry').length > 0) {
-                        //the panel thanks, registration remains if it has not been done
-                        _panel.find('.telemetry-unsent, .telemetry-error').remove();
-                        if ($('#register').length === 0) {
-                            $('.telemetry-hide').remove();
-                        }
-                        _panel.find('h2').text(data.message).trigger('focus');
-                        return;
-                    }
+                //what the page tells and offers once telemetry has been refused, or sent again
+                var _telemetryEnabled = function(enabled) {
+                    $('.telemetry-on').toggleClass('displaynone', !enabled);
+                    $('.telemetry-off').toggleClass('displaynone', enabled);
+                };
+
+                //what has been answered comes with the drawing of telemetry, as its panels do
+                var _telemetryDone = function(data) {
+                    var _answer = $('<div class="telemetry-panel"/>')
+                        .append($('<img/>', {
+                            src: '{{ (base_path() ~ "/" ~ theme_asset("images/telemetry.svg"))|e('js') }}',
+                            alt: '',
+                            width: 104,
+                            height: 104
+                        }))
+                        .append($('<div/>').append($('<h2/>').text(data.message)));
                     {% include "elements/js/modal.js.twig" with {
                         modal_without_title: true,
-                        modal_content: "data.message",
-                        modal_class: "tiny",
+                        modal_content: "_answer",
+                        modal_class: "tiny telemetry-answer",
                         modal_deny_only: true,
                         modal_cancel_text: _T("Close")|e('js')
                     } %}
                 };
 
-                var _telemetryFailed = function() {
-                    var _panel = $('#telemetry_block');
-                    if (_panel.find('#telemetry').length > 0) {
-                        _panel.find('.actions').before(
-                            $('<p class="ui red message telemetry-error" role="alert"></p>')
-                                .text('{{ _T("An error occurred sending telemetry information :(")|e('js') }}')
-                        );
-                        return;
+                //asked again on the dashboard, a year after it has been refused: once answered, nothing is left to ask
+                var _telemetryAnswered = function() {
+                    $('#telemetry_block').remove();
+                    if (!$('#telemetry_share .telemetry-panel').length) {
+                        $('#telemetry_share').remove();
                     }
+                };
+
+                var _telemetrySent = function(data) {
+                    _telemetryEnabled(true);
+                    $('#telemetry_date').text(data.date);
+                    _telemetryAnswered();
+                    _telemetryDone(data);
+                };
+
+                var _telemetryRefused = function(data) {
+                    _telemetryEnabled(false);
+                    $('#telemetry_date').text('{{ _T("Disabled")|e('js') }}');
+                    _telemetryAnswered();
+                    _telemetryDone(data);
+                };
+
+                var _telemetryFailed = function(message) {
                     {% include "elements/js/modal.js.twig" with {
-                        modal_title_twig: _T("An error occurred sending telemetry information :(")|e("js"),
+                        modal_title: "message",
                         modal_without_content: true,
                         modal_class: "mini",
                         modal_deny_only: true,
@@ -83,37 +95,77 @@
                     } %}
                 };
 
-                var _telemetrySending = false;
-                var _sendTelemetry = function() {
-                    if (_telemetrySending) {
+                var _telemetryBusy = false;
+                var _telemetryPost = function(url, done, error) {
+                    if (_telemetryBusy) {
                         return;
                     }
-                    _telemetrySending = true;
-                    $('.telemetry-error').remove();
+                    _telemetryBusy = true;
                     $.ajax({
-                        url:  '{{ url_for('telemetrySend') }}',
+                        url:  url,
                         method: 'POST',
                         {% include "elements/js/loader.js.twig" with {
                             loader: 'button',
-                            selector: '#telemetry, .main-content #show_telemetry:not(.more)',
-                            extra_complete: '_telemetrySending = false;'
+                            selector: '.main-content #show_telemetry',
+                            extra_complete: '_telemetryBusy = false;'
                         } %},
                         success: function(data) {
                             if (data.success) {
-                                _telemetrySent(data);
+                                done(data);
                             } else {
-                                _telemetryFailed();
+                                _telemetryFailed(error);
                             }
                         },
-                        error: _telemetryFailed
+                        error: function() {
+                            _telemetryFailed(error);
+                        }
                     });
                 };
 
-                $('#telemetry').on('click', _sendTelemetry);
+                var _sendTelemetry = function() {
+                    _telemetryPost(
+                        '{{ url_for('telemetrySend') }}',
+                        _telemetrySent,
+                        '{{ _T("An error occurred sending telemetry information :(")|e('js') }}'
+                    );
+                };
+
+                //refused: telemetry is sent on its own otherwise
+                var _refuseTelemetry = function() {
+                    _telemetryPost(
+                        '{{ url_for('telemetryRefuse') }}',
+                        _telemetryRefused,
+                        '{{ _T("An error occurred :(")|e('js') }}'
+                    );
+                };
+
                 $('#show_telemetry').on('click', _showTelemetry);
                 $('#send_telemetry').on('click', function() {
                     _telemetryDialog.close();
                     _sendTelemetry();
+                });
+                //from the preferences, turning telemetry off is asked to be confirmed; refused once the
+                //confirmation is gone, for the answer not to be shown along with it
+                var _telemetryRefusalConfirmed = false;
+                var _confirmRefuseTelemetry = function() {
+                    _telemetryRefusalConfirmed = false;
+                    {% include "elements/js/modal.js.twig" with {
+                        modal_title_twig: _T("Disable telemetry?")|e('js'),
+                        modal_content_twig: _T("Anonymous figures will no longer be sent. Sending them from this page enables telemetry again.")|e('js'),
+                        modal_class: "tiny",
+                        modal_onapprove: "_telemetryRefusalConfirmed = true;",
+                        modal_onhidden: "$(this).modal('hide dimmer').remove(); if (_telemetryRefusalConfirmed) { _telemetryRefusalConfirmed = false; _refuseTelemetry(); }",
+                        modal_approve_text: _T("Disable")|e('js'),
+                        modal_approve_icon: "ban"
+                    } %}
+                };
+
+                $('#refuse_telemetry').on('click', function() {
+                    if ($(this).is('[data-confirm]')) {
+                        _confirmRefuseTelemetry();
+                    } else {
+                        _refuseTelemetry();
+                    }
                 });
                 $('#close_telemetry').on('click', function() {
                     _telemetryDialog.close();
@@ -140,49 +192,6 @@
                         }
                     });
                 });
-{% endif %}
-{% if part == "jsrenew" %}
-            $('body')
-              .toast({
-                displayTime: 0,
-                position: 'bottom right',
-                message: "{{ _T("Your telemetry data are more than one year old.")|e('js') }} {{ _T("Do you want to send it again?")|e('js') }}",
-                classActions: 'bottom attached',
-                actions:    [{
-                  text: "{{ _T("Yes")|e('js') }}",
-                  class: 'green',
-                  click: function() {
-                      _showTelemetry();
-                  }
-                },{
-                  text: "{{ _T("No")|e('js') }}",
-                  class: 'red',
-                  click: function() {
-                      Cookies.set(
-                          'renew_telemetry',
-                          1,
-                          {
-                              expires: 365,
-                              path: '/'
-                          }
-                      );
-                  }
-                },{
-                  text: "{{ _T("Later")|e('js') }}",
-                  class: 'blue',
-                  click: function() {
-                      Cookies.set(
-                          'renew_telemetry',
-                          1,
-                          {
-                              expires: 182,
-                              path: '/'
-                          }
-                      );
-                  }
-                }]
-              })
-            ;
 {% endif %}
 {% if part == "jsregister" %}
     {% if registered is not defined or not registered %}
@@ -252,9 +261,9 @@
                         registeredHere = true;
                         clearRegistrationPending();
         {%  if orig is defined and orig == 'desktop' %}
-                        $('#register_block').remove();
-                        //nothing left to share: hidden, as it would be on the next load
-                        if ($('#telemetry').length == 0) {
+                        //nothing left to offer: hidden, as it would be on the next load
+                        $('#register_block, .telemetry-hide').remove();
+                        if (!$('#telemetry_share .telemetry-panel').length) {
                             $('#telemetry_share').remove();
                         }
         {% else %}

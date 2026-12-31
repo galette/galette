@@ -140,6 +140,80 @@ class GaletteController extends GaletteRoutingTestCase
     }
 
     /**
+     * Telemetry is sent on its own: it is only asked for once, a year after it has been refused
+     */
+    public function testDashboardTelemetry(): void
+    {
+        $request = $this->createRequest('dashboard');
+        $this->logSuperAdmin();
+        try {
+            //the dashboard only offers registration
+            $body = (string)$this->app->handle($request)->getBody();
+            $this->assertStringNotContainsString('id="telemetry_block"', $body);
+            $this->assertStringNotContainsString('id="telemetry_infos"', $body);
+            $this->assertStringContainsString('id="register_block"', $body);
+            $this->assertStringContainsString('id="hide_telemetry"', $body);
+
+            //preferences tell when it is sent, and offer to turn it off
+            $view = $this->container->get(\Slim\Views\Twig::class);
+            $body = (string)$this->app->handle($this->createRequest('preferences'))->getBody();
+            $this->assertStringContainsString('id="telemetry_date">', $body);
+            $this->assertStringNotContainsString('<span id="telemetry_date">Disabled</span>', $body);
+            $this->assertStringContainsString('id="refuse_telemetry" class="ui button telemetry-on" data-confirm="1">Disable<', $body);
+            $dialog = $view->fetch('modals/telemetry.html.twig', ['part' => 'dialog']);
+            $this->assertStringContainsString('<p class="telemetry-off displaynone">', $dialog);
+            $this->assertStringNotContainsString('refuse_telemetry', $dialog);
+            $script = $view->fetch('modals/telemetry.html.twig', ['part' => 'jsdialog']);
+            $this->assertStringContainsString($this->routeparser->urlFor('telemetryRefuse'), $script);
+            //from there, it is asked to be confirmed
+            $this->assertStringContainsString("$(this).is('[data-confirm]')", $script);
+
+            //turned off: preferences tell it, and their dialog only offers to send
+            $telemetry = new \Galette\Util\Telemetry($this->zdb, $this->preferences, $this->plugins);
+            $this->assertTrue($telemetry->disable());
+            $body = (string)$this->app->handle($this->createRequest('preferences'))->getBody();
+            $this->assertStringContainsString('<span id="telemetry_date">Disabled</span>', $body);
+            $this->assertStringContainsString('id="refuse_telemetry" class="ui button telemetry-on displaynone"', $body);
+            $dialog = $view->fetch('modals/telemetry.html.twig', ['part' => 'dialog']);
+            $this->assertStringContainsString(
+                '<p class="telemetry-off">Telemetry is disabled. Sending figures enables it again.</p>',
+                $dialog
+            );
+            $this->assertStringContainsString('<p class="telemetry-on displaynone">', $dialog);
+
+            //nothing is asked on the dashboard before a year
+            $body = (string)$this->app->handle($request)->getBody();
+            $this->assertStringNotContainsString('id="telemetry_block"', $body);
+
+            //a year later: asked once, even when the registration panel has been hidden
+            $this->assertTrue($this->preferences->updateTelemetryReminder(new \Safe\DateTime('-1 minute')));
+            $body = (string)$this->app->handle($request)->getBody();
+            $this->assertStringContainsString('id="telemetry_block"', $body);
+            //answering it is not asked to be confirmed
+            $this->assertStringContainsString('id="refuse_telemetry" class="ui button">No, thanks<', $body);
+            $this->assertStringContainsString('id="register_block"', $body);
+
+            $_COOKIE['hide_galette_telemetry'] = '1';
+            $body = (string)$this->app->handle($request)->getBody();
+            $this->assertStringContainsString('id="telemetry_block"', $body);
+            $this->assertStringNotContainsString('id="register_block"', $body);
+            $this->assertStringNotContainsString('id="hide_telemetry"', $body);
+            $dialog = $view->fetch('modals/telemetry.html.twig', ['part' => 'dialog']);
+            $this->assertStringContainsString('id="send_telemetry"', $dialog);
+
+            //refused again: never asked anymore
+            $this->assertTrue($telemetry->disable());
+            $this->assertSame('', $this->preferences->pref_telemetry_reminder);
+            $body = (string)$this->app->handle($request)->getBody();
+            $this->assertStringNotContainsString('id="telemetry_share"', $body);
+        } finally {
+            unset($_COOKIE['hide_galette_telemetry']);
+            $this->preferences->updateTelemetryEnabled(enabled: true);
+            $this->preferences->updateTelemetryReminder(reminder: null);
+        }
+    }
+
+    /**
      * Test site map route
      */
     public function testSiteMap(): void

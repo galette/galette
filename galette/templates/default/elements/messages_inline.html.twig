@@ -122,7 +122,7 @@
     {% endif %}
 {% endif %}
 
-{% if is_current_url("preferences") or (renew_telemetry is defined and renew_telemetry) or (hide_telemetry is defined and not hide_telemetry and telemetry_sent is defined and not telemetry_sent)
+{% if is_current_url("preferences") or (telemetry_reminder is defined and telemetry_reminder)
 %}
     {% include "modals/telemetry.html.twig" with {part: "dialog"} %}
 {% endif %}

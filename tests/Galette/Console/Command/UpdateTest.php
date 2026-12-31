@@ -207,6 +207,8 @@ class UpdateTest extends BaseGaletteTestCase
         \Safe\file_put_contents($enable_file, 'a code that is long enough');
         $tester = $this->runUpdate(inputs: ['yes']);
         $this->assertStringContainsString('Galette has been updated.', $tester->getDisplay());
+        //there is no last page to tell it, as the web installer does
+        $this->assertStringContainsString('A few anonymous figures are sent every week.', $tester->getDisplay());
         $this->assertFileDoesNotExist($enable_file);
         $this->expectLogEntry(Analog::WARNING, 'data have not been initialized');
         $this->assertTrue($this->zdb->isUpToDate());

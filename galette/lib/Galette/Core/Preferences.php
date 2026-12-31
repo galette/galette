@@ -148,6 +148,8 @@ use function Safe\preg_replace;
  * @property      string   $pref_instance_uuid
  * @property      string   $pref_registration_uuid
  * @property      string   $pref_telemetry_date
+ * @property      bool     $pref_telemetry_enabled                     Telemetry is sent, unless it has been refused
+ * @property      string   $pref_telemetry_reminder                    Date telemetry is asked for again, once it has been refused
  * @property      string   $pref_registration_date
  * @property      string   $pref_first_launch                          State of the first launch assistant, one of self::FIRST_LAUNCH_*
  * @property      string   $pref_footer
@@ -1691,6 +1693,29 @@ class Preferences implements DynamicsInterface
         return $this->updateOneField(
             'pref_telemetry_date',
             date('Y-m-d H:i:s')
+        );
+    }
+
+    /**
+     * Turn telemetry on or off, leaving other preferences alone
+     *
+     * @param bool $enabled Whether telemetry is sent
+     */
+    public function updateTelemetryEnabled(bool $enabled): bool
+    {
+        return $this->updateOneField('pref_telemetry_enabled', $enabled);
+    }
+
+    /**
+     * Update the date telemetry is asked for again only
+     *
+     * @param ?\DateTimeInterface $reminder Date to ask from, null not to ask
+     */
+    public function updateTelemetryReminder(?\DateTimeInterface $reminder): bool
+    {
+        return $this->updateOneField(
+            'pref_telemetry_reminder',
+            $reminder?->format('Y-m-d H:i:s') ?? ''
         );
     }
 

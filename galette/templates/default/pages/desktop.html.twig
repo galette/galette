@@ -26,26 +26,27 @@
             </div>
         </div>
 {% endif %}
-{% if not hide_telemetry and not callstatic('\\Galette\\Core\\Galette', 'isDemo') %}
+{% if (telemetry_reminder or not hide_telemetry) and not callstatic('\\Galette\\Core\\Galette', 'isDemo') %}
         <div class="sixteen wide column" id="telemetry_share">
             <div class="telemetry-panels">
-    {% if not telemetry_sent %}
+    {# telemetry is sent on its own: it is only asked for once, a year after it has been refused #}
+    {% if telemetry_reminder %}
                 <section class="telemetry-panel" id="telemetry_block" aria-labelledby="telemetry_title">
                     <img src="{{ base_path() }}/{{ theme_asset('images/telemetry.svg') }}" alt="" width="104" height="104"/>
                     <div>
-                        <h2 id="telemetry_title" tabindex="-1">{{ _T("Help us know about you!") }}</h2>
-                        <p class="telemetry-unsent">{{ _T("A few anonymous figures, in one click.") }}</p>
-                        <div class="actions telemetry-unsent">
-                            <button type="button" id="telemetry" class="ui blue labeled icon button">
-                                <i class="paper plane icon" aria-hidden="true"></i>
-                                {{ _T("Send") }}
+                        <h2 id="telemetry_title">{{ _T("Help us know about you!") }}</h2>
+                        <p>{{ _T("Telemetry has been disabled for a year. Would you enable it again? Only a few anonymous figures are sent.") }}</p>
+                        <div class="actions">
+                            <button type="button" id="show_telemetry" class="ui blue labeled icon button" aria-haspopup="dialog">
+                                <i class="info circle icon" aria-hidden="true"></i>
+                                {{ _T("What will be sent?") }}
                             </button>
-                            <button type="button" id="show_telemetry" class="more" aria-haspopup="dialog">{{ _T("What will be sent?") }}</button>
+                            <button type="button" id="refuse_telemetry" class="ui button">{{ _T("No, thanks") }}</button>
                         </div>
                     </div>
                 </section>
     {% endif %}
-    {% if not registered %}
+    {% if not hide_telemetry and not registered %}
                 <section class="telemetry-panel" id="register_block" aria-labelledby="register_title">
                     <img src="{{ base_path() }}/{{ theme_asset('images/registration.svg') }}" alt="" width="104" height="104"/>
                     <div>
@@ -61,12 +62,14 @@
                 </section>
     {% endif %}
             </div>
+    {% if not hide_telemetry %}
             <div class="telemetry-hide">
-                <div class="tooltip ui toggle checkbox" title="{{ _T("The panel will be automatically hidden once you have registered and send telemetry data. Check the box if you want to hide it anyways.") }}">
+                <div class="tooltip ui toggle checkbox" title="{{ _T("The panel will be automatically hidden once you have registered. Check the box if you want to hide it anyways.") }}">
                     <input type="checkbox" name="hide_telemetry" id="hide_telemetry" value="1"/>
                     <label for="hide_telemetry">{{ _T("Hide this panel") }}</label>
                 </div>
             </div>
+    {% endif %}
         </div>
 {% endif %}
         <div id="dashboard-main" class="sixteen wide{% if has_news %} tablet ten wide computer{% endif %} column">

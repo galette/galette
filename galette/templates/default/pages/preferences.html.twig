@@ -51,8 +51,10 @@
                             tip: _T("Last telemetry sent date.")
                         } only %}
                         <span>
-                            {{ preferences.getTelemetryDate() }}
+                            {# updated once telemetry has been sent, or turned off #}
+                            <span id="telemetry_date">{{ preferences.pref_telemetry_enabled ? preferences.getTelemetryDate() : _T("Disabled") }}</span>
                            - <button type="button" id="show_telemetry" class="ui labeled icon button" aria-haspopup="dialog"><i class="paper plane icon" aria-hidden="true"></i> {{ _T("send") }}</button>
+                            <button type="button" id="refuse_telemetry" class="ui button telemetry-on{{ not preferences.pref_telemetry_enabled ? ' displaynone' }}" data-confirm="1">{{ _T("Disable") }}</button>
                         </span>
                     </div>
                     <div class="field">

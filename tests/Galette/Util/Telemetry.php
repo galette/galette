@@ -15,6 +15,7 @@ use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 use function Safe\file_get_contents;
+use function Safe\json_decode;
 use function Safe\mkdir;
 use function Safe\rmdir;
 use function Safe\touch;
@@ -589,6 +590,258 @@ class Telemetry extends GaletteTestCase
 
         $this->expectException(\InvalidArgumentException::class);
         $telemetry->getPayload('unknown');
+    }
+
+    /**
+     * Telemetry is sent unless it has been refused
+     */
+    public function testDisable(): void
+    {
+        $telemetry = new \Galette\Util\Telemetry($this->zdb, $this->preferences, $this->plugins);
+        $this->assertTrue($telemetry->isEnabled());
+        $this->assertSame('', $this->preferences->pref_telemetry_reminder);
+
+        $before = new \Safe\DateTime('+1 year -1 minute');
+        $this->assertTrue($telemetry->disable());
+        $this->assertFalse($telemetry->isEnabled());
+
+        //read from database: engines do not give a false boolean back the same way
+        $this->preferences->load();
+        $this->assertFalse($telemetry->isEnabled());
+        $this->assertFalse($telemetry->isDue());
+
+        //asked again a year later
+        $reminder = new \Safe\DateTime($this->preferences->pref_telemetry_reminder);
+        $this->assertGreaterThan($before, $reminder);
+        $this->assertLessThan(new \Safe\DateTime('+1 year +1 minute'), $reminder);
+        $this->assertFalse($telemetry->shouldRemind());
+
+        //refused twice before that: the date is kept
+        $stored = $this->preferences->pref_telemetry_reminder;
+        $this->assertTrue($telemetry->disable());
+        $this->preferences->load();
+        $this->assertSame($stored, $this->preferences->pref_telemetry_reminder);
+    }
+
+    /**
+     * A refusal that cannot be stored leaves telemetry enabled: it can be tried again
+     *
+     * @param non-empty-string $method Write that fails
+     */
+    #[DataProvider('refusalWritesProvider')]
+    public function testDisableFailure(string $method): void
+    {
+        $preferences = $this->getMockBuilder(\Galette\Core\Preferences::class)
+            ->setConstructorArgs([$this->zdb])
+            ->onlyMethods([$method])
+            ->getMock();
+        $preferences->expects($this->once())->method($method)->willReturn(false);
+        $telemetry = new \Galette\Util\Telemetry($this->zdb, $preferences, $this->plugins);
+
+        $this->assertFalse($telemetry->disable());
+        $this->assertTrue($telemetry->isEnabled());
+        $this->preferences->load();
+        $this->assertTrue($this->preferences->pref_telemetry_enabled);
+
+        //tried again: refused, and asked again a year later
+        $telemetry = new \Galette\Util\Telemetry($this->zdb, $this->preferences, $this->plugins);
+        $this->assertTrue($telemetry->disable());
+        $this->preferences->load();
+        $this->assertFalse($telemetry->isEnabled());
+        $this->assertNotSame('', $this->preferences->pref_telemetry_reminder);
+    }
+
+    /**
+     * Writes a refusal is made of
+     *
+     * @return array<string, array{non-empty-string}>
+     */
+    public static function refusalWritesProvider(): array
+    {
+        return [
+            'reminder' => ['updateTelemetryReminder'],
+            'state' => ['updateTelemetryEnabled'],
+        ];
+    }
+
+    /**
+     * Telemetry is asked for again once, a year after it has been refused
+     */
+    public function testShouldRemind(): void
+    {
+        $telemetry = new \Galette\Util\Telemetry($this->zdb, $this->preferences, $this->plugins);
+
+        //sent: nothing to ask, whatever is stored
+        $this->assertFalse($telemetry->shouldRemind());
+        $this->setTelemetryDates(reminder: '-1 minute');
+        $this->assertFalse($telemetry->shouldRemind());
+
+        $this->assertTrue($telemetry->disable());
+        $this->setTelemetryDates(reminder: '+1 day');
+        $this->assertFalse($telemetry->shouldRemind());
+
+        $this->setTelemetryDates(reminder: '-1 minute');
+        $this->assertFalse($telemetry->isEnabled());
+        $this->assertTrue($telemetry->shouldRemind());
+
+        //refused again: never asked anymore
+        $this->assertTrue($telemetry->disable());
+        $this->preferences->load();
+        $this->assertFalse($telemetry->isEnabled());
+        $this->assertSame('', $this->preferences->pref_telemetry_reminder);
+        $this->assertFalse($telemetry->shouldRemind());
+        $this->assertTrue($telemetry->disable());
+        $this->preferences->load();
+        $this->assertSame('', $this->preferences->pref_telemetry_reminder);
+    }
+
+    /**
+     * Telemetry is due as soon as Galette serves pages, then every week
+     */
+    public function testIsDue(): void
+    {
+        $telemetry = new \Galette\Util\Telemetry($this->zdb, $this->preferences, $this->plugins);
+
+        //never sent
+        $this->assertTrue($telemetry->isDue());
+
+        $this->setTelemetryDates(sent: '-6 days');
+        $this->assertFalse($telemetry->isDue());
+
+        $this->setTelemetryDates(sent: '-8 days');
+        $this->assertTrue($telemetry->isDue());
+
+        //refused: never
+        $this->assertTrue($telemetry->disable());
+        $this->preferences->load();
+        $this->assertFalse($telemetry->isDue());
+
+        $this->setTelemetryDates();
+        $this->assertFalse($telemetry->isDue());
+    }
+
+    /**
+     * Sending on purpose turns telemetry back on, sending on its own does not
+     */
+    public function testSend(): void
+    {
+        $telemetry = $this->getMockBuilder(\Galette\Util\Telemetry::class)
+            ->setConstructorArgs([$this->zdb, $this->preferences, $this->plugins])
+            ->onlyMethods(['requestSending'])
+            ->getMock();
+        $sent = [];
+        $telemetry->expects($this->exactly(2))->method('requestSending')->willReturnCallback(
+            function (string $infos) use (&$sent): string {
+                $sent[] = json_decode($infos, associative: true)['data']['galette']['trigger'];
+                return '{"message": "OK"}';
+            }
+        );
+        $this->assertTrue($telemetry->disable());
+        $this->preferences->load();
+
+        $telemetry->send(\Galette\Util\Telemetry::TRIGGER_AUTO);
+        $this->assertTrue($telemetry->isSent());
+        $this->preferences->load();
+        $this->assertFalse($telemetry->isEnabled());
+
+        $this->assertNotSame('', $this->preferences->pref_telemetry_reminder);
+
+        $telemetry->send();
+        $this->preferences->load();
+        $this->assertTrue($telemetry->isEnabled());
+        $this->assertSame('', $this->preferences->pref_telemetry_reminder);
+        $this->assertSame(
+            [\Galette\Util\Telemetry::TRIGGER_AUTO, \Galette\Util\Telemetry::TRIGGER_MANUAL],
+            $sent
+        );
+    }
+
+    /**
+     * Nothing is recorded when telemetry server refuses data, or cannot be reached
+     */
+    public function testSendFailure(): void
+    {
+        $telemetry = $this->getMockBuilder(\Galette\Util\Telemetry::class)
+            ->setConstructorArgs([$this->zdb, $this->preferences, $this->plugins])
+            ->onlyMethods(['requestSending'])
+            ->getMock();
+        $telemetry->expects($this->once())->method('requestSending')->willReturn('{"unexpected": true}');
+        $this->assertTrue($telemetry->disable());
+
+        try {
+            $telemetry->send();
+            $this->fail('Sending should have failed');
+        } catch (\RuntimeException $e) {
+            $this->assertSame('Something went wrong sending telemetry information', $e->getMessage());
+            $this->expectLogEntry(\Analog\Analog::ERROR, 'Something went wrong sending telemetry information');
+        }
+        $this->preferences->load();
+        $this->assertFalse($telemetry->isSent());
+        $this->assertFalse($telemetry->isEnabled());
+
+        //tests never reach the real server: there is none at that address, and it does not take long
+        $this->assertSame('http://127.0.0.1:1/', GALETTE_TELEMETRY_URI);
+        $telemetry = new \Galette\Util\Telemetry($this->zdb, $this->preferences, $this->plugins);
+        $start = microtime(as_float: true);
+        try {
+            $telemetry->send();
+            $this->fail('Sending should have failed');
+        } catch (\Safe\Exceptions\CurlException) {
+            $this->assertLessThan(3.5, microtime(as_float: true) - $start);
+        }
+        $this->preferences->load();
+        $this->assertFalse($telemetry->isSent());
+        $this->assertFalse($telemetry->isEnabled());
+    }
+
+    /**
+     * Sent on purpose, but telemetry cannot be enabled again: it is told, and the reminder is kept
+     */
+    public function testSendWithoutEnabling(): void
+    {
+        $this->assertTrue(
+            (new \Galette\Util\Telemetry($this->zdb, $this->preferences, $this->plugins))->disable()
+        );
+
+        $preferences = $this->getMockBuilder(\Galette\Core\Preferences::class)
+            ->setConstructorArgs([$this->zdb])
+            ->onlyMethods(['updateTelemetryEnabled', 'updateTelemetryReminder'])
+            ->getMock();
+        $preferences->expects($this->once())->method('updateTelemetryEnabled')->willReturn(false);
+        $preferences->expects($this->never())->method('updateTelemetryReminder');
+        $telemetry = $this->getMockBuilder(\Galette\Util\Telemetry::class)
+            ->setConstructorArgs([$this->zdb, $preferences, $this->plugins])
+            ->onlyMethods(['requestSending'])
+            ->getMock();
+        $telemetry->expects($this->once())->method('requestSending')->willReturn('{"message": "OK"}');
+
+        try {
+            $telemetry->send();
+            $this->fail('Sending should have told telemetry is still disabled');
+        } catch (\RuntimeException $e) {
+            $this->assertSame('Telemetry has been sent, but it could not be enabled again', $e->getMessage());
+        }
+        $this->assertTrue($telemetry->isSent());
+        $this->assertFalse($telemetry->isEnabled());
+    }
+
+    /**
+     * Set the dates telemetry relies on, as they would have been stored
+     *
+     * @param ?string $reminder Date telemetry is asked for again, relative to now; none if null
+     * @param ?string $sent     Last sending, relative to now; never sent if null
+     */
+    private function setTelemetryDates(?string $reminder = null, ?string $sent = null): void
+    {
+        $dates = ['pref_telemetry_reminder' => $reminder, 'pref_telemetry_date' => $sent];
+        foreach ($dates as $name => $date) {
+            $update = $this->zdb->update(\Galette\Core\Preferences::TABLE);
+            $update
+                ->set(['val_pref' => $date === null ? '' : (new \Safe\DateTime($date))->format('Y-m-d H:i:s')])
+                ->where(['nom_pref' => $name]);
+            $this->zdb->execute($update);
+        }
+        $this->preferences->load();
     }
 
     /**
