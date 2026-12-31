@@ -154,15 +154,19 @@ class GaletteController extends AbstractController
         ];
 
         $hide_telemetry = true;
+        $telemetry_reminder = false;
         if ($this->accessControl->can('config:preferences')) {
             $params['reguuid'] = $telemetry->getRegistrationUuid();
-            $params['telemetry_sent'] = $telemetry->isSent();
             $params['registered'] = $telemetry->isRegistered();
 
-            $hide_telemetry = $telemetry->isSent() && $telemetry->isRegistered()
+            //telemetry is sent on its own: only registration is left to offer
+            $hide_telemetry = $telemetry->isRegistered()
                 || isset($_COOKIE['hide_galette_telemetry']) && $_COOKIE['hide_galette_telemetry'];
+            //it is asked for again once, a year after it has been refused, whatever is hidden
+            $telemetry_reminder = $telemetry->shouldRemind();
         }
         $params['hide_telemetry'] = $hide_telemetry;
+        $params['telemetry_reminder'] = $telemetry_reminder;
         //mails are not sent from public pages until the instance URL is set
         $params['mails_need_url'] = ($this->login->isAdmin() || $this->login->isStaff())
             && $this->preferences->pref_mail_method !== GaletteMail::METHOD_DISABLED

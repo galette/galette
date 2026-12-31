@@ -15,6 +15,7 @@ use Closure;
 use DateInterval;
 use Exception;
 use Galette\Core\Db;
+use Galette\Core\Galette;
 use Galette\Core\GaletteMail;
 use Galette\Core\Logs;
 use Galette\Core\MailingHistory;
@@ -53,6 +54,11 @@ class Telemetry
 {
     public const string TRIGGER_AUTO = 'auto';
     public const string TRIGGER_MANUAL = 'manual';
+
+    /** Time between two automatic sendings */
+    public const string AUTO_INTERVAL = 'P7D';
+    /** Time before telemetry is asked for again, once it has been refused */
+    public const string REMINDER_INTERVAL = 'P1Y';
 
     public const string INSTALL_CONTAINER = 'container';
     public const string INSTALL_GIT = 'git';
@@ -508,25 +514,8 @@ class Telemetry
      */
     public function send(string $trigger = self::TRIGGER_MANUAL): void
     {
-        $infos = json_encode($this->getPayload($trigger));
-
-        $uri = GALETTE_TELEMETRY_URI . 'telemetry';
-        $ch = curl_init($uri);
-        $opts = [
-            CURLOPT_URL             => $uri,
-            CURLOPT_USERAGENT       => 'Galette/' . GALETTE_VERSION,
-            CURLOPT_RETURNTRANSFER  => true,
-            CURLOPT_POSTFIELDS      => $infos,
-            CURLOPT_HTTPHEADER      => ['Content-Type:application/json']
-        ];
-
-        curl_setopt_array($ch, $opts);
-        $response = curl_exec($ch);
-        $errstr = curl_error($ch);
-        //without any response, the error is reported below
-        $content = is_string($response)
-            ? json_decode(json: $response, associative: null, depth: 512, flags: JSON_THROW_ON_ERROR)
-            : null;
+        $response = $this->requestSending(json_encode($this->getPayload($trigger)));
+        $content = json_decode(json: $response, associative: null, depth: 512, flags: JSON_THROW_ON_ERROR);
 
         if ($content && property_exists($content, 'message')) {
             if (property_exists($content, 'errors')) {
@@ -538,17 +527,46 @@ class Telemetry
             }
 
             $this->prefs->updateTelemetryDate();
+            //sent on purpose: a previous refusal no longer stands
+            if ($trigger === self::TRIGGER_MANUAL && !$this->isEnabled()) {
+                $this->prefs->updateTelemetryEnabled(enabled: true);
+                $this->prefs->updateTelemetryReminder(reminder: null);
+            }
         } else {
             $message = 'Something went wrong sending telemetry information';
-            if ($errstr != '') {
-                $message .= ": $errstr";
-            }
             Analog::log(
                 $message,
                 Analog::ERROR
             );
             throw new RuntimeException($message);
         }
+    }
+
+    /**
+     * Post telemetry information to the telemetry server
+     *
+     * @param string $infos Data to send, as JSON
+     *
+     * @return string Answer of the server
+     *
+     * @throws Exception When the server cannot be reached
+     */
+    protected function requestSending(string $infos): string
+    {
+        $uri = GALETTE_TELEMETRY_URI . 'telemetry';
+        $ch = curl_init($uri);
+        curl_setopt_array($ch, [
+            CURLOPT_URL             => $uri,
+            CURLOPT_USERAGENT       => 'Galette/' . GALETTE_VERSION,
+            CURLOPT_RETURNTRANSFER  => true,
+            //sent on its own while a page is served: a server that cannot be reached must not hold it
+            CURLOPT_CONNECTTIMEOUT  => 3,
+            CURLOPT_TIMEOUT         => 5,
+            CURLOPT_POSTFIELDS      => $infos,
+            CURLOPT_HTTPHEADER      => ['Content-Type:application/json']
+        ]);
+
+        return (string)curl_exec($ch);
     }
 
     /**
@@ -607,6 +625,65 @@ class Telemetry
     }
 
     /**
+     * Is telemetry sent? It is, unless it has been refused
+     */
+    public function isEnabled(): bool
+    {
+        return (bool)$this->prefs->pref_telemetry_enabled;
+    }
+
+    /**
+     * Refuse telemetry: nothing is sent anymore, unless it is asked for
+     *
+     * It is asked for again once, a year later; refused then, it is never asked for anymore.
+     */
+    public function disable(): bool
+    {
+        if ($this->isEnabled()) {
+            return $this->prefs->updateTelemetryEnabled(enabled: false)
+                && $this->prefs->updateTelemetryReminder(
+                    (new DateTime())->add(new DateInterval(self::REMINDER_INTERVAL))
+                );
+        }
+
+        return !$this->shouldRemind() || $this->prefs->updateTelemetryReminder(reminder: null);
+    }
+
+    /**
+     * Is it time to ask for telemetry again? Once, a year after it has been refused
+     *
+     * @throws Exception
+     */
+    public function shouldRemind(): bool
+    {
+        if (Galette::isDemo() || $this->isEnabled()) {
+            return false;
+        }
+
+        $reminder = (string)$this->prefs->pref_telemetry_reminder;
+        return $reminder !== '' && new DateTime() >= new DateTime($reminder);
+    }
+
+    /**
+     * Is it time for telemetry to be sent on its own? Never from a demonstration, nor once refused
+     *
+     * @throws Exception
+     */
+    public function isDue(): bool
+    {
+        if (Galette::isDemo() || !$this->isEnabled()) {
+            return false;
+        }
+
+        if (!$this->isSent()) {
+            return true;
+        }
+
+        $sent = new DateTime($this->getSentDate());
+        return new DateTime() > $sent->add(new DateInterval(self::AUTO_INTERVAL));
+    }
+
+    /**
      * Is instance registered?
      */
     public function isRegistered(): bool
@@ -658,19 +735,5 @@ class Telemetry
             throw new RuntimeException('Unexpected registration status answer');
         }
         return $content['registered'];
-    }
-
-    /**
-     * Should telemetry information sent again?
-     *
-     * @throws Exception
-     */
-    public function shouldRenew(): bool
-    {
-        $now = new DateTime();
-        $sent = new DateTime($this->prefs->pref_telemetry_date);
-        $sent->add(new DateInterval('P1Y'));
-        // ask to resend telemetry after one year
-        return $now > $sent && !isset($_COOKIE['renew_telemetry']);
     }
 }

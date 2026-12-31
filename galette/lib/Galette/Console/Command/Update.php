@@ -17,6 +17,8 @@ use Galette\Core\CheckModules;
 use Galette\Core\Db;
 use Galette\Core\I18n;
 use Galette\Core\Install as Installer;
+use Galette\Core\Logs;
+use Galette\Core\Preferences;
 use Galette\Core\SecretBox;
 use Galette\Core\Translation;
 use Galette\Core\Update as Updater;
@@ -119,8 +121,11 @@ class Update extends AbstractCommand
         }
         $this->logToFile();
 
-        if (!$plan['up_to_date'] && !$this->updateCore($update)) {
-            return Command::FAILURE;
+        if (!$plan['up_to_date']) {
+            if (!$this->updateCore($update)) {
+                return Command::FAILURE;
+            }
+            $this->tellTelemetry($zdb);
         }
         $done = $this->updatePlugins($update);
 
@@ -277,6 +282,24 @@ class Update extends AbstractCommand
         }
         $this->io->success('Galette has been updated.');
         return true;
+    }
+
+    /**
+     * Tell telemetry is sent, unless it has been refused: the web installer does it on its last page
+     *
+     * @param Db $zdb Database instance
+     */
+    private function tellTelemetry(Db $zdb): void
+    {
+        try {
+            $enabled = (bool)(new Preferences($zdb))->pref_telemetry_enabled;
+        } catch (Throwable $e) {
+            Logs::exception($e, 'Unable to get telemetry state', Analog::ERROR);
+            return;
+        }
+        if ($enabled) {
+            $this->io->note('A few anonymous figures are sent every week. Telemetry can be disabled from the preferences.');
+        }
     }
 
     /**

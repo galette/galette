@@ -74,14 +74,16 @@ if (php_sapi_name() === 'cli-server') { //@phpstan-ignore theCodingMachineSafe.f
     }
 }
 
-//the registration check is asked by Galette itself, not the browser: the end to
-//end suite points it to the fake telemetry server its spec starts (see
-//tests/e2e/specs/telemetry-registration.spec.ts), rather than the real one
-if (php_sapi_name() === 'cli-server' && !defined('GALETTE_TELEMETRY_URI')) { //@phpstan-ignore theCodingMachineSafe.function
-    $telemetry_uri = (string)getenv('E2E_TELEMETRY_URI');
-    if ($telemetry_uri !== '') {
-        define('GALETTE_TELEMETRY_URI', rtrim($telemetry_uri, '/') . '/'); //@phpstan-ignore theCodingMachineSafe.function
-    }
+//telemetry is sent on its own from the first page served, and the registration
+//check is asked by Galette itself, not the browser: a test instance must never
+//reach the real server. The end to end suite points to the fake one its spec starts
+//(see tests/e2e/specs/telemetry-registration.spec.ts), anything else to nowhere
+if (!defined('GALETTE_TELEMETRY_URI')) {
+    $telemetry_uri = php_sapi_name() === 'cli-server' ? (string)getenv('E2E_TELEMETRY_URI') : ''; //@phpstan-ignore theCodingMachineSafe.function
+    define( //@phpstan-ignore theCodingMachineSafe.function
+        'GALETTE_TELEMETRY_URI',
+        $telemetry_uri !== '' ? rtrim($telemetry_uri, '/') . '/' : 'http://127.0.0.1:1/'
+    );
 }
 
 if (!defined('GALETTE_TESTS_PATH')) {

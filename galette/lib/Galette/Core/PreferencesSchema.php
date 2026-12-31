@@ -762,6 +762,10 @@ final class PreferencesSchema
             'pref_instance_uuid' => ['type' => self::TYPE_STRING, 'default' => '', 'readonly' => true],
             'pref_registration_uuid' => ['type' => self::TYPE_STRING, 'default' => '', 'readonly' => true],
             'pref_telemetry_date' => ['type' => self::TYPE_STRING, 'default' => '', 'readonly' => true],
+            //telemetry is sent, unless it has been refused
+            'pref_telemetry_enabled' => ['type' => self::TYPE_BOOL, 'default' => true, 'readonly' => true],
+            //date telemetry is asked for again, once, a year after it has been refused
+            'pref_telemetry_reminder' => ['type' => self::TYPE_STRING, 'default' => '', 'readonly' => true],
             'pref_registration_date' => ['type' => self::TYPE_STRING, 'default' => '', 'readonly' => true],
             //an instance that existed before the first launch assistant has been
             //set up already: only a new installation asks for it, see installInit()

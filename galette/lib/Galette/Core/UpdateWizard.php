@@ -36,7 +36,7 @@ use Throwable;
  *     plugins?: PluginsResult,
  *     plugins_started?: bool,
  *     plugins_interrupted?: bool,
- *     telemetry?: bool,
+ *     telemetry_refused?: bool,
  *     enable_file_left?: bool
  * }
  */
@@ -88,10 +88,7 @@ class UpdateWizard
             if (isset($post['update_plugins'])) {
                 return $this->updatePlugins();
             }
-            if (isset($post['send_telemetry'])) {
-                $this->state['telemetry'] = $this->sendTelemetry();
-                return true;
-            }
+            return $this->handleTelemetry($post);
         }
         return false;
     }

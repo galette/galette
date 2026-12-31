@@ -145,13 +145,9 @@
 
             {% include "elements/js/calendar.js.twig" %}
 
-    {% if is_current_url("preferences") or (renew_telemetry is defined and renew_telemetry) or (hide_telemetry is defined and not hide_telemetry and telemetry_sent is defined and not telemetry_sent)
+    {% if is_current_url("preferences") or (telemetry_reminder is defined and telemetry_reminder)
     %}
             {% include "modals/telemetry.html.twig" with {part: "jsdialog"} %}
-    {% endif %}
-
-    {% if (renew_telemetry is defined and renew_telemetry) %}
-            {% include "modals/telemetry.html.twig" with {part: "jsrenew"} %}
     {% endif %}
 
             {% include "elements/js/two_factor_suggestion.js.twig" %}

@@ -17,6 +17,7 @@ use Galette\Core\Db\Migrations\Migrator;
 use Galette\Core\I18n;
 use Galette\Core\Install;
 use Galette\Core\Login;
+use Galette\Core\Preferences;
 use Galette\Core\UpdateWizard;
 use Galette\Migrations\Version202612281030;
 use Galette\Tests\BaseGaletteTestCase;
@@ -120,7 +121,15 @@ class UpdateWizardTest extends BaseGaletteTestCase
      */
     public function testUpToDate(): void
     {
-        foreach ([[], ['update_ok' => '1'], ['update_retry' => '1'], ['update_plugins' => '1']] as $post) {
+        $posts = [
+            [],
+            ['update_ok' => '1'],
+            ['update_retry' => '1'],
+            ['update_plugins' => '1'],
+            ['send_telemetry' => '1'],
+            ['refuse_telemetry' => '1'],
+        ];
+        foreach ($posts as $post) {
             $wizard = $this->request($post);
             $this->assertFalse($wizard->hasUpdates());
             $this->assertFalse($wizard->isReady());
@@ -193,6 +202,40 @@ class UpdateWizardTest extends BaseGaletteTestCase
 
         $wizard = $this->request(['update_plugins' => '1'], done: true);
         $this->assertFalse($wizard->hasFailedPlugins());
+    }
+
+    /**
+     * Telemetry can be refused once the update is over
+     */
+    public function testRefuseTelemetry(): void
+    {
+        $this->install->atEndStep();
+        $this->assertTrue($this->request()->isTelemetryPending());
+        $this->assertTrue((new Preferences($this->zdb))->pref_telemetry_enabled);
+
+        try {
+            $wizard = $this->request(['refuse_telemetry' => '1'], done: true);
+            $this->assertTrue($this->state['telemetry_refused'] ?? false);
+            $this->assertFalse((new Preferences($this->zdb))->pref_telemetry_enabled);
+            $this->assertFalse($wizard->isTelemetryPending());
+
+            //nothing is sent from the installer
+            $this->request(['send_telemetry' => '1']);
+            $this->assertFalse((new Preferences($this->zdb))->pref_telemetry_enabled);
+
+            //nothing changes for an instance that sends telemetry already: it is told nothing
+            $preferences = new Preferences($this->zdb);
+            $preferences->updateTelemetryEnabled(enabled: true);
+            $preferences->updateTelemetryDate();
+            $this->assertFalse($this->request()->isTelemetryPending());
+        } finally {
+            $preferences = new Preferences($this->zdb);
+            $preferences->updateTelemetryEnabled(enabled: true);
+            $preferences->updateTelemetryReminder(reminder: null);
+            $update = $this->zdb->update(Preferences::TABLE);
+            $update->set(['val_pref' => ''])->where(['nom_pref' => 'pref_telemetry_date']);
+            $this->zdb->execute($update);
+        }
     }
 
     /**

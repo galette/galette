@@ -284,6 +284,7 @@ class AccessControlTest extends GaletteTestCase
             'store-preferences' => 'config:preferences',
             'testEmail' => 'config:preferences',
             'telemetrySend' => 'config:preferences',
+            'telemetryRefuse' => 'config:preferences',
             'configureDynamicFields' => 'config:fields',
             'storeListFields' => 'config:fields',
             'doRemoveDynamicField' => 'config:fields',

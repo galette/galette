@@ -24,7 +24,7 @@ use Throwable;
  * @phpstan-type State array{
  *     report?: Report,
  *     enable_file_left?: bool,
- *     telemetry?: bool
+ *     telemetry_refused?: bool
  * }
  */
 class InstallWizard
@@ -60,11 +60,7 @@ class InstallWizard
             $this->initialize();
             return true;
         }
-        if ($this->install->isEndStep() && isset($post['send_telemetry'])) {
-            $this->state['telemetry'] = $this->sendTelemetry();
-            return true;
-        }
-        return false;
+        return $this->install->isEndStep() && $this->handleTelemetry($post);
     }
 
     /**

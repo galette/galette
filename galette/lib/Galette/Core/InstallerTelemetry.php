@@ -15,7 +15,8 @@ use Galette\Util\Telemetry;
 use Throwable;
 
 /**
- * Telemetry from the installer, once Galette has been installed or updated
+ * Telemetry from the installer, once Galette has been installed or updated: it is
+ * sent on its own from then on, unless it is refused
  *
  * A failure is logged, and never prevents the result from being displayed.
  *
@@ -59,17 +60,48 @@ trait InstallerTelemetry
     }
 
     /**
-     * Send telemetry data
+     * Is telemetry about to be sent for the first time? It is then told, and can be refused;
+     * nothing changes for an instance that sends it already
      */
-    private function sendTelemetry(): bool
+    public function isTelemetryPending(): bool
     {
         try {
-            $this->getTelemetry()->send();
-            return true;
+            $telemetry = $this->getTelemetry();
+            return $telemetry->isEnabled() && !$telemetry->isSent();
         } catch (Throwable $e) {
-            Logs::exception($e, 'Unable to send telemetry', Analog::ERROR);
+            Logs::exception($e, 'Unable to get telemetry state', Analog::ERROR);
             return false;
         }
+    }
+
+    /**
+     * Refuse telemetry: it is sent on its own otherwise
+     */
+    private function refuseTelemetry(): bool
+    {
+        try {
+            return $this->getTelemetry()->disable();
+        } catch (Throwable $e) {
+            Logs::exception($e, 'Unable to refuse telemetry', Analog::ERROR);
+            return false;
+        }
+    }
+
+    /**
+     * Refuse telemetry, if it is asked for
+     *
+     * @param array<string, mixed> $post Posted data
+     *
+     * @return bool Whether something has been done
+     */
+    private function handleTelemetry(array $post): bool
+    {
+        if (!isset($post['refuse_telemetry'])) {
+            return false;
+        }
+
+        $this->state['telemetry_refused'] = $this->refuseTelemetry();
+        return true;
     }
 
     /**

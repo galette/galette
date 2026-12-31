@@ -31,6 +31,8 @@ declare(strict_types=1);
  * - no_towns: Have the town search of a member find no town, without querying
  *   nominatim (member: its id)
  * - reset_registration: Forget the instance has been registered on the telemetry server
+ * - set_telemetry_reminder: Have telemetry refused for a year, so it is asked for again, or back
+ *   as it is on a new instance (due: bool)
  * - set_first_launch: Set the state of the first launch assistant (state: pending or done)
  * - get_values: Get some preferences values (names: list of preferences names)
  * - set_values: Set some preferences values (values: preferences values, by name)
@@ -265,6 +267,13 @@ try {
                 $update->set(['val_pref' => ''])->where(['nom_pref' => 'pref_registration_date']);
                 $zdb->execute($update);
                 echo json_encode(['success' => true, 'message' => 'Registration reset']);
+                break;
+
+            case 'set_telemetry_reminder':
+                $due = (bool)($input['due'] ?? false);
+                $preferences->updateTelemetryEnabled(enabled: !$due);
+                $preferences->updateTelemetryReminder($due ? new \Safe\DateTime('-1 day') : null);
+                echo json_encode(['success' => true, 'message' => 'Telemetry reminder set']);
                 break;
 
             case 'set_first_launch':

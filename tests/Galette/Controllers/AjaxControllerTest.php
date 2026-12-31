@@ -270,6 +270,41 @@ class AjaxControllerTest extends GaletteRoutingTestCase
     }
 
     /**
+     * Telemetry is refused in one request, and sent again on purpose only
+     */
+    public function testTelemetryRefuse(): void
+    {
+        $request = $this->createRequest('telemetryRefuse', [], 'POST');
+        $this->expectLogin($this->app->handle($request));
+        $this->assertTrue($this->preferences->pref_telemetry_enabled);
+
+        $this->logSuperAdmin();
+        try {
+            $this->assertSame(
+                ['success' => true, 'message' => 'Telemetry is disabled.'],
+                $this->getJson($request)
+            );
+            $this->preferences->load();
+            $this->assertFalse($this->preferences->pref_telemetry_enabled);
+            //asked again a year later
+            $this->assertGreaterThan(
+                new \Safe\DateTime('+1 year -1 minute'),
+                new \Safe\DateTime($this->preferences->pref_telemetry_reminder)
+            );
+
+            //the server cannot be reached from tests: still refused
+            $json = $this->getJson($this->createRequest('telemetrySend', [], 'POST'));
+            $this->expectLogEntry(\Analog\Analog::WARNING, 'Unable to send telemetry data');
+            $this->assertFalse($json['success']);
+            $this->preferences->load();
+            $this->assertFalse($this->preferences->pref_telemetry_enabled);
+        } finally {
+            $this->preferences->updateTelemetryEnabled(enabled: true);
+            $this->preferences->updateTelemetryReminder(reminder: null);
+        }
+    }
+
+    /**
      * Members proposed for a contribution
      */
     public function testContributionMembers(): void

@@ -719,6 +719,8 @@ class Preferences extends GaletteTestCase
             'pref_instance_uuid',
             'pref_registration_uuid',
             'pref_telemetry_date',
+            'pref_telemetry_enabled',
+            'pref_telemetry_reminder',
             'pref_registration_date',
             'pref_adhesion_form',
             'pref_first_launch',
@@ -1602,6 +1604,69 @@ class Preferences extends GaletteTestCase
         $this->preferences->updateTelemetryDate();
         $this->assertStringStartsWith(date('Y-m-d'), $this->preferences->pref_telemetry_date);
         $this->assertSame($this->preferences->pref_telemetry_date, $this->preferences->getTelemetryDate());
+    }
+
+    /**
+     * Telemetry is sent unless it has been refused: the settings form changes nothing about it
+     */
+    public function testTelemetryPreferences(): void
+    {
+        $this->assertTrue($this->preferences->pref_telemetry_enabled);
+        $this->assertSame('', $this->preferences->pref_telemetry_reminder);
+
+        $reminder = new \Safe\DateTime('+1 year');
+        $this->assertTrue($this->preferences->updateTelemetryEnabled(enabled: false));
+        $this->assertTrue($this->preferences->updateTelemetryReminder($reminder));
+        $this->assertFalse($this->preferences->pref_telemetry_enabled);
+
+        //read from database: PostgreSQL gives a false boolean back as "f"
+        $prefs = new \Galette\Core\Preferences($this->zdb);
+        $this->assertFalse($prefs->pref_telemetry_enabled);
+        $this->assertSame($reminder->format('Y-m-d H:i:s'), $prefs->pref_telemetry_reminder);
+
+        //the form does not send them; it would not be listened to either
+        $this->logSuperAdmin();
+        $this->preferences->load();
+        foreach ([[], ['pref_telemetry_enabled' => '1', 'pref_telemetry_reminder' => '2020-01-01 00:00:00']] as $sent) {
+            $post = array_merge($this->postedDefaults(), ['pref_nom' => 'Galette']);
+            unset($post['pref_telemetry_enabled'], $post['pref_telemetry_reminder']);
+            $post = array_merge($post, $sent);
+            $this->assertTrue(
+                $this->preferences->check($post, $this->login),
+                implode(' ', $this->preferences->getErrors())
+            );
+            $this->assertTrue($this->preferences->store());
+
+            $stored = new \Galette\Core\Preferences($this->zdb);
+            $this->assertFalse($stored->pref_telemetry_enabled);
+            $this->assertSame($reminder->format('Y-m-d H:i:s'), $stored->pref_telemetry_reminder);
+        }
+
+        //turned back on
+        $this->assertTrue($prefs->updateTelemetryEnabled(enabled: true));
+        $this->assertTrue($prefs->updateTelemetryReminder(reminder: null));
+        $stored = new \Galette\Core\Preferences($this->zdb);
+        $this->assertTrue($stored->pref_telemetry_enabled);
+        $this->assertSame('', $stored->pref_telemetry_reminder);
+    }
+
+    /**
+     * An instance updated from a version that only sent telemetry when asked for sends it as well
+     */
+    public function testTelemetryOnUpdate(): void
+    {
+        $delete = $this->zdb->delete(\Galette\Core\Preferences::TABLE);
+        $delete->where->in('nom_pref', ['pref_telemetry_enabled', 'pref_telemetry_reminder']);
+        $this->zdb->execute($delete);
+
+        $prefs = new \Galette\Core\Preferences($this->zdb);
+        $this->assertTrue($prefs->pref_telemetry_enabled);
+        $this->assertSame('', $prefs->pref_telemetry_reminder);
+
+        //and the missing rows have been created
+        $this->assertTrue((new \Galette\Core\Preferences($this->zdb))->pref_telemetry_enabled);
+        $this->assertNotSame('', $this->storedValue('pref_telemetry_enabled'));
+        $this->assertSame('', $this->storedValue('pref_telemetry_reminder'));
     }
 
     /**

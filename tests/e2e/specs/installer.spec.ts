@@ -112,6 +112,7 @@ test.describe('Installer', () => {
       { update_retry: '1' },
       { update_plugins: '1' },
       { send_telemetry: '1' },
+      { refuse_telemetry: '1' },
       { stepback_btn: '1' },
       { install_permsok: '1' },
       { install_dbtype: 'mysql', install_dbhost: 'example.org', install_dbport: '3306', install_dbuser: 'u',
