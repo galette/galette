@@ -53,6 +53,15 @@ if (!is_dir($sessions_path)) {
 }
 ini_set('session.save_path', $sessions_path); //@phpstan-ignore theCodingMachineSafe.function
 
+//Telemetry is sent on its own from the first page served, and a development instance
+//must not be counted among the real ones: send it to nowhere. To try it, set
+//GALETTE_TELEMETRY_URI in the environment to the address of a telemetry server of your own.
+if (!defined('GALETTE_TELEMETRY_URI')) {
+    $telemetry_uri = rtrim((string)getenv('GALETTE_TELEMETRY_URI'), '/');
+    $telemetry_uri = $telemetry_uri !== '' ? $telemetry_uri . '/' : 'http://127.0.0.1:1/';
+    define('GALETTE_TELEMETRY_URI', $telemetry_uri); //@phpstan-ignore theCodingMachineSafe.function
+}
+
 $doc_root = realpath(__DIR__ . '/../galette/webroot'); //@phpstan-ignore theCodingMachineSafe.function
 
 // Requested path, without query string
