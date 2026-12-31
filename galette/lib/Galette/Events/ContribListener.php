@@ -144,12 +144,17 @@ class ContribListener implements ListenerSubscriber
         $member = $this->factory->make(Adherent::class);
         $member->load($member_id);
 
-        if ($member->getEmail() == '' && !$member->self_adh) {
+        //a member without email address is written to through its parents: each of them gets its own message
+        $recipients = $member->getEmailRecipients();
+        if ($recipients === [] && !$member->self_adh) {
             $this->flash->addMessage(
                 'error_detected',
                 _T("- You can't send a confirmation by email if the member hasn't got an address!")
             );
             return;
+        }
+        if ($recipients === []) {
+            $recipients = ['' => null];
         }
 
         $texts = $this->factory->make(Texts::class, ['preferences' => $this->preferences, 'routeparser' => $this->routeparser]);
@@ -162,14 +167,6 @@ class ContribListener implements ListenerSubscriber
             $text = 'donation';
         }
         $mtxt = $texts->getTexts($text, $member->language);
-
-        $mail = $this->createMail();
-        $mail->setSubject($texts->getSubject());
-        $mail->setRecipients(
-            [
-                $member->getEmail() => $member->sname
-            ]
-        );
 
         $link_card = '';
         if (str_contains($mtxt->tbody, '{LINK_MEMBERCARD}')) {
@@ -194,6 +191,29 @@ class ContribListener implements ListenerSubscriber
         }
         $texts->setContribLink($link_pdf);
 
+        foreach ($recipients as $email => $parent_id) {
+            //contact details the member does not have are the ones of the parent written to
+            $member->setContactParent($parent_id);
+            $this->sendContribEmailTo(email: (string)$email, parent_id: $parent_id, member: $member, texts: $texts);
+        }
+        $member->setContactParent(parent_id: null);
+    }
+
+    /**
+     * Send contribution email to an address
+     *
+     * @param string   $email     Email address
+     * @param ?int     $parent_id Parent the address is the one of, if any
+     * @param Adherent $member    Member
+     * @param Texts    $texts     Texts, ready but for the member
+     */
+    private function sendContribEmailTo(string $email, ?int $parent_id, Adherent $member, Texts $texts): void
+    {
+        $texts->setMember($member);
+
+        $mail = $this->createMail();
+        $mail->setSubject($texts->getSubject());
+        $mail->setRecipients([$email => $member->sname]);
         $mail->setMessage($texts->getBody());
         $sent = $mail->send();
 
@@ -205,22 +225,20 @@ class ContribListener implements ListenerSubscriber
                     //TRANS: first parameter is the use name, second his email address
                     _T('Email sent to user %1$s (%2$s)'),
                     $member->sname,
-                    $member->getEmail()
+                    $email
                 )
             );
-        } else {
-            $txt = sprintf(
-                //TRANS: first parameter is the use name, second his email address
-                _T('A problem happened while sending contribution receipt to user %1$s (%2$s)'),
-                $member->sname,
-                $member->getEmail()
-            );
-            $this->history->add($txt);
-            $this->flash->addMessage(
-                'warning_detected',
-                $txt
-            );
+            return;
         }
+
+        //TRANS: first parameter is the use name, second his email address
+        $txt = _T('A problem happened while sending contribution receipt to user %1$s (%2$s)');
+        $this->history->add(sprintf($txt, $member->sname, $email));
+        //history keeps the address; the user is not told the address of a parent that is not theirs to see
+        $this->flash->addMessage(
+            'warning_detected',
+            sprintf($txt, $member->sname, $member->getRecipientLabel($email, $parent_id))
+        );
     }
 
     /**

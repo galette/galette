@@ -101,25 +101,32 @@ class MailingQueue
         $count = 0;
         $now = date('Y-m-d H:i:s');
         try {
+            $known = [];
             foreach ($recipients as $recipient) {
-                if (trim($recipient->email) === '') {
-                    continue;
+                //a member reached through its parents has one row per address;
+                //an address gets the mailing once, whoever it is written to for
+                foreach ($recipient->getValidEmails() as $email) {
+                    $key = mb_strtolower($email);
+                    if (isset($known[$key])) {
+                        continue;
+                    }
+                    $known[$key] = true;
+                    $insert = $this->zdb->insert(self::TABLE);
+                    $insert->values(
+                        [
+                            'kind'            => self::KIND_MAILING,
+                            'mailing_id'      => $mailing_id,
+                            'recipient_id'    => $recipient->id,
+                            'recipient_email' => $email,
+                            'recipient_name'  => $recipient->name,
+                            'status'          => self::STATUS_PENDING,
+                            'attempts'        => 0,
+                            'scheduled_at'    => $now
+                        ]
+                    );
+                    $this->zdb->execute($insert);
+                    $count++;
                 }
-                $insert = $this->zdb->insert(self::TABLE);
-                $insert->values(
-                    [
-                        'kind'            => self::KIND_MAILING,
-                        'mailing_id'      => $mailing_id,
-                        'recipient_id'    => $recipient->id,
-                        'recipient_email' => $recipient->email,
-                        'recipient_name'  => $recipient->name,
-                        'status'          => self::STATUS_PENDING,
-                        'attempts'        => 0,
-                        'scheduled_at'    => $now
-                    ]
-                );
-                $this->zdb->execute($insert);
-                $count++;
             }
         } catch (Throwable $e) {
             Logs::exception($e, 'Unable to enqueue mailing #' . $mailing_id, Analog::ERROR);
@@ -156,42 +163,11 @@ class MailingQueue
                 }
                 $member = $reminder->dest;
                 $type = (int)$reminder->type;
-                //do not queue the same reminder twice while it is still pending
-                if ($this->hasPendingReminder((int)$member->id, $type)) {
-                    continue;
-                }
-
-                $insert = $this->zdb->insert(self::TABLE);
-                $insert->values(
-                    [
-                        'kind'            => self::KIND_REMINDER,
-                        'reminder_type'   => $type,
-                        'recipient_id'    => $member->id,
-                        'recipient_email' => $member->getEmail(),
-                        'recipient_name'  => $member->sname,
-                        'status'          => self::STATUS_PENDING,
-                        'attempts'        => 0,
-                        'scheduled_at'    => $now,
-                        'dedup_key'       => self::reminderKey((int)$member->id, $type)
-                    ]
-                );
-
-                try {
-                    $this->zdb->execute($insert);
-                    $count++;
-                } catch (Throwable $e) {
-                    //the unique key is what makes the check above true even
-                    //when another enqueue runs at the very same time: a
-                    //rejected insert only means somebody got there first.
-                    //Anything else is a real failure and must be reported.
-                    if (!$this->isAlreadyQueued((int)$member->id, $type)) {
-                        throw $e;
+                //a member reminded through its parents has one row per address
+                foreach ($member->getEmails() as $email) {
+                    if ($this->enqueueReminder(member: $member, type: $type, email: $email, now: $now)) {
+                        $count++;
                     }
-                    Analog::log(
-                        'Reminder of type ' . $type . ' for member #' . $member->id
-                        . ' was already queued, skipped.',
-                        Analog::INFO
-                    );
                 }
             }
         } catch (Throwable $e) {
@@ -203,6 +179,59 @@ class MailingQueue
     }
 
     /**
+     * Add a reminder for one address to the sending queue, unless it is already waiting
+     *
+     * @param Adherent $member Reminded member
+     * @param int      $type   Reminder type (Reminder::IMPENDING|LATE)
+     * @param string   $email  Address to send to
+     * @param string   $now    Scheduling date
+     *
+     * @return bool Whether the reminder has been queued
+     */
+    private function enqueueReminder(Adherent $member, int $type, string $email, string $now): bool
+    {
+        $member_id = (int)$member->id;
+        //do not queue the same reminder twice while it is still pending
+        if ($this->hasPendingReminder($member_id, $type, $email)) {
+            return false;
+        }
+
+        $insert = $this->zdb->insert(self::TABLE);
+        $insert->values(
+            [
+                'kind'            => self::KIND_REMINDER,
+                'reminder_type'   => $type,
+                'recipient_id'    => $member_id,
+                'recipient_email' => $email,
+                'recipient_name'  => $member->sname,
+                'status'          => self::STATUS_PENDING,
+                'attempts'        => 0,
+                'scheduled_at'    => $now,
+                'dedup_key'       => self::reminderKey($member_id, $type, $email)
+            ]
+        );
+
+        try {
+            $this->zdb->execute($insert);
+            return true;
+        } catch (Throwable $e) {
+            //the unique key is what makes the check above true even
+            //when another enqueue runs at the very same time: a
+            //rejected insert only means somebody got there first.
+            //Anything else is a real failure and must be reported.
+            if (!$this->isAlreadyQueued($member_id, $type, $email)) {
+                throw $e;
+            }
+            Analog::log(
+                'Reminder of type ' . $type . ' for member #' . $member_id
+                . ' was already queued, skipped.',
+                Analog::INFO
+            );
+            return false;
+        }
+    }
+
+    /**
      * Did a rejected insert only mean the reminder was already waiting?
      *
      * Asking the database again is itself a query, which may be refused in
@@ -210,13 +239,14 @@ class MailingQueue
      * up on, say). There is nothing to tell then, and the original failure is
      * the one worth reporting.
      *
-     * @param int $member_id Member id
-     * @param int $type      Reminder type (Reminder::IMPENDING|LATE)
+     * @param int    $member_id Member id
+     * @param int    $type      Reminder type (Reminder::IMPENDING|LATE)
+     * @param string $email     Address the reminder is sent to
      */
-    private function isAlreadyQueued(int $member_id, int $type): bool
+    private function isAlreadyQueued(int $member_id, int $type, string $email): bool
     {
         try {
-            return $this->hasPendingReminder($member_id, $type);
+            return $this->hasPendingReminder($member_id, $type, $email);
         } catch (Throwable) {
             // no log: the caller reports the original failure
             return false;
@@ -227,27 +257,30 @@ class MailingQueue
      * Key that a reminder holds for as long as it waits to be sent.
      *
      * The column it is stored in is unique, and null everywhere else: a member
-     * can only have one reminder of a given type in the queue at a time. The
-     * key is released once the row has left (sent, failed or dropped), so the
-     * next period can legitimately queue that very same reminder again.
+     * can only have one reminder of a given type for a given address in the
+     * queue at a time. The key is released once the row has left (sent, failed
+     * or dropped), so the next period can legitimately queue that very same
+     * reminder again.
      *
-     * @param int $member_id Member id
-     * @param int $type      Reminder type (Reminder::IMPENDING|LATE)
+     * @param int    $member_id Member id
+     * @param int    $type      Reminder type (Reminder::IMPENDING|LATE)
+     * @param string $email     Address the reminder is sent to
      */
-    private static function reminderKey(int $member_id, int $type): string
+    private static function reminderKey(int $member_id, int $type, string $email): string
     {
-        return 'reminder-' . $member_id . '-' . $type;
+        return 'reminder-' . $member_id . '-' . $type . '-' . hash('xxh128', mb_strtolower(trim($email)));
     }
 
     /**
-     * Is there already a pending reminder queued for this member and type?
+     * Is there already a pending reminder queued for this member, type and address?
      *
-     * @param int $member_id Member id
-     * @param int $type      Reminder type (Reminder::IMPENDING|LATE)
+     * @param int    $member_id Member id
+     * @param int    $type      Reminder type (Reminder::IMPENDING|LATE)
+     * @param string $email     Address the reminder is sent to
      *
      * @phpstan-impure another worker may have queued one in between
      */
-    private function hasPendingReminder(int $member_id, int $type): bool
+    private function hasPendingReminder(int $member_id, int $type, string $email): bool
     {
         $select = $this->zdb->select(self::TABLE);
         $select->columns(['c' => new Expression('COUNT(*)')]);
@@ -255,6 +288,7 @@ class MailingQueue
         $select->where->in('status', self::PENDING_STATUSES);
         $select->where->equalTo('recipient_id', $member_id);
         $select->where->equalTo('reminder_type', $type);
+        $select->where->equalTo('dedup_key', self::reminderKey($member_id, $type, $email));
 
         $row = $this->zdb->executeRow($select);
         return (int)$row->c > 0;
@@ -671,13 +705,8 @@ class MailingQueue
         //the quota has been accounted for above, do not count these twice
         $mailing->setQuotaManaged();
 
-        $unreachable_ids = array_map(
-            fn(MailingRecipient $recipient): int => $recipient->id,
-            $mailing->unreachables
-        );
-
-        //members without a usable address are not part of the message
-        $recipients = $this->getReachableRecipients($members, $unreachable_ids, $failed);
+        //rows without a usable address are not part of the message
+        $recipients = $this->getReachableRecipients($members, $failed);
 
         if (count($recipients) === 0) {
             //a message with no recipient left would only reach the sender
@@ -732,7 +761,13 @@ class MailingQueue
                 $failed++;
                 continue;
             }
-            $members[$qid] = MailingRecipient::fromMember($member);
+            $email = $this->getCurrentAddress($member, $row);
+            if ($email === null) {
+                $this->markRow($qid, self::STATUS_FAILED, 'Address is not used for this member anymore');
+                $failed++;
+                continue;
+            }
+            $members[$qid] = MailingRecipient::forAddress($member, $email);
         }
         return $members;
     }
@@ -740,17 +775,16 @@ class MailingQueue
     /**
      * Get recipients with a usable address; the others are marked as failed
      *
-     * @param array<int, MailingRecipient> $members         Recipients, per queue row id
-     * @param array<int>                   $unreachable_ids Identifiers of members without a usable address
-     * @param int                          $failed          Failed rows count
+     * @param array<int, MailingRecipient> $members Recipients, per queue row id; each one has the address of its row
+     * @param int                          $failed  Failed rows count
      *
      * @return array<int, MailingRecipient> Recipients, per queue row id
      */
-    private function getReachableRecipients(array $members, array $unreachable_ids, int &$failed): array
+    private function getReachableRecipients(array $members, int &$failed): array
     {
         $recipients = [];
         foreach ($members as $qid => $member) {
-            if (in_array($member->id, $unreachable_ids, strict: true)) {
+            if (!$member->isReachable()) {
                 //no usable email address, do not retry
                 $this->markRow($qid, self::STATUS_FAILED, 'No valid email address');
                 $failed++;
@@ -820,6 +854,14 @@ class MailingQueue
                 //the quota has been accounted for above, do not count these twice
                 $reminder->setQuotaManaged();
 
+                $email = $this->getCurrentAddress($member, $row);
+                if ($email === null) {
+                    $this->markRow($qid, self::STATUS_FAILED, 'Address is not used for this member anymore');
+                    $failed++;
+                    continue;
+                }
+                $reminder->setOnlyEmail($email);
+
                 if ($reminder->send($texts, $this->history)) {
                     $this->markRow($qid, self::STATUS_SENT, error: null);
                     $sent++;
@@ -838,10 +880,71 @@ class MailingQueue
     }
 
     /**
+     * Get the address a queued message has to be sent to, as the member stands now
+     *
+     * The address of a row is kept as long as it is still one of the member, or of
+     * its parents. A member that has changed its only address since is written to
+     * the new one, unless another row of the same sending is already for it: the
+     * row of a parent that has been detached is not sent to the one that remains.
+     * There is no telling which address replaces which otherwise.
+     *
+     * @param Adherent                   $member Recipient
+     * @param ArrayObject<string, mixed> $row    Queue row
+     *
+     * @return ?string Empty when the member cannot be written to at all, null when this very message cannot be sent anymore
+     */
+    private function getCurrentAddress(Adherent $member, ArrayObject $row): ?string
+    {
+        $email = mb_strtolower(trim((string)$row->recipient_email));
+        $emails = $member->getEmails();
+        if ($emails === []) {
+            return '';
+        }
+        foreach ($emails as $current) {
+            if (mb_strtolower($current) === $email) {
+                return $current;
+            }
+        }
+        if (count($emails) > 1 || $this->hasSiblingRowFor($row, $emails[0])) {
+            return null;
+        }
+        return $emails[0];
+    }
+
+    /**
+     * Is there another row for the same recipient and the same sending, for an address?
+     *
+     * @param ArrayObject<string, mixed> $row   Queue row
+     * @param string                     $email Email address
+     */
+    private function hasSiblingRowFor(ArrayObject $row, string $email): bool
+    {
+        $select = $this->zdb->select(self::TABLE);
+        $select->columns(['recipient_email']);
+        $select->where->equalTo('kind', (int)$row->kind);
+        $select->where->equalTo('recipient_id', (int)$row->recipient_id);
+        $select->where->notEqualTo(self::PK, (int)$row->mailing_queue_id);
+        if ($row->mailing_id !== null) {
+            $select->where->equalTo('mailing_id', (int)$row->mailing_id);
+        } else {
+            //reminders of a member are queued together
+            $select->where->equalTo('reminder_type', (int)$row->reminder_type);
+            $select->where->equalTo('scheduled_at', $row->scheduled_at);
+        }
+
+        foreach ($this->zdb->execute($select) as $sibling) {
+            if (mb_strtolower(trim((string)$sibling->recipient_email)) === mb_strtolower($email)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * Has this very reminder already been delivered since it was queued?
      *
      * The unique dedup key already keeps a member from having the same
-     * reminder waiting twice (see reminderKey). This is the last line of
+     * reminder waiting twice for an address (see reminderKey). This is the last line of
      * defence, on the very edge of delivery: a row queued before that key
      * existed, or one a hand-written query brought back, must still not turn
      * into a second message.
@@ -855,6 +958,7 @@ class MailingQueue
         $select->where->equalTo('kind', self::KIND_REMINDER);
         $select->where->equalTo('status', self::STATUS_SENT);
         $select->where->equalTo('recipient_id', (int)$row->recipient_id);
+        $select->where->equalTo('recipient_email', (string)$row->recipient_email);
         $select->where->equalTo('reminder_type', (int)$row->reminder_type);
         $select->where->notEqualTo(self::PK, (int)$row->mailing_queue_id);
         $select->where->greaterThanOrEqualTo('sent_at', $row->scheduled_at);

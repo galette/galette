@@ -191,12 +191,18 @@ class MemberListener implements ListenerSubscriber
             return;
         }
 
-        if ($member->getEmail() == '' && !$member->self_adh) {
+        //a member without email address is written to through its parents: each of them gets its own message.
+        //A new account comes with a link to set its password: only for parents that can change the member
+        $recipients = $member->getEmailRecipients(editors: $new);
+        if ($recipients === [] && !$member->self_adh) {
             $this->flash->addMessage(
                 'error_detected',
                 _T("- You can't send a confirmation by email if the member hasn't got an address!")
             );
             return;
+        }
+        if ($recipients === []) {
+            $recipients = ['' => null];
         }
 
         // Get email text in database
@@ -231,40 +237,53 @@ class MemberListener implements ListenerSubscriber
             $mlang
         );
 
+        foreach ($recipients as $email => $parent_id) {
+            //contact details the member does not have are the ones of the parent written to
+            $member->setContactParent($parent_id);
+            $this->sendMemberEmailTo(email: (string)$email, parent_id: $parent_id, member: $member, texts: $texts, new: $new);
+        }
+        $member->setContactParent(parent_id: null);
+    }
+
+    /**
+     * Send account email to an address
+     *
+     * @param string   $email     Email address
+     * @param ?int     $parent_id Parent the address is the one of, if any
+     * @param Adherent $member    Member
+     * @param Texts    $texts     Texts, ready but for the member
+     * @param bool     $new       New member or editing existing one
+     */
+    private function sendMemberEmailTo(string $email, ?int $parent_id, Adherent $member, Texts $texts, bool $new): void
+    {
+        //history keeps the address; the user is not told the address of a parent that is not theirs to see
+        $shown = $member->getRecipientLabel($email, $parent_id);
+
+        $texts->setMember($member);
+
         $mail = $this->createMail();
         $mail->setSubject($texts->getSubject());
-        $mail->setRecipients(
-            [
-                $member->getEmail() => $member->sname
-            ]
-        );
+        $mail->setRecipients([$email => $member->sname]);
         $mail->setMessage($texts->getBody());
         $sent = $mail->send();
 
         if ($sent == GaletteMail::MAIL_SENT) {
-            $msg = str_replace(
-                '%s',
-                $member->sname . ' (' . $member->getEmail() . ')',
-                ($new)
-                ? _T("New account email sent to '%s'.") : _T("Account modification email sent to '%s'.")
-            );
-            $this->history->add($msg);
+            $msg = ($new)
+                ? _T("New account email sent to '%s'.") : _T("Account modification email sent to '%s'.");
+            $this->history->add(str_replace('%s', $member->sname . ' (' . $email . ')', $msg));
             $this->flash->addMessage(
                 'success_detected',
-                $msg
+                str_replace('%s', $member->sname . ' (' . $shown . ')', $msg)
             );
-        } else {
-            $str = str_replace(
-                '%s',
-                $member->sname . ' (' . $member->getEmail() . ')',
-                _T("A problem happened while sending account email to '%s'")
-            );
-            $this->history->add($str);
-            $this->flash->addMessage(
-                'warning_detected',
-                $str
-            );
+            return;
         }
+
+        $str = _T("A problem happened while sending account email to '%s'");
+        $this->history->add(str_replace('%s', $member->sname . ' (' . $email . ')', $str));
+        $this->flash->addMessage(
+            'warning_detected',
+            str_replace('%s', $member->sname . ' (' . $shown . ')', $str)
+        );
     }
 
     /**

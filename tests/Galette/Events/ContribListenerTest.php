@@ -498,4 +498,34 @@ class ContribListenerTest extends GaletteTestCase
         $contrib->setSendmail();
         return $contrib;
     }
+
+    /**
+     * Each parent of a member without email address gets the receipt, in its own message
+     */
+    public function testContributionReceiptToParents(): void
+    {
+        $this->logSuperAdmin();
+        $cid = self::notNull($this->createChildOfBoth(first_readonly: true)->id);
+        $first = $this->getMemberOne();
+        $second = $this->getMemberTwo();
+        $this->loadAdherent($cid);
+        $child = $this->adh;
+        $contrib = $this->createContrib($this->getContribData());
+        $this->login->logout();
+        $listener = $this->getListener();
+
+        $contrib->setSendmail();
+        $listener->contributionAdded($contrib);
+
+        $sent = $listener->getSentMessages();
+        $this->assertCount(2, $sent);
+        $this->assertSame([$first->email], $sent[0]['recipients']);
+        $this->assertSame([$second->email], $sent[1]['recipients']);
+        $this->assertStringContainsString('Your contribution', $sent[1]['subject']);
+
+        $this->assertSame([], $this->getFlashMessages());
+        $actions = $this->getHistoryActions();
+        $this->assertContains('Email sent to user ' . $child->sname . ' (' . $first->email . ')', $actions);
+        $this->assertContains('Email sent to user ' . $child->sname . ' (' . $second->email . ')', $actions);
+    }
 }

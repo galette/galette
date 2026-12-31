@@ -516,7 +516,7 @@ class MailingHistory extends History
         $_recipients = [];
         if ($this->recipients != null) {
             foreach ($this->recipients as $_r) {
-                $_recipients[$_r->id] = $_r->name . ' <' . $_r->email . '>';
+                $_recipients[$_r->id] = $_r->name . ' <' . implode(', ', $_r->getValidEmails()) . '>';
             }
         }
 

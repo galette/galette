@@ -74,4 +74,40 @@ class PdfMembersLabels extends GaletteTestCase
         $pdf->drawLabels([$this->adh]);
         $this->assertSame(1, $pdf->getNumPages());
     }
+
+    /**
+     * Test a member without address gets one label per address of its parents
+     */
+    public function testLabelsOfParents(): void
+    {
+        $this->logSuperAdmin();
+        $cid = self::notNull($this->createChildOfBoth()->id);
+        $child = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $cid]);
+
+        $pdf = $this->container->make(\Galette\IO\PdfMembersLabels::class);
+        $this->assertSame(
+            [
+                [
+                    'name' => 'DOE Johny',
+                    'address_0' => '66, boulevard De Oliveira',
+                    'town' => '39 069 Martel',
+                    'country' => 'Antarctique'
+                ],
+                [
+                    'name' => 'DOE Johny',
+                    'address_0' => '2, boulevard Legros',
+                    'town' => '63077 Reynaudnec',
+                    'country' => ''
+                ]
+            ],
+            $pdf->getLabels($child)
+        );
+
+        //a single label, with the address of the member, as soon as it has one
+        $this->assertCount(1, $pdf->getLabels($this->getMemberOne()));
+        $this->assertSame($pdf->getLabelLines($this->adh), $pdf->getLabels($this->adh)[0]);
+
+        $pdf->drawLabels([$child, $this->adh]);
+        $this->assertSame(1, $pdf->getNumPages());
+    }
 }

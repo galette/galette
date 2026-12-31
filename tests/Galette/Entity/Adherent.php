@@ -1407,6 +1407,7 @@ class Adherent extends GaletteTestCase
                 'cp_adh',
                 'ville_adh',
                 'region_adh',
+                'pays_adh',
                 'email_adh'
             ],
             $this->adh->getParentFields()
@@ -1649,6 +1650,109 @@ class Adherent extends GaletteTestCase
         $this->assertSame('2020-01-01', $load()->modification_date);
         $check(['parents_rights' => [$one => '1']]);
         $this->assertSame(date('Y-m-d'), $load()->modification_date);
+    }
+
+    /**
+     * Test contact details a member without any takes from its parents
+     */
+    public function testParentsContactDetails(): void
+    {
+        $this->logSuperAdmin();
+        $cid = self::notNull($this->createChildOfBoth(first_readonly: true)->id);
+        $first = $this->getMemberOne();
+        $second = $this->getMemberTwo();
+        $one = self::notNull($first->id);
+        $two = self::notNull($second->id);
+        $load = fn(): \Galette\Entity\Adherent => $this->container->make(\Galette\Entity\Adherent::class, ['args' => $cid]);
+        $first_address = [
+            'address' => $first->address,
+            'zipcode' => $first->zipcode,
+            'town'    => $first->town,
+            'region'  => $first->region,
+            'country' => $first->country
+        ];
+        $second_address = [
+            'address' => $second->address,
+            'zipcode' => $second->zipcode,
+            'town'    => $second->town,
+            'region'  => '',
+            'country' => ''
+        ];
+        $this->assertContains('pays_adh', $load()->getParentFields());
+
+        //every parent is written to; only the ones that can change the member when it gives access to its account
+        $child = $load();
+        $this->assertSame([$first->email => $one, $second->email => $two], $child->getEmailRecipients());
+        $this->assertSame([$second->email => $two], $child->getEmailRecipients(editors: true));
+        $this->assertSame([$first->email, $second->email], $child->getEmails());
+        $this->assertSame([$second->email], $child->getEmails(editors: true));
+        $this->assertSame([$first_address, $second_address], $child->getPostalAddresses());
+
+        //where a single value is needed, the parent attached first gives it
+        $this->assertSame($first->email, $child->getEmail());
+        $this->assertSame($one, $child->getEmailParent()?->id);
+        $this->assertSame($first->address, $child->getAddress());
+        $this->assertSame($first->country, $child->getCountry());
+
+        //unless a message is written to another one: a parent never gets the address of another
+        $child->setContactParent($two);
+        $this->assertSame($second->email, $child->getEmail());
+        $this->assertSame($second->address, $child->getAddress());
+        $this->assertSame($second->zipcode, $child->getZipcode());
+        $this->assertSame($second->town, $child->getTown());
+        $this->assertSame('', $child->getRegion());
+        $this->assertSame('', $child->getCountry());
+        $this->assertSame([$second_address], $child->getPostalAddresses());
+        $child->setContactParent(parent_id: null);
+        $this->assertSame($first->email, $child->getEmail());
+        //those who manage the member are told the address of each recipient
+        $this->assertSame($first->email, $child->getRecipientLabel((string)$first->email, $one));
+        $this->assertSame($second->email, $child->getRecipientLabel((string)$second->email, $two));
+
+        //a parent only sees its own contact details through its child
+        $this->login->logOut();
+        $mdata = $this->dataAdherentTwo();
+        $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
+        $child = $load();
+        $this->assertSame($second->email, $child->getEmail());
+        $this->assertSame($two, $child->getEmailParent()?->id);
+        $this->assertSame($second->address, $child->getAddress());
+        $this->assertSame([$second_address], $child->getPostalAddresses());
+        //messages are still for every parent
+        $this->assertSame([$first->email, $second->email], $child->getEmails());
+        //the other parent is named, its address is not given
+        $this->assertSame($first->sname, $child->getRecipientLabel((string)$first->email, $one));
+        $this->assertSame($second->email, $child->getRecipientLabel((string)$second->email, $two));
+        $child->setContactParent($one);
+        $this->assertSame($first->sname, $child->getRecipientLabel((string)$first->email, $one));
+        $child->setContactParent(parent_id: null);
+        $this->login->logOut();
+        $this->logSuperAdmin();
+
+        //a parent without address gives none, and does not get the one of the other
+        $update = $this->zdb->update(\Galette\Entity\Adherent::TABLE);
+        $update->set(['adresse_adh' => '', 'email_adh' => ''])->where([\Galette\Entity\Adherent::PK => $two]);
+        $this->zdb->execute($update);
+        $child = $load();
+        $this->assertSame([$first->email => $one], $child->getEmailRecipients());
+        $this->assertSame([], $child->getEmailRecipients(editors: true));
+        $this->assertSame([$first_address], $child->getPostalAddresses());
+        $child->setContactParent($two);
+        $this->assertSame('', $child->getEmail());
+        $this->assertSame('', $child->getAddress());
+        $this->assertSame([], $child->getPostalAddresses());
+
+        //a member that has its own contact details does not take any
+        $update = $this->zdb->update(\Galette\Entity\Adherent::TABLE);
+        $update->set(['adresse_adh' => '1, own street', 'email_adh' => 'johny' . $this->seed . '@example.com'])
+            ->where([\Galette\Entity\Adherent::PK => $cid]);
+        $this->zdb->execute($update);
+        $child = $load();
+        $this->assertSame(['johny' . $this->seed . '@example.com' => null], $child->getEmailRecipients(editors: true));
+        $this->assertSame(['johny' . $this->seed . '@example.com'], $child->getEmails());
+        $this->assertCount(1, $child->getPostalAddresses());
+        $this->assertSame('1, own street', $child->getPostalAddresses()[0]['address']);
+        $this->assertNull($child->getEmailParent());
     }
 
     /**
