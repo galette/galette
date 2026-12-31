@@ -191,6 +191,10 @@ class TwoFactorController extends AbstractController
             return $this->refuseInDemo($response);
         }
 
+        if ($this->login->isImpersonated()) {
+            return $this->refuseImpersonated($response);
+        }
+
         $secret = $tfa->storeFor($this->login);
 
         if ($secret->isEnabled()) {
@@ -249,6 +253,10 @@ class TwoFactorController extends AbstractController
     {
         if (Galette::isDemo()) {
             return $this->refuseInDemo($response);
+        }
+
+        if ($this->login->isImpersonated()) {
+            return $this->refuseImpersonated($response);
         }
 
         $secret = $tfa->storeFor($this->login);
@@ -478,6 +486,21 @@ class TwoFactorController extends AbstractController
         return $response
             ->withStatus(301)
             ->withHeader('Location', $this->routeparser->urlFor('member', ['id' => (string)$id]));
+    }
+
+    /**
+     * Refuse to enrol while impersonating: the member's account would be bound
+     * to the device of the super administrator
+     *
+     * @param Response $response Response
+     */
+    private function refuseImpersonated(Response $response): Response
+    {
+        $this->flash->addMessage(
+            'error_detected',
+            _T("Two-factor authentication cannot be enabled on behalf of someone else.")
+        );
+        return $this->redirectTo($response, 'two-factor-manage');
     }
 
     /**

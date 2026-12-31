@@ -82,7 +82,7 @@
         {% endif %}
         {% if callstatic('\\Galette\\Core\\Galette', 'isDemo') %}
                 <p><strong>{{ _T("Not available on the demonstration") }}</strong></p>
-        {% else %}
+        {% elseif not login.isImpersonated() %}
                 <a href="{{ url_for('two-factor-enrol') }}" class="ui labeled icon primary button">
                     <i class="mobile alternate icon" aria-hidden="true"></i>
                     {{ _T("Enable two-factor authentication") }}
