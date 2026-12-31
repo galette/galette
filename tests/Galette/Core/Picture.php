@@ -257,20 +257,22 @@ class Picture extends GaletteTestCase
     /**
      * Store a picture
      *
-     * @param ExposedPicture $picture Picture
-     * @param string         $source  File path
+     * @param ExposedPicture         $picture  Picture
+     * @param string                 $source   File path
+     * @param ?array<string, string> $cropping Cropping properties
      *
      * @return string Stored file path
      */
-    private function store(ExposedPicture $picture, string $source): string
+    private function store(ExposedPicture $picture, string $source, ?array $cropping = null): string
     {
         $name = 'photo.' . pathinfo($source, PATHINFO_EXTENSION);
-        $this->assertTrue($picture->storeFile(new \Slim\Psr7\UploadedFile(
+        $file = new \Slim\Psr7\UploadedFile(
             fileNameOrStream: $source,
             name: $name,
             size: filesize($source),
             error: UPLOAD_ERR_OK
-        )));
+        );
+        $this->assertTrue($picture->storeFile($file, $cropping));
         return $this->tmp_dir . '999999.' . pathinfo($source, PATHINFO_EXTENSION);
     }
 
@@ -339,6 +341,87 @@ class Picture extends GaletteTestCase
             unset($colors['alpha']);
             $this->assertSame($expected, array_search(max($colors), $colors, strict: true));
         }
+    }
+
+    /**
+     * Cropping provider
+     *
+     * @return iterable<string, array{string, string, int, int}>
+     */
+    public static function croppingProvider(): iterable
+    {
+        foreach (['portrait_ratio', 'landscape_ratio', 'square_ratio'] as $ratio) {
+            foreach (['center', 'top', 'bottom'] as $focus) {
+                yield $ratio . ', ' . $focus => [$ratio, $focus, 300, 600];
+            }
+            foreach (['center', 'left', 'right'] as $focus) {
+                yield $ratio . ', wide, ' . $focus => [$ratio, $focus, 600, 300];
+            }
+        }
+    }
+
+    /**
+     * Test the same part of a picture is kept, whatever its orientation
+     *
+     * @param string $ratio  Cropping ratio
+     * @param string $focus  Cropping focus
+     * @param int    $width  Displayed width
+     * @param int    $height Displayed height
+     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('croppingProvider')]
+    public function testCroppingWithOrientation(string $ratio, string $focus, int $width, int $height): void
+    {
+        if (!function_exists('exif_read_data')) {
+            $this->markTestSkipped('EXIF extension is missing');
+        }
+
+        $picture = $this->getStorablePicture();
+        $cropping = ['ratio' => $ratio, 'focus' => $focus];
+        $expected = null;
+        for ($orientation = 1; $orientation <= 8; ++$orientation) {
+            $stored = $this->store($picture, $this->getJpegWithExif($orientation, $width, $height), $cropping);
+            $image = imagecreatefromjpeg($stored);
+            //upright picture is the reference
+            $expected ??= $image;
+            $size = [imagesx($expected), imagesy($expected)];
+            $this->assertSame($size, [imagesx($image), imagesy($image)], 'Orientation ' . $orientation);
+
+            for ($x = 5; $x < $size[0]; $x += 10) {
+                for ($y = 5; $y < $size[1]; $y += 10) {
+                    $wanted = imagecolorsforindex($expected, imagecolorat($expected, $x, $y));
+                    $actual = imagecolorsforindex($image, imagecolorat($image, $x, $y));
+                    foreach ($wanted as $channel => $value) {
+                        $this->assertEqualsWithDelta(
+                            $value,
+                            $actual[$channel],
+                            40,
+                            sprintf('Orientation %d, %s at %d,%d', $orientation, $channel, $x, $y)
+                        );
+                    }
+                }
+            }
+        }
+        $this->expectLogEntry(\Analog\Analog::ERROR, 'Unable to remove picture database entry for 999999');
+    }
+
+    /**
+     * Test a thumbnail has the proportions of its source: plugins rely on them
+     */
+    public function testThumbnailIsNotTurned(): void
+    {
+        $source = $this->getJpegWithExif(6, 48, 64);
+        $thumb = $this->tmp_dir . 'thumb.jpg';
+        $picture = $this->getStorablePicture();
+        $this->assertTrue($picture->publicResizeImage(
+            source: $source,
+            ext: 'jpg',
+            dest: $thumb,
+            max_width: 32,
+            max_height: 32
+        ));
+        [$width, $height] = getimagesize($thumb);
+        unlink($source);
+        $this->assertSame([32, 24], [$width, $height]);
     }
 
     /**
