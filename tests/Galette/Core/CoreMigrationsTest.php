@@ -466,7 +466,7 @@ class CoreMigrationsTest extends BaseGaletteTestCase
         $this->zdb->dbal->executeStatement('DROP TABLE ' . PREFIX_DB . Migrator::TABLE);
         try {
             $this->migrations->prepare('1.300');
-            $this->assertCount(8, $this->migrations->getMissing());
+            $this->assertCount(9, $this->migrations->getMissing());
             $this->assertSame(CoreMigrations::STARTED_VERSION, $this->zdb->getDbVersion());
         } finally {
             $this->getInstall()->updateDbVersion($this->zdb, GALETTE_DB_VERSION);

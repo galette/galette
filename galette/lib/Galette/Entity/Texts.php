@@ -16,6 +16,7 @@ use DI\Attribute\Inject;
 use Safe\DateTime;
 use Galette\Core\Db;
 use Galette\Core\EmailCheck;
+use Galette\Core\ParentInvitations;
 use Galette\Core\I18n;
 use Galette\Core\Login;
 use Galette\Features\Replacements;
@@ -157,6 +158,21 @@ class Texts
                 'pattern'   => '/{CODE_VALIDITY}/',
                 'onlyfor'   => ['emailcheck', 'emailsubscribe']
             ],
+            'inviter_name'  => [
+                'title'     => _T('Name of the parent who invites'),
+                'pattern'   => '/{INVITER_NAME}/',
+                'onlyfor'   => ['parentinvite']
+            ],
+            'child_name'    => [
+                'title'     => _T('Name of the child'),
+                'pattern'   => '/{CHILD_NAME}/',
+                'onlyfor'   => ['parentinvite']
+            ],
+            'invitation_validity' => [
+                'title'     => _T('Invitation validity'),
+                'pattern'   => '/{INVITATION_VALIDITY}/',
+                'onlyfor'   => ['parentinvite']
+            ],
         ];
 
         //clean based on current ref and onlyfor
@@ -182,7 +198,10 @@ class Texts
             'link_contribpdf'   => null,
             'change_pass_uri'   => null,
             'email_code'        => null,
-            'code_validity'     => null
+            'code_validity'     => null,
+            'inviter_name'      => null,
+            'child_name'        => null,
+            'invitation_validity' => null
         ]);
         return $this;
     }
@@ -231,6 +250,23 @@ class Texts
         $this->setReplacements([
             'email_code'    => $code,
             'code_validity' => htmlspecialchars($validity->format(_T("Y-m-d H:i:s")))
+        ]);
+        return $this;
+    }
+
+    /**
+     * Set who invites a member to become a parent, and of whom
+     *
+     * @param string $inviter Name of the parent who invites
+     * @param string $child   Name of the child
+     */
+    public function setParentInvitation(string $inviter, string $child): self
+    {
+        $validity = new DateTime(ParentInvitations::getExpirationDate());
+        $this->setReplacements([
+            'inviter_name'        => $inviter,
+            'child_name'          => $child,
+            'invitation_validity' => htmlspecialchars($validity->format(_T("Y-m-d")))
         ]);
         return $this;
     }

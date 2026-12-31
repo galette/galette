@@ -63,6 +63,15 @@
         {% set rights = member.getParentsRights() %}
         {% set tells_rights = member.isManagedBy(login) %}
 <div class="item" id="member_parents">
+        {# a parent who can change the member may invite another one, see pages/family.html.twig #}
+        {% if (rights[login.id] ?? false) and can('member:invite-parent') %}
+    <div class="right floated content">
+        <a href="{{ url_for('myFamily') }}?child={{ member.id }}#family_invite" class="ui mini basic icon button tooltip" title="{{ _T("Invite another parent") }}">
+            <i class="user plus icon" aria-hidden="true"></i>
+            <span class="visually-hidden">{{ _T("Invite another parent") }}</span>
+        </a>
+    </div>
+        {% endif %}
     <div class="content">
         <span class="header">{{ _T("Parents") }}</span>
         <div class="description">

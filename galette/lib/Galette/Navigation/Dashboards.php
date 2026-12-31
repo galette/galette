@@ -13,6 +13,7 @@ namespace Galette\Navigation;
 use Galette\Access\AccessControl;
 use Galette\Core\Db;
 use Galette\Core\Login;
+use Galette\Core\ParentInvitations;
 use Galette\Core\Plugins;
 use Galette\Core\Preferences;
 use Galette\Repository\Documents;
@@ -74,6 +75,15 @@ class Dashboards
                     image: 'icons/transactions.svg'
                 )
             ];
+
+            if ((new ParentInvitations($this->zdb))->concerns((int)$this->login->id)) {
+                $dashboards[] = new MenuEntry(
+                    label: _T("My family"),
+                    route: new RouteTarget('myFamily'),
+                    title: _T("View my children, and invitations between parents"),
+                    image: 'icons/users.svg'
+                );
+            }
 
             if ($this->preferences->pref_maps_enabled) {
                 $dashboards[] = new MenuEntry(

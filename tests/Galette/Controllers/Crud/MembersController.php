@@ -3317,7 +3317,12 @@ class MembersController extends GaletteRoutingTestCase
         );
         $new_adh_id = (int)str_replace($start_header, '', $headers['Location'][0]);
         $this->expectNoLogEntry();
-        $this->expectFlashData(['success_detected' => ['New member has been successfully added.']]);
+        $this->expectFlashData([
+            'success_detected' => [
+                'New member has been successfully added.',
+                'You can invite another parent of this child from "My family".'
+            ]
+        ]);
 
         $member = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $new_adh_id]);
         $this->assertSame([$member_one->id], $member->getParentIds());
@@ -3368,7 +3373,12 @@ class MembersController extends GaletteRoutingTestCase
         );
         $new_adh_id = (int)str_replace($start_header, '', $headers['Location'][0]);
         $this->expectNoLogEntry();
-        $this->expectFlashData(['success_detected' => ['New member has been successfully added.']]);
+        $this->expectFlashData([
+            'success_detected' => [
+                'New member has been successfully added.',
+                'You can invite another parent of this child from "My family".'
+            ]
+        ]);
 
         $member = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $new_adh_id]);
         $this->assertSame([$member_two->id], $member->getParentIds());
@@ -3392,7 +3402,12 @@ class MembersController extends GaletteRoutingTestCase
 
         $this->assertSame(['Location' => [$this->routeparser->urlFor('addMemberChild')]], $test_response->getHeaders());
         $this->expectNoLogEntry();
-        $this->expectFlashData(['success_detected' => ['New member has been successfully added.']]);
+        $this->expectFlashData([
+            'success_detected' => [
+                'New member has been successfully added.',
+                'You can invite another parent of this child from "My family".'
+            ]
+        ]);
     }
 
     /**

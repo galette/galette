@@ -2490,7 +2490,11 @@ class MembersController extends CrudController
         }
 
         if (!$this->isSelfMembership()) {
-            return [_T("New member has been successfully added.")];
+            $successes = [_T("New member has been successfully added.")];
+            if ($this->isAddChild() && $this->accessControl->can('member:invite-parent')) {
+                $successes[] = _T('You can invite another parent of this child from "My family".');
+            }
+            return $successes;
         }
 
         $successes = [_T("Your account has been created!")];

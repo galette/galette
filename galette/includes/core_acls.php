@@ -101,6 +101,12 @@ $core_acls = [
     'doEmailCheck'                      => 'member',
     'sendEmailCheck'                    => 'member',
     'cancelEmailCheck'                  => 'member',
+    //members look at their own family, and answer invitations sent to them; checked in controller
+    'myFamily'                          => 'member',
+    'inviteParent'                      => 'member',
+    'acceptParentInvitation'            => 'member',
+    'refuseParentInvitation'            => 'member',
+    'cancelParentInvitation'            => 'member',
     'sysinfos'                          => 'system:info',
     'charts'                            => 'system:info',
     'plugins'                           => 'plugin:manage',

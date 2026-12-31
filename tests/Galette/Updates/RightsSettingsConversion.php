@@ -82,7 +82,7 @@ class RightsSettingsConversion extends GaletteTestCase
 
         $this->migrate(Version202612281010::class);
 
-        $this->assertSame(['member:create-child'], $this->getRolePermissions(Roles::MEMBER));
+        $this->assertSame(['member:create-child', 'member:invite-parent'], $this->getRolePermissions(Roles::MEMBER));
         //exports were disabled, editing members enabled; other settings were missing, defaults apply
         $this->assertSame(['group:read', 'member:edit', 'member:read'], $this->getRolePermissions(Roles::MANAGER));
 
@@ -92,6 +92,6 @@ class RightsSettingsConversion extends GaletteTestCase
 
         //interrupted before it was recorded: settings are gone, roles do not go back to default rights
         $this->migrate(Version202612281010::class);
-        $this->assertSame(['member:create-child'], $this->getRolePermissions(Roles::MEMBER));
+        $this->assertSame(['member:create-child', 'member:invite-parent'], $this->getRolePermissions(Roles::MEMBER));
     }
 }

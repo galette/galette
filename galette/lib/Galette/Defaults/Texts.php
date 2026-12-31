@@ -251,6 +251,22 @@ final class Texts
             ],
 
             [
+                'tref'      => 'parentinvite',
+                'tsubject'  => _T('[{ASSO_NAME}] {INVITER_NAME} invites you to follow a member card'),
+                //TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent
+                'tbody'     => _T(
+                    "Hello,\n\n"
+                    . "{INVITER_NAME} invites you to become a parent of {CHILD_NAME} on {ASSO_NAME}.\n\n"
+                    . "Log in, then open \"My family\" to accept or refuse this invitation:\n"
+                    . "{LOGIN_URI}\n\n"
+                    . "Without an answer, it will expire on {INVITATION_VALIDITY}.\n\n"
+                    . "(this email was sent automatically)"
+                ),
+                'tlang'     => 'en_US',
+                'tcomment'  => _T('Invitation to become a parent of a member')
+            ],
+
+            [
                 'tref'      => 'emailsubscribe',
                 'tsubject'  => _T('[{ASSO_NAME}] Confirm your email address'),
                 //TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent

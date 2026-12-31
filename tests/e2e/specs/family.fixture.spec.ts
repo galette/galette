@@ -22,6 +22,8 @@ const TWO_PARENTS = { filter: 'SOLO', name: 'SOLO Jacen', parents: ['SOLO Han', 
 const CHILD = { filter: 'SKELLINGTON', name: 'SKELLINGTON Zéro' };
 const PARENT = 'SKELLINGTON Jack';
 const ADDED = { search: 'KENOBI', name: 'KENOBI Obi-Wan' };
+//the address of han.solo, who gets nothing: sending emails is disabled in fixtures
+const INVITED = 'han.solo@faucon-millenium.net';
 
 type Kind = 'parents' | 'children';
 const DROPDOWNS: Record<Kind, string> = { parents: 'parent_add', children: 'child_add' };
@@ -310,6 +312,34 @@ test.describe.serial('Family', () => {
     await expect(page.locator('.family-manage-btn')).toHaveCount(0);
     await expect(page.locator('input[name="parents[]"]')).toHaveCount(0);
     await expect(page.locator('#member_parents a', { hasText: 'SKYWALKER Luke' })).toBeVisible();
+  });
+
+  test('Family - A parent invites another member, who refuses', async ({ loggedInAs }) => {
+    //luke.skywalker, parent of Ben, invites han.solo; nothing is left once it is refused
+    let page = await loggedInAs('member');
+    await page.goto('/member/me');
+    await page.locator('#member_children a').first().click();
+    await page.locator('#member_parents a.button').click();
+    await expect(page).toHaveURL(/\/family\?child=\d+#family_invite$/);
+    await page.locator('#invite_email').fill(INVITED);
+    await page.locator('#family_invite button[type="submit"]').click();
+    await expect(page.locator('#family_sent tbody tr', { hasText: INVITED })).toHaveCount(1);
+
+    const results = await axeBuilder(page).include('#family_children').include('#family_invite').include('#family_sent').analyze();
+    expect(results.violations, formatViolations(results.violations)).toEqual([]);
+
+    page = await loggedInAs('readOnlyParent');
+    await page.goto('/family');
+    const invitation = page.locator('.family-invitation');
+    await expect(invitation).toHaveCount(1);
+    await invitation.locator('button[formaction]').click();
+    await expect(page.locator('.family-invitation')).toHaveCount(0);
+    await expect(page.locator('#family_children tbody tr')).toHaveCount(1);
+
+    page = await loggedInAs('member');
+    await page.goto('/family');
+    await expect(page.locator('#family_children')).toBeVisible();
+    await expect(page.locator('#family_sent tbody tr', { hasText: INVITED })).toHaveCount(0);
   });
 
   test('Family - Accessibility', async ({ loggedInPage: page }) => {

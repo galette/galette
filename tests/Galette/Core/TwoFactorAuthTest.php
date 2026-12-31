@@ -415,6 +415,7 @@ class TwoFactorAuthTest extends GaletteTestCase
     private function myAccountRoutes(): array
     {
         $menus = (new \Galette\Navigation\MainMenu(
+            invitations: new \Galette\Core\ParentInvitations($this->zdb),
             login: $this->login,
             preferences: $this->preferences,
             plugins: $this->plugins,
