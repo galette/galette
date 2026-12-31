@@ -21,6 +21,8 @@ export class RowActionsHelper {
    * @returns Locator for the opened menu
    */
   static async open(row: Locator): Promise<Locator> {
+    // the row may be displayed before scripts are run: the click would be lost
+    await row.page().waitForLoadState('load');
     await row.locator('.row-actions').click();
     const menu = row.page().locator('.row-actions-menu.visible');
     await menu.waitFor({ state: 'visible' });
