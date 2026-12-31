@@ -11,6 +11,9 @@ nbproject
 
 /galette/data/ENABLE_INSTALL
 
+# copied from includes/pass_blacklist, for the administrator to complete
+/galette/data/blacklist.txt
+
 /galette/data/cache/*
 !/galette/data/cache/readme.txt
 !/galette/data/cache/.htaccess
