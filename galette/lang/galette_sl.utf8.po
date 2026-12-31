@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-12-30 23:25+0000\n"
+"POT-Creation-Date: 2026-12-31 16:46+0000\n"
 "PO-Revision-Date: 2026-12-30 16:52+0000\n"
 "Last-Translator: Jože Felicijan "
 "<felicijan@users.noreply.hosted.weblate.org>\n"
@@ -73,6 +73,9 @@ msgstr "Ustvari člane"
 
 msgid "Create child members"
 msgstr "Ustvari podrejene člane"
+
+msgid "Invite another parent for their children"
+msgstr ""
 
 msgid "Display members"
 msgstr "Prikaži člane"
@@ -370,6 +373,9 @@ msgstr "- OPOZORILO -"
 
 msgid "Telemetry information has been sent. Thank you!"
 msgstr "Telemetrični podatki so bili poslani. Hvala!"
+
+msgid "Telemetry is disabled."
+msgstr ""
 
 msgid "Thank you for registering!"
 msgstr "Hvala za registracijo!"
@@ -982,6 +988,9 @@ msgstr "Račun člana je bil spremenjen."
 msgid "New member has been successfully added."
 msgstr "Nov član je bil uspešno dodan."
 
+msgid "You can invite another parent of this child from \"My family\"."
+msgstr ""
+
 msgid "Your account has been created!"
 msgstr "Vaš račun je bil ustvarjen!"
 
@@ -1567,6 +1576,48 @@ msgstr "Elektronski naslov je bil potrjen."
 msgid "This code is no longer valid. Please start again."
 msgstr "Ta koda ni več veljavna. Prosimo, začnite znova."
 
+msgid "My family"
+msgstr ""
+
+msgid "Please enter the email address of the member to invite."
+msgstr ""
+
+#. TRANS: %1$s is the name of a member
+#, php-format
+msgid ""
+"Too many invitations are waiting for %1$s. Cancel one, or wait for an answer."
+msgstr ""
+
+msgid "Invitation to become a parent sent"
+msgstr ""
+
+#. TRANS: %1$s is an email address, %2$s the name of a member
+#, php-format
+msgid ""
+"If %1$s is the email address of a member, they are now invited to become a "
+"parent of %2$s."
+msgstr ""
+
+msgid "Invitation to become a parent accepted"
+msgstr ""
+
+#. TRANS: %1$s is the name of a member
+#, php-format
+msgid "You are now a parent of %1$s."
+msgstr ""
+
+msgid "The invitation has been refused."
+msgstr ""
+
+msgid "The invitation has been cancelled."
+msgstr ""
+
+msgid "Invitation to become a parent could not be sent by email"
+msgstr ""
+
+msgid "This invitation is no longer valid."
+msgstr ""
+
 msgid "Set up Galette"
 msgstr "Pripravi galeto"
 
@@ -2018,6 +2069,9 @@ msgstr "Ta član nima dvostopenjske avtentikacije za ponastavitev."
 
 msgid "Two-factor authentication has been reset for this member."
 msgstr "Za tega člana je bila ponastavljena dvofaktorska avtentikacija."
+
+msgid "Two-factor authentication cannot be enabled on behalf of someone else."
+msgstr ""
 
 msgid "Two-factor authentication is not enabled."
 msgstr "Dvostopenjska avtentikacija ni omogočena."
@@ -3208,6 +3262,26 @@ msgstr ""
 msgid "Code to confirm an email address"
 msgstr "Koda za potrditev e-poštnega naslova"
 
+msgid "[{ASSO_NAME}] {INVITER_NAME} invites you to follow a member card"
+msgstr ""
+
+msgid ""
+"Hello,\n"
+"\n"
+"{INVITER_NAME} invites you to become a parent of {CHILD_NAME} on "
+"{ASSO_NAME}.\n"
+"\n"
+"Log in, then open \"My family\" to accept or refuse this invitation:\n"
+"{LOGIN_URI}\n"
+"\n"
+"Without an answer, it will expire on {INVITATION_VALIDITY}.\n"
+"\n"
+"(this email was sent automatically)"
+msgstr ""
+
+msgid "Invitation to become a parent of a member"
+msgstr ""
+
 msgid ""
 "Hello,\n"
 "\n"
@@ -3783,6 +3857,16 @@ msgstr "telo ne sme biti prazno!"
 msgid "%1$s <%2$s> (%3$s days)"
 msgstr "%1$s <%2$s> (%3$s dni)"
 
+#. TRANS: parameter is the membership type
+#, php-format
+msgid "Unable to send %1$s reminder (no email address)."
+msgstr "Opomnika za %1$s ni mogoče poslati (ni e-poštnega naslova)."
+
+#. TRANS: first parameter is name, second the id, this days interval
+#, php-format
+msgid "%1$s (#%2$s - %3$s days)"
+msgstr "%1$s (#%2$s - %3$s dni)"
+
 msgid "Sent reminder email for late membership"
 msgstr "Poslano e-poštno sporočilo z opomnikom za zamudo pri članstvu"
 
@@ -3797,16 +3881,6 @@ msgid "A problem happened while sending impending membership email"
 msgstr ""
 "Pri pošiljanju e-poštnega sporočila o skorajšnjem članstvu je prišlo do "
 "težave"
-
-#. TRANS: parameter is the membership type
-#, php-format
-msgid "Unable to send %1$s reminder (no email address)."
-msgstr "Opomnika za %1$s ni mogoče poslati (ni e-poštnega naslova)."
-
-#. TRANS: first parameter is name, second the id, this days interval
-#, php-format
-msgid "%1$s (#%2$s - %3$s days)"
-msgstr "%1$s (#%2$s - %3$s dni)"
 
 msgid "Form is mandatory!"
 msgstr "Obrazec je obvezen!"
@@ -3905,6 +3979,15 @@ msgstr "Koda potrditve e-poštnega naslova"
 
 msgid "Code validity"
 msgstr "Veljavnost kode"
+
+msgid "Name of the parent who invites"
+msgstr ""
+
+msgid "Name of the child"
+msgstr ""
+
+msgid "Invitation validity"
+msgstr ""
 
 msgid "Mail specific"
 msgstr "Pošta, specifična za"
@@ -4950,6 +5033,9 @@ msgstr ""
 msgid "Parents of members"
 msgstr ""
 
+msgid "Invitations between parents of members"
+msgstr ""
+
 msgid "View my member card"
 msgstr "Ogled moje članske izkaznice"
 
@@ -4964,6 +5050,9 @@ msgstr "Pokaži moje transakcije"
 
 msgid "View and filter all my transactions"
 msgstr "Ogled in filtriranje vseh mojih transakcij"
+
+msgid "View my children, and invitations between parents"
+msgstr ""
 
 msgid "My localization"
 msgstr "Moja lokalizacija"
@@ -6256,16 +6345,13 @@ msgstr ""
 msgid "Help us know about you!"
 msgstr "Pomagajte nam izvedeti več o vas!"
 
-msgid "A few anonymous figures, in one click."
+msgid "A few anonymous figures are sent every week."
 msgstr ""
 
-msgid "An error occurred sending telemetry information :("
-msgstr "Pri pošiljanju telemetričnih podatkov je prišlo do napake :("
-
-msgid "Send"
-msgstr "Pošlji"
-
 msgid "What will be sent?"
+msgstr ""
+
+msgid "To know more, or to disable it."
 msgstr ""
 
 msgid "The version of Galette, its plugins and its language"
@@ -6283,11 +6369,13 @@ msgid "A random identifier, not to count you twice"
 msgstr ""
 
 msgid ""
-"Nothing about your organization or its members. Once sent, figures are "
-"refreshed every week."
+"Nothing about your organization or its members. Figures are sent every week."
 msgstr ""
 
 msgid "Raw data"
+msgstr ""
+
+msgid "Do not send"
 msgstr ""
 
 msgid "Close"
@@ -7011,6 +7099,33 @@ msgstr ""
 "pristop"
 
 #, php-format
+msgid "%1$s invites you to become a parent of %2$s"
+msgstr ""
+
+msgid ""
+"You will see this member card, its contributions and its transactions, and "
+"will be allowed to change the card."
+msgstr ""
+
+msgid ""
+"You will see this member card, its contributions and its transactions, "
+"without being allowed to change them."
+msgstr ""
+
+#, php-format
+msgid "This invitation waits for your answer until %1$s."
+msgstr ""
+
+msgid "Accept"
+msgstr ""
+
+msgid "Refuse"
+msgstr "Zavrni"
+
+msgid "Hide: this invitation stays on \"My family\""
+msgstr ""
+
+#, php-format
 msgid ""
 "Used for links in emails, scheduled tasks and connections from other sites. "
 "Members should reach the login page at %1$s: change this address otherwise."
@@ -7369,6 +7484,9 @@ msgstr "Vnesite e-poštni naslov"
 msgid "An error occurred sending test email :("
 msgstr "Pri pošiljanju testnega e-poštnega sporočila je prišlo do napake :("
 
+msgid "Send"
+msgstr "Pošlji"
+
 msgid "An error occurred testing mail server connection :("
 msgstr "Pri testiranju povezave s poštnim strežnikom je prišlo do napake :("
 
@@ -7611,6 +7729,9 @@ msgid "Manage parents"
 msgstr ""
 
 msgid "Manage children"
+msgstr ""
+
+msgid "Invite another parent"
 msgstr ""
 
 msgid ""
@@ -8220,11 +8341,25 @@ msgstr "Obstoječe spremenljivke"
 msgid "Show existing variables"
 msgstr "Prikaži obstoječe spremenljivke"
 
-msgid "Your telemetry data are more than one year old."
-msgstr "Vaši telemetrični podatki so stari več kot eno leto."
+msgid "Telemetry is disabled. Sending figures enables it again."
+msgstr ""
 
-msgid "Do you want to send it again?"
-msgstr "Ali ga želite poslati znova?"
+msgid "Disabled"
+msgstr ""
+
+msgid "An error occurred sending telemetry information :("
+msgstr "Pri pošiljanju telemetričnih podatkov je prišlo do napake :("
+
+msgid "Disable telemetry?"
+msgstr ""
+
+msgid ""
+"Anonymous figures will no longer be sent. Sending them from this page "
+"enables telemetry again."
+msgstr ""
+
+msgid "Disable"
+msgstr "Onemogoči"
 
 msgid "Update your information"
 msgstr "Posodobite svoje podatke"
@@ -8931,6 +9066,9 @@ msgid ""
 msgstr ""
 "Kode za potrditev e-poštnih naslovov – za posamezen račun ali določen naslov"
 
+msgid "Invitations to become a parent, sent by one account"
+msgstr ""
+
 msgid "Invalid API tokens from one address"
 msgstr "Neveljavni žetoni API z enega naslova"
 
@@ -9410,11 +9548,17 @@ msgstr ""
 "dokler v nastavitvah ni določen osnovni URL sistema Galette."
 
 msgid ""
-"The panel will be automatically hidden once you have registered and send "
-"telemetry data. Check the box if you want to hide it anyways."
+"Telemetry has been disabled for a year. Would you enable it again? Only a "
+"few anonymous figures are sent."
 msgstr ""
-"Plošča se bo samodejno skrila, ko se registrirate in pošljete telemetrične "
-"podatke. Označite polje, če jo želite vseeno skriti."
+
+msgid "No, thanks"
+msgstr ""
+
+msgid ""
+"The panel will be automatically hidden once you have registered. Check the "
+"box if you want to hide it anyways."
+msgstr ""
 
 msgid "Hide this panel"
 msgstr "Skrij to ploščo"
@@ -9504,6 +9648,47 @@ msgstr "Poleg tega, katere tabele želite izvoziti?"
 
 msgid "Table name"
 msgstr "Ime tabele"
+
+msgid "My children"
+msgstr ""
+
+msgid "No member is attached to you."
+msgstr ""
+
+msgid "Your rights"
+msgstr ""
+
+msgid ""
+"The other parent must already be a member. They become a parent once they "
+"have accepted the invitation, from their own account."
+msgstr ""
+
+msgid "Child"
+msgstr ""
+
+msgid "Email address of the other parent"
+msgstr ""
+
+msgid "The exact address of their member card."
+msgstr ""
+
+msgid "Their rights"
+msgstr ""
+
+msgid "Send the invitation"
+msgstr ""
+
+msgid "Invitations waiting for an answer"
+msgstr ""
+
+msgid "Invited address"
+msgstr ""
+
+msgid "Expires on"
+msgstr ""
+
+msgid "Cancel the invitation"
+msgstr ""
 
 msgid "Do not show again"
 msgstr "Ne prikaži več"
@@ -10184,9 +10369,6 @@ msgstr "Preusmerjeni boste nazaj na:"
 msgid "Authorize"
 msgstr "Pooblasti"
 
-msgid "Refuse"
-msgstr "Zavrni"
-
 #, php-format
 msgid "Enter these values in the settings of %1$s."
 msgstr "Vnesite te vrednosti v nastavitve aplikacije %1$s."
@@ -10561,9 +10743,6 @@ msgstr "Neznano"
 #, php-format
 msgid "Click here to deactivate plugin '%1$s'"
 msgstr "Kliknite tukaj za deaktivacijo vtičnika '%1$s'"
-
-msgid "Disable"
-msgstr "Onemogoči"
 
 #, php-format
 msgid "Activate plugin '%1$s'"
@@ -11648,6 +11827,19 @@ msgstr "Dostave"
 
 msgid "Public page content"
 msgstr "Vsebina javne strani"
+
+#~ msgid "Your telemetry data are more than one year old."
+#~ msgstr "Vaši telemetrični podatki so stari več kot eno leto."
+
+#~ msgid "Do you want to send it again?"
+#~ msgstr "Ali ga želite poslati znova?"
+
+#~ msgid ""
+#~ "The panel will be automatically hidden once you have registered and send "
+#~ "telemetry data. Check the box if you want to hide it anyways."
+#~ msgstr ""
+#~ "Plošča se bo samodejno skrila, ko se registrirate in pošljete "
+#~ "telemetrične podatke. Označite polje, če jo želite vseeno skriti."
 
 #~ msgid "Previous version selection"
 #~ msgstr "Izbira prejšnje različice"
