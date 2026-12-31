@@ -121,7 +121,7 @@ test.describe('Roles - System roles', () => {
     expect(core(await ownPermissions(page, SYSTEM_ROLES.groupManager))).toEqual(
       ['group:export', 'group:read', 'member:export', 'member:print', 'member:read']
     );
-    expect(core(await ownPermissions(page, SYSTEM_ROLES.member))).toEqual([]);
+    expect(core(await ownPermissions(page, SYSTEM_ROLES.member))).toEqual(['member:invite-parent']);
   });
 
   test('Roles - Plugins permissions are listed, with their defaults', async ({ loggedInPage: page }) => {
