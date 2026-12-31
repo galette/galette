@@ -21,6 +21,7 @@ New features
 - Members can be attached to several parents: managers choose them from the form of the member, or attach children from the form of a parent; CSV files, the API and webhooks give parents as a list
 - Each parent can change their child, or only see it: managers choose it for each parent
 - A member without email address is written to through all their parents, each in their own message; without postal address, one label is printed per address of their parents. A parent only gets their own contact details through their child
+- A parent can invite another member to become a parent of their child, from the new "My family" page
 
 Improvements
 

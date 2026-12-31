@@ -214,6 +214,43 @@ class CoreSchema
             ->primary('id_adh', 'id_parent')
             ->index(['id_parent'], pgsql: 'galette_members_parents_id_parent_idx');
 
+        //a parent asked whoever has an email address to become one: grants nothing until it is accepted
+        $this->table('members_parents_invitations')
+            ->id('id_invitation')
+            ->reference(
+                name: 'id_adh',
+                table: 'adherents',
+                column: 'id_adh',
+                on_delete: ReferentialAction::CASCADE
+            )
+            //as it was entered; the member who has it, if any, is the only one who can answer
+            ->string('email', 255)
+            ->reference(
+                name: 'id_parent',
+                table: 'adherents',
+                column: 'id_adh',
+                //kept, as when nobody has the address: whoever invited is not told a member had it
+                on_delete: ReferentialAction::SET_NULL,
+                nullable: true
+            )
+            ->reference(
+                name: 'id_inviter',
+                table: 'adherents',
+                column: 'id_adh',
+                on_delete: ReferentialAction::CASCADE
+            )
+            ->boolean('can_edit', default: true)
+            ->datetime('creation_date')
+            //kept until it expires, hidden: whoever said no is not asked again
+            ->datetime('refusal_date', nullable: true)
+            ->unique(
+                ['id_adh', 'email'],
+                mysql: 'galette_members_parents_invitations_email',
+                pgsql: 'galette_members_parents_invitations_email_idx'
+            )
+            ->index(['id_parent'], pgsql: 'galette_members_parents_invitations_id_parent_idx')
+            ->index(['id_inviter'], pgsql: 'galette_members_parents_invitations_id_inviter_idx');
+
         //geographic positions, of members and of plugins objects
         $this->table('positions')
             ->string('object_type', 50, binary: true)

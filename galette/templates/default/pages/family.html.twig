@@ -1,0 +1,124 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+
+{#
+ # Family of the logged in member: invitations they have received, their
+ # children, and invitations they have sent to other parents.
+ #
+ # Members are named as their card names them. Nothing but the name of other
+ # members is shown: a parent is not told the contact details of another one.
+ # An invitation that has been sent is listed by its address, whether a member
+ # has it or not: who invites is not told who is a member.
+ #}
+{% extends 'page.html.twig' %}
+
+{% set can_edit_label = _Tx("member family", "Can edit the profile") %}
+{% set readonly_label = _Tx("member family", "Read only") %}
+{% set invitable = children|filter(c => c.id in editable) %}
+
+{% block content %}
+    {% include 'elements/family_invitations.html.twig' with {invitations: received} %}
+
+    <h2 class="ui dividing header">{{ _T("My children") }}</h2>
+    {% if children|length == 0 %}
+    <p>{{ _T("No member is attached to you.") }}</p>
+    {% else %}
+    <table class="listing ui celled striped table" id="family_children">
+        <thead>
+            <tr>
+                <th scope="col">{{ _T("Name") }}</th>
+                <th scope="col">{{ _T("State of dues") }}</th>
+                <th scope="col">{{ _T("Your rights") }}</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for child in children %}
+            <tr>
+                <td data-col-label="{{ _T("Name") }}"><a href="{{ url_for('member', {'id': child.id}) }}">{{ child.sname|trim }}</a></td>
+                <td data-col-label="{{ _T("State of dues") }}">{{ child.getDues() }}</td>
+                <td data-col-label="{{ _T("Your rights") }}">{{ child.id in editable ? can_edit_label : readonly_label }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+    {% if can_add %}
+    <p>
+        <a href="{{ url_for('addMemberChild') }}" class="ui labeled icon button">
+            <i class="child icon" aria-hidden="true"></i>
+            {{ _T("Add a child member") }}
+        </a>
+    </p>
+    {% endif %}
+
+    {% if can_invite and invitable|length > 0 %}
+    <form action="{{ url_for('inviteParent') }}" method="post" class="ui form" id="family_invite">
+        <fieldset>
+            <legend class="ui dividing header">{{ _T("Invite another parent") }}</legend>
+            <p>{{ _T("The other parent must already be a member. They become a parent once they have accepted the invitation, from their own account.") }}</p>
+            <div class="three fields">
+                <div class="required field">
+                    <label for="invite_child">{{ _T("Child") }}</label>
+                    <select name="child" id="invite_child" class="ui dropdown" required="required">
+                    {% for child in invitable %}
+                        <option value="{{ child.id }}"{% if child.id == selected_child %} selected="selected"{% endif %}>{{ child.sname|trim }}</option>
+                    {% endfor %}
+                    </select>
+                </div>
+                <div class="required field">
+                    <label for="invite_email">{{ _T("Email address of the other parent") }}</label>
+                    <input type="email" name="email" id="invite_email" required="required" autocomplete="off" aria-describedby="invite_email_help"/>
+                    <span id="invite_email_help" class="ui small text">{{ _T("The exact address of their member card.") }}</span>
+                </div>
+                <div class="field">
+                    <label for="invite_right">{{ _T("Their rights") }}</label>
+                    <select name="right" id="invite_right" class="ui dropdown">
+                        <option value="1" selected="selected">{{ can_edit_label }}</option>
+                        <option value="0">{{ readonly_label }}</option>
+                    </select>
+                </div>
+            </div>
+            <button type="submit" class="ui primary labeled icon button">
+                <i class="paper plane icon" aria-hidden="true"></i>
+                {{ _T("Send the invitation") }}
+            </button>
+        </fieldset>
+    </form>
+    {% endif %}
+
+    {% if sent|length > 0 %}
+    <h2 class="ui dividing header">{{ _T("Invitations waiting for an answer") }}</h2>
+    <table class="listing ui celled striped table" id="family_sent">
+        <thead>
+            <tr>
+                <th scope="col">{{ _T("Child") }}</th>
+                <th scope="col">{{ _T("Invited address") }}</th>
+                <th scope="col">{{ _T("Their rights") }}</th>
+                <th scope="col">{{ _T("Expires on") }}</th>
+                <th scope="col" class="actions_row">{{ _T("Actions") }}</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for invitation in sent %}
+            <tr>
+                <td data-col-label="{{ _T("Child") }}">{{ names[invitation.child]|trim }}</td>
+                <td data-col-label="{{ _T("Invited address") }}">{{ invitation.email }}</td>
+                <td data-col-label="{{ _T("Their rights") }}">{{ invitation.can_edit ? can_edit_label : readonly_label }}</td>
+                <td data-col-label="{{ _T("Expires on") }}">{{ invitation.expiration|date(_T("Y-m-d")) }}</td>
+                <td class="actions_row">
+                    <form action="{{ url_for('cancelParentInvitation', {'id': invitation.id}) }}" method="post">
+                        <button type="submit" class="ui tiny labeled icon button">
+                            <i class="times icon" aria-hidden="true"></i>
+                            {{ _T("Cancel the invitation") }}
+                        </button>
+                    </form>
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+{% endblock %}

@@ -3768,6 +3768,72 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
     }
 
     /**
+     * Can a member become one more parent of this one?
+     *
+     * Only tells whether members are attached on a single level: whoever asks
+     * checks who is allowed to link them.
+     *
+     * @param int $id Identifier of the member who would be a parent
+     */
+    public function canHaveParent(int $id): bool
+    {
+        $errors = $this->errors;
+        $allowed = $this->canLink($id, parent: true);
+        $this->errors = $errors;
+        return $allowed;
+    }
+
+    /**
+     * Attach the member to one more parent, at once
+     *
+     * For a parent who accepted to be one: rights of the logged in member are
+     * not checked, the caller answers for them. Not run in a transaction of its own.
+     *
+     * @param int  $id       Parent identifier
+     * @param bool $can_edit Whether that parent can change the member
+     *
+     * @return bool false when the member cannot be attached to that parent
+     */
+    public function addParent(int $id, bool $can_edit): bool
+    {
+        if (empty($this->id)) {
+            return false;
+        }
+        $this->parents = null;
+        $this->parents_set = false;
+        if (isset($this->getParentsLinks()[$id])) {
+            return true;
+        }
+        if (!$this->canHaveParent($id)) {
+            return false;
+        }
+
+        $insert = $this->zdb->insert(self::PARENTS_TABLE);
+        $insert->values([
+            self::PK        => $this->id,
+            'id_parent'     => $id,
+            'can_edit'      => $can_edit,
+            'creation_date' => date('Y-m-d H:i:s')
+        ]);
+        $this->zdb->execute($insert);
+        $this->parents = null;
+
+        $this->updateModificationDate();
+        $this->history->add(_T("Member card updated"), $this->sname);
+        return true;
+    }
+
+    /**
+     * Tell listeners the member has been changed out of store(), as when a parent has been added
+     */
+    public function notifyEdited(): void
+    {
+        if ($this->areEventsEnabled()) {
+            $this->emitter->dispatch(new GaletteEvent($this->getEventsPrefix() . '.edit', $this));
+        }
+    }
+
+    /**
      * Get current due status
      */
     public function getDueStatus(): int

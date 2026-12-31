@@ -142,7 +142,7 @@ class UpdateTest extends BaseGaletteTestCase
 
         $operations = $update->getOperations();
         $this->assertSame(['Script 1.201', 'Script 1.21', 'Script 1.30'], array_slice($operations, 0, 3));
-        $this->assertCount(3 + 8, $operations);
+        $this->assertCount(3 + 9, $operations);
 
         $this->assertSame('1.200', $this->zdb->getDbVersion());
         $this->assertSame($tables, $this->zdb->getTables());

@@ -61,6 +61,7 @@ class MainMenuTest extends GaletteTestCase
     private function mainMenu(): \Galette\Navigation\MainMenu
     {
         return new \Galette\Navigation\MainMenu(
+            invitations: new \Galette\Core\ParentInvitations($this->zdb),
             login: $this->login,
             preferences: $this->preferences,
             plugins: $this->plugins,
@@ -308,6 +309,7 @@ class MainMenuTest extends GaletteTestCase
 
         $this->logSuperAdmin();
         $menus = (new MainMenu(
+            invitations: new \Galette\Core\ParentInvitations($this->zdb),
             login: $this->login,
             preferences: $this->preferences,
             plugins: $plugins,
@@ -409,6 +411,7 @@ class MainMenuTest extends GaletteTestCase
         );
 
         $menus = (new MainMenu(
+            invitations: new \Galette\Core\ParentInvitations($this->zdb),
             login: $this->login,
             preferences: $this->preferences,
             plugins: $plugins,

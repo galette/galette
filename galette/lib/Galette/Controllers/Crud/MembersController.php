@@ -22,6 +22,7 @@ use Galette\Core\AuthThrottle;
 use Galette\Core\EmailConfirmation;
 use Galette\Core\GaletteMail;
 use Galette\Core\Gaptcha;
+use Galette\Core\ParentInvitations;
 use Galette\Core\SubscriptionEmail;
 use Galette\Entity\Adherent;
 use Galette\Events\WebhookListener;
@@ -2490,7 +2491,15 @@ class MembersController extends CrudController
         }
 
         if (!$this->isSelfMembership()) {
-            return [_T("New member has been successfully added.")];
+            $successes = [_T("New member has been successfully added.")];
+            if (
+                $this->isAddChild()
+                && ParentInvitations::areOpen($this->preferences)
+                && $this->accessControl->can('member:invite-parent')
+            ) {
+                $successes[] = _T('You can invite another parent of this child from "My family".');
+            }
+            return $successes;
         }
 
         $successes = [_T("Your account has been created!")];

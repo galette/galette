@@ -66,12 +66,13 @@ class RolesTest extends GaletteTestCase
             (new Permissions())->getAll(),
             fn($permission): bool => $permission->level === \Galette\Core\Authentication::ACCESS_ADMIN
         ));
-        //members creating their children is granted from former rights settings only
-        $staff = array_values(array_diff($all, $admin, ['member:create-child']));
+        //members creating their children is granted from former rights settings only,
+        //parents inviting another parent is granted to members
+        $staff = array_values(array_diff($all, $admin, ['member:create-child', 'member:invite-parent']));
 
         $this->assertSame(
             [
-                Roles::MEMBER => [],
+                Roles::MEMBER => ['member:invite-parent'],
                 Roles::UPTODATE => [],
                 Roles::MANAGER => ['member:read', 'group:read'],
                 Roles::STAFF => $staff,
@@ -82,7 +83,7 @@ class RolesTest extends GaletteTestCase
 
         $this->assertSame(
             [
-                Roles::MEMBER => ['member:create-child'],
+                Roles::MEMBER => ['member:create-child', 'member:invite-parent'],
                 Roles::UPTODATE => [],
                 Roles::MANAGER => [
                     'member:create',

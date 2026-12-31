@@ -10,6 +10,8 @@ declare(strict_types=1);
 
 namespace Galette\Twig;
 
+use Galette\Core\Login;
+use Galette\Core\ParentInvitations;
 use Galette\Navigation\Dashboards;
 use Galette\Navigation\MainMenu;
 use Galette\Navigation\MemberActions;
@@ -30,18 +32,22 @@ class NavigationExtension extends AbstractExtension
     /**
      * Constructor
      *
-     * @param MainMenu       $mainMenu      Main menu
-     * @param PublicMenu     $publicMenu    Public pages menu
-     * @param Dashboards     $dashboards    Dashboards
-     * @param MemberActions  $memberActions Members actions
-     * @param ReleaseNotices $releases      New releases
+     * @param MainMenu          $mainMenu      Main menu
+     * @param PublicMenu        $publicMenu    Public pages menu
+     * @param Dashboards        $dashboards    Dashboards
+     * @param MemberActions     $memberActions Members actions
+     * @param ReleaseNotices    $releases      New releases
+     * @param ParentInvitations $invitations   Invitations between parents
+     * @param Login             $login         Logged in user
      */
     public function __construct(
         private readonly MainMenu $mainMenu,
         private readonly PublicMenu $publicMenu,
         private readonly Dashboards $dashboards,
         private readonly MemberActions $memberActions,
-        private readonly ReleaseNotices $releases
+        private readonly ReleaseNotices $releases,
+        private readonly ParentInvitations $invitations,
+        private readonly Login $login
     ) {
     }
 
@@ -62,6 +68,10 @@ class NavigationExtension extends AbstractExtension
             new TwigFunction('member_detailed_actions', $this->memberActions->getDetailedActions(...)),
             new TwigFunction('members_batch_actions', $this->memberActions->getBatchActions(...)),
             new TwigFunction('new_release', $this->releases->getNewRelease(...)),
+            new TwigFunction(
+                'parent_invitations',
+                fn(): array => $this->invitations->getAnnounced($this->login, $_COOKIE)
+            ),
         ];
     }
 }

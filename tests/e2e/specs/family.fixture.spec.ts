@@ -312,6 +312,14 @@ test.describe.serial('Family', () => {
     await expect(page.locator('#member_parents a', { hasText: 'SKYWALKER Luke' })).toBeVisible();
   });
 
+  test('Family - Nobody is invited while emails are not sent', async ({ loggedInAs }) => {
+    //sending emails is disabled in fixtures; see family-invitation.spec.ts
+    const page = await loggedInAs('member');
+    await page.goto('/family');
+    await expect(page.locator('#family_children')).toBeVisible();
+    await expect(page.locator('#family_invite')).toHaveCount(0);
+  });
+
   test('Family - Accessibility', async ({ loggedInPage: page }) => {
     await editMember(page, TWO_PARENTS.filter, TWO_PARENTS.name);
     await open(page, 'parents');

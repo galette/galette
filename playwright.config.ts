@@ -76,6 +76,7 @@ export default defineConfig({
         'tests/e2e/specs/a11y.spec.ts',
         'tests/e2e/specs/*-queue.spec.ts',
         'tests/e2e/specs/email-check.spec.ts',
+        'tests/e2e/specs/family-invitation.spec.ts',
         'tests/e2e/specs/two-factor.spec.ts',
         'tests/e2e/specs/openid-connect.spec.ts',
         'tests/e2e/specs/roles-changes.spec.ts',
@@ -94,7 +95,11 @@ export default defineConfig({
     // single worker runs them one after the other.
     {
       name: 'mail-queue',
-      testMatch: ['tests/e2e/specs/*-queue.spec.ts', 'tests/e2e/specs/email-check.spec.ts'],
+      testMatch: [
+        'tests/e2e/specs/*-queue.spec.ts',
+        'tests/e2e/specs/email-check.spec.ts',
+        'tests/e2e/specs/family-invitation.spec.ts',
+      ],
       fullyParallel: false,
       workers: 1,
       use: { ...devices['Desktop Chrome'] },

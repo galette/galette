@@ -13,6 +13,7 @@ namespace Galette\Navigation;
 use Galette\Access\AccessControl;
 use Galette\Core\Galette;
 use Galette\Core\Login;
+use Galette\Core\ParentInvitations;
 use Galette\Core\Plugins;
 use Galette\Core\Preferences;
 use Galette\DynamicFields\DynamicField;
@@ -35,12 +36,13 @@ class MainMenu
     /**
      * Constructor
      *
-     * @param Login          $login       Login instance
-     * @param Preferences    $preferences Preferences instance
-     * @param Plugins        $plugins     Plugins instance
-     * @param AccessControl  $access      Access control
-     * @param ReleaseNotices $releases    New releases
-     * @param PublicMenu     $publicMenu  Public pages menu
+     * @param Login             $login       Login instance
+     * @param Preferences       $preferences Preferences instance
+     * @param Plugins           $plugins     Plugins instance
+     * @param AccessControl     $access      Access control
+     * @param ReleaseNotices    $releases    New releases
+     * @param PublicMenu        $publicMenu  Public pages menu
+     * @param ParentInvitations $invitations Invitations between parents
      */
     public function __construct(
         private readonly Login $login,
@@ -48,7 +50,8 @@ class MainMenu
         private readonly Plugins $plugins,
         private readonly AccessControl $access,
         private readonly ReleaseNotices $releases,
-        private readonly PublicMenu $publicMenu
+        private readonly PublicMenu $publicMenu,
+        private readonly ParentInvitations $invitations
     ) {
     }
 
@@ -190,6 +193,14 @@ class MainMenu
                 label: _T('My localization'),
                 route: new RouteTarget('mapsLocalizeMe'),
                 title: _T('Set my position on the members map')
+            );
+        }
+
+        if (!$this->login->isSuperAdmin() && $this->invitations->concerns((int)$this->login->id)) {
+            $items[] = new MenuEntry(
+                label: _T('My family'),
+                route: new RouteTarget('myFamily'),
+                title: _T('View my children, and invitations between parents')
             );
         }
 

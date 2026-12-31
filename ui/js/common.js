@@ -711,6 +711,17 @@ var _bindRecipientsSearch = function() {
     });
 }
 
+/* Hide an invitation to become a parent from the pages it is announced on:
+ * it is still to be answered on the family page. The server reads the cookie.
+ */
+var _bindFamilyInvitations = function() {
+    $('.family-invitation-hide').removeClass('displaynone').on('click', function() {
+        var $button = $(this);
+        Cookies.set($button.data('cookie'), 1, {expires: $button.data('days'), path: '/'});
+        $button.closest('.family-invitation').remove();
+    });
+}
+
 $(function() {
     /* Style sheets shorten CSS animations; this is for the ones jQuery runs,
      * as when an accordion opens. */
@@ -737,6 +748,8 @@ $(function() {
     _bindRequiredDropdowns();
 
     _bindCopyButtons();
+
+    _bindFamilyInvitations();
 
     _bindShowMore();
 

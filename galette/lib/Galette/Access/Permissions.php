@@ -202,6 +202,14 @@ class Permissions
                 level: Authentication::ACCESS_SUPERADMIN,
                 members: 'pref_bool_create_member'
             ),
+            //parents who can change their child only, checked where it is used
+            new Permission(
+                name: 'member:invite-parent',
+                label: _T('Invite another parent for their children'),
+                level: Authentication::ACCESS_SUPERADMIN,
+                members: true,
+                group: false
+            ),
             new Permission(
                 name: 'member:read',
                 label: _T('Display members'),
