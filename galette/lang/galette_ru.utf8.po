@@ -31,7 +31,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-12-30 23:25+0000\n"
+"POT-Creation-Date: 2026-12-31 16:46+0000\n"
 "PO-Revision-Date: 2026-12-21 19:50+0000\n"
 "Last-Translator: Dmitry Barandov <nebiurg@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Russian <https://hosted.weblate.org/projects/galette/galette/"
@@ -93,6 +93,9 @@ msgid "Create members"
 msgstr "Создать участника"
 
 msgid "Create child members"
+msgstr ""
+
+msgid "Invite another parent for their children"
 msgstr ""
 
 msgid "Display members"
@@ -383,6 +386,9 @@ msgstr "- ПРЕДУПРЕЖДЕНИЕ -"
 
 msgid "Telemetry information has been sent. Thank you!"
 msgstr "Информация телеметрии была отправлена. Спасибо!"
+
+msgid "Telemetry is disabled."
+msgstr ""
 
 msgid "Thank you for registering!"
 msgstr "Спасибо за регистрацию!"
@@ -982,6 +988,9 @@ msgstr "Учетная запись пользователя была измен
 msgid "New member has been successfully added."
 msgstr "Новый участник успешно добавлен."
 
+msgid "You can invite another parent of this child from \"My family\"."
+msgstr ""
+
 msgid "Your account has been created!"
 msgstr "Ваша учетная запись создана!"
 
@@ -1537,6 +1546,48 @@ msgstr ""
 msgid "This code is no longer valid. Please start again."
 msgstr ""
 
+msgid "My family"
+msgstr ""
+
+msgid "Please enter the email address of the member to invite."
+msgstr ""
+
+#. TRANS: %1$s is the name of a member
+#, php-format
+msgid ""
+"Too many invitations are waiting for %1$s. Cancel one, or wait for an answer."
+msgstr ""
+
+msgid "Invitation to become a parent sent"
+msgstr ""
+
+#. TRANS: %1$s is an email address, %2$s the name of a member
+#, php-format
+msgid ""
+"If %1$s is the email address of a member, they are now invited to become a "
+"parent of %2$s."
+msgstr ""
+
+msgid "Invitation to become a parent accepted"
+msgstr ""
+
+#. TRANS: %1$s is the name of a member
+#, php-format
+msgid "You are now a parent of %1$s."
+msgstr ""
+
+msgid "The invitation has been refused."
+msgstr ""
+
+msgid "The invitation has been cancelled."
+msgstr ""
+
+msgid "Invitation to become a parent could not be sent by email"
+msgstr ""
+
+msgid "This invitation is no longer valid."
+msgstr ""
+
 msgid "Set up Galette"
 msgstr ""
 
@@ -1952,6 +2003,9 @@ msgid "This member has no two-factor authentication to reset."
 msgstr ""
 
 msgid "Two-factor authentication has been reset for this member."
+msgstr ""
+
+msgid "Two-factor authentication cannot be enabled on behalf of someone else."
 msgstr ""
 
 msgid "Two-factor authentication is not enabled."
@@ -3101,6 +3155,26 @@ msgstr ""
 msgid "Code to confirm an email address"
 msgstr ""
 
+msgid "[{ASSO_NAME}] {INVITER_NAME} invites you to follow a member card"
+msgstr ""
+
+msgid ""
+"Hello,\n"
+"\n"
+"{INVITER_NAME} invites you to become a parent of {CHILD_NAME} on "
+"{ASSO_NAME}.\n"
+"\n"
+"Log in, then open \"My family\" to accept or refuse this invitation:\n"
+"{LOGIN_URI}\n"
+"\n"
+"Without an answer, it will expire on {INVITATION_VALIDITY}.\n"
+"\n"
+"(this email was sent automatically)"
+msgstr ""
+
+msgid "Invitation to become a parent of a member"
+msgstr ""
+
 msgid ""
 "Hello,\n"
 "\n"
@@ -3631,6 +3705,17 @@ msgstr "тело письма не должно быть пустым!"
 msgid "%1$s <%2$s> (%3$s days)"
 msgstr "%1$s <%2$s> (%3$s дня/дней)"
 
+#. TRANS: parameter is the membership type
+#, php-format
+msgid "Unable to send %1$s reminder (no email address)."
+msgstr ""
+"Не удалось отправить напоминание о %1$s (нет адреса электронной почты)."
+
+#. TRANS: first parameter is name, second the id, this days interval
+#, php-format
+msgid "%1$s (#%2$s - %3$s days)"
+msgstr "%1$s (#%2$s - %3$s дня/дней)"
+
 msgid "Sent reminder email for late membership"
 msgstr "Отправлено письмо-напоминание о просроченном членстве"
 
@@ -3642,17 +3727,6 @@ msgstr "Возникла проблема при отправке письма �
 
 msgid "A problem happened while sending impending membership email"
 msgstr "Возникла проблема при отправке письма о скором истечении членства"
-
-#. TRANS: parameter is the membership type
-#, php-format
-msgid "Unable to send %1$s reminder (no email address)."
-msgstr ""
-"Не удалось отправить напоминание о %1$s (нет адреса электронной почты)."
-
-#. TRANS: first parameter is name, second the id, this days interval
-#, php-format
-msgid "%1$s (#%2$s - %3$s days)"
-msgstr "%1$s (#%2$s - %3$s дня/дней)"
 
 msgid "Form is mandatory!"
 msgstr "Форма обязательна!"
@@ -3750,6 +3824,15 @@ msgid "Code to confirm the email address"
 msgstr ""
 
 msgid "Code validity"
+msgstr ""
+
+msgid "Name of the parent who invites"
+msgstr ""
+
+msgid "Name of the child"
+msgstr ""
+
+msgid "Invitation validity"
 msgstr ""
 
 msgid "Mail specific"
@@ -4767,6 +4850,9 @@ msgstr ""
 msgid "Parents of members"
 msgstr ""
 
+msgid "Invitations between parents of members"
+msgstr ""
+
 msgid "View my member card"
 msgstr "Открыть карту участника"
 
@@ -4781,6 +4867,9 @@ msgstr "Мои сделки"
 
 msgid "View and filter all my transactions"
 msgstr "Просмотр и фильтрация всех моих транзакций"
+
+msgid "View my children, and invitations between parents"
+msgstr ""
 
 msgid "My localization"
 msgstr "Моя локализация"
@@ -6034,16 +6123,13 @@ msgstr ""
 msgid "Help us know about you!"
 msgstr "Помогите нам узнать о вас!"
 
-msgid "A few anonymous figures, in one click."
+msgid "A few anonymous figures are sent every week."
 msgstr ""
 
-msgid "An error occurred sending telemetry information :("
-msgstr "Произошла ошибка при отправке телеметрии :("
-
-msgid "Send"
-msgstr "Отправить"
-
 msgid "What will be sent?"
+msgstr ""
+
+msgid "To know more, or to disable it."
 msgstr ""
 
 msgid "The version of Galette, its plugins and its language"
@@ -6061,11 +6147,13 @@ msgid "A random identifier, not to count you twice"
 msgstr ""
 
 msgid ""
-"Nothing about your organization or its members. Once sent, figures are "
-"refreshed every week."
+"Nothing about your organization or its members. Figures are sent every week."
 msgstr ""
 
 msgid "Raw data"
+msgstr ""
+
+msgid "Do not send"
 msgstr ""
 
 msgid "Close"
@@ -6779,6 +6867,33 @@ msgstr ""
 "форму вступления"
 
 #, php-format
+msgid "%1$s invites you to become a parent of %2$s"
+msgstr ""
+
+msgid ""
+"You will see this member card, its contributions and its transactions, and "
+"will be allowed to change the card."
+msgstr ""
+
+msgid ""
+"You will see this member card, its contributions and its transactions, "
+"without being allowed to change them."
+msgstr ""
+
+#, php-format
+msgid "This invitation waits for your answer until %1$s."
+msgstr ""
+
+msgid "Accept"
+msgstr ""
+
+msgid "Refuse"
+msgstr ""
+
+msgid "Hide: this invitation stays on \"My family\""
+msgstr ""
+
+#, php-format
 msgid ""
 "Used for links in emails, scheduled tasks and connections from other sites. "
 "Members should reach the login page at %1$s: change this address otherwise."
@@ -7109,6 +7224,9 @@ msgstr "Введите адрес электронной почты"
 msgid "An error occurred sending test email :("
 msgstr "Произошла ошибка при отправке тестового письма :("
 
+msgid "Send"
+msgstr "Отправить"
+
 msgid "An error occurred testing mail server connection :("
 msgstr ""
 
@@ -7345,6 +7463,9 @@ msgid "Manage parents"
 msgstr ""
 
 msgid "Manage children"
+msgstr ""
+
+msgid "Invite another parent"
 msgstr ""
 
 msgid ""
@@ -7933,11 +8054,25 @@ msgstr "Существующие переменные"
 msgid "Show existing variables"
 msgstr "Показать существующие переменные"
 
-msgid "Your telemetry data are more than one year old."
-msgstr "Ваши данные телеметрии старше одного года."
+msgid "Telemetry is disabled. Sending figures enables it again."
+msgstr ""
 
-msgid "Do you want to send it again?"
-msgstr "Хотите отправить их снова?"
+msgid "Disabled"
+msgstr ""
+
+msgid "An error occurred sending telemetry information :("
+msgstr "Произошла ошибка при отправке телеметрии :("
+
+msgid "Disable telemetry?"
+msgstr ""
+
+msgid ""
+"Anonymous figures will no longer be sent. Sending them from this page "
+"enables telemetry again."
+msgstr ""
+
+msgid "Disable"
+msgstr ""
 
 msgid "Update your information"
 msgstr "Обновить вашу информацию"
@@ -8582,6 +8717,9 @@ msgid ""
 "Codes asked to confirm email addresses, by one account or for one address"
 msgstr ""
 
+msgid "Invitations to become a parent, sent by one account"
+msgstr ""
+
 msgid "Invalid API tokens from one address"
 msgstr ""
 
@@ -9053,12 +9191,17 @@ msgid ""
 msgstr ""
 
 msgid ""
-"The panel will be automatically hidden once you have registered and send "
-"telemetry data. Check the box if you want to hide it anyways."
+"Telemetry has been disabled for a year. Would you enable it again? Only a "
+"few anonymous figures are sent."
 msgstr ""
-"Эта панель будет автоматически скрыта после того, как вы зарегистрируетесь и "
-"отправите телеметрию. Отметьте этот флажок, если вы хотите скрыть её в любом "
-"случае."
+
+msgid "No, thanks"
+msgstr ""
+
+msgid ""
+"The panel will be automatically hidden once you have registered. Check the "
+"box if you want to hide it anyways."
+msgstr ""
 
 msgid "Hide this panel"
 msgstr "Скрыть эту панель"
@@ -9148,6 +9291,47 @@ msgstr "Дополнительно, какие таблицы вы хотите 
 
 msgid "Table name"
 msgstr "Имя таблицы"
+
+msgid "My children"
+msgstr ""
+
+msgid "No member is attached to you."
+msgstr ""
+
+msgid "Your rights"
+msgstr ""
+
+msgid ""
+"The other parent must already be a member. They become a parent once they "
+"have accepted the invitation, from their own account."
+msgstr ""
+
+msgid "Child"
+msgstr ""
+
+msgid "Email address of the other parent"
+msgstr ""
+
+msgid "The exact address of their member card."
+msgstr ""
+
+msgid "Their rights"
+msgstr ""
+
+msgid "Send the invitation"
+msgstr ""
+
+msgid "Invitations waiting for an answer"
+msgstr ""
+
+msgid "Invited address"
+msgstr ""
+
+msgid "Expires on"
+msgstr ""
+
+msgid "Cancel the invitation"
+msgstr ""
 
 msgid "Do not show again"
 msgstr ""
@@ -9809,9 +9993,6 @@ msgstr ""
 msgid "Authorize"
 msgstr ""
 
-msgid "Refuse"
-msgstr ""
-
 #, php-format
 msgid "Enter these values in the settings of %1$s."
 msgstr ""
@@ -10155,9 +10336,6 @@ msgstr "Неизвестно"
 #, php-format
 msgid "Click here to deactivate plugin '%1$s'"
 msgstr "Нажмите здесь, чтобы деактивировать плагин '%1$s'"
-
-msgid "Disable"
-msgstr ""
 
 #, php-format
 msgid "Activate plugin '%1$s'"
@@ -11149,6 +11327,20 @@ msgstr ""
 
 msgid "Public page content"
 msgstr "Содержание публичной страницы"
+
+#~ msgid "Your telemetry data are more than one year old."
+#~ msgstr "Ваши данные телеметрии старше одного года."
+
+#~ msgid "Do you want to send it again?"
+#~ msgstr "Хотите отправить их снова?"
+
+#~ msgid ""
+#~ "The panel will be automatically hidden once you have registered and send "
+#~ "telemetry data. Check the box if you want to hide it anyways."
+#~ msgstr ""
+#~ "Эта панель будет автоматически скрыта после того, как вы "
+#~ "зарегистрируетесь и отправите телеметрию. Отметьте этот флажок, если вы "
+#~ "хотите скрыть её в любом случае."
 
 #~ msgid "Previous version selection"
 #~ msgstr "Выбор предыдущей версии"
