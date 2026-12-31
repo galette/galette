@@ -44,7 +44,6 @@ use function Safe\imagecreatetruecolor;
 use function Safe\imagesavealpha;
 use function Safe\imagecopyresampled;
 use function Safe\imageflip;
-use function Safe\imagerotate;
 use function Safe\mkdir;
 use function Safe\opendir;
 use function Safe\preg_match;
@@ -803,6 +802,9 @@ class Picture
     /**
      * Resize and eventually crop the image if it exceeds max allowed sizes
      *
+     * EXIF orientation is applied when the source image is replaced, not when
+     * another file is created from it: its size must match the source's one.
+     *
      * @param string                $source     The source image
      * @param string                $ext        File's extension
      * @param ?string               $dest       The destination image.
@@ -884,24 +886,27 @@ class Picture
         }
 
         $image = $this->loadImage($source, $ext);
-        $cur_width = imagesx($image);
-        $cur_height = imagesy($image);
+        // Sizes and cropping are calculated on the image as it is displayed. It
+        // is turned once resized: turning the source would need twice the memory.
+        $orientation = $ext === 'jpg' && $dest === $source ? $this->getOrientation($source) : 1;
+        $swap = $orientation >= 5;
+        $cur_width = $swap ? imagesy($image) : imagesx($image);
+        $cur_height = $swap ? imagesx($image) : imagesy($image);
 
         $ratio = $cur_width / $cur_height;
 
-        // Define cropping variables if necessary.
-        $thumb_cropped = false;
         // Cropping is based on the smallest side of the source in order to
         // provide as less focusing options as possible if the source doesn't
         // fit the final ratio (center, top, bottom, left, right).
         $min_size = min($cur_width, $cur_height);
-        // Cropping dimensions.
-        $crop_width = $min_size;
-        $crop_height = $min_size;
-        // Cropping focus.
+        // Part of the image to keep, all of it by default.
+        $crop_width = $cur_width;
+        $crop_height = $cur_height;
         $crop_x = 0;
         $crop_y = 0;
         if (isset($cropping['ratio']) && isset($cropping['focus'])) {
+            $crop_width = $min_size;
+            $crop_height = $min_size;
             // Calculate cropping dimensions
             switch ($cropping['ratio']) {
                 case 'portrait_ratio':
@@ -947,13 +952,24 @@ class Picture
                     $crop_x = $cur_width - $crop_width;
                     break;
             }
-            // Cropped image.
-            $thumb_cropped = imagecreatetruecolor((int)$crop_width, (int)$crop_height);
         } elseif ($cur_width > $cur_height) {
             // Otherwise, calculate image size according to the source's ratio.
             $h = round($w / $ratio);
         } else {
             $w = round($h * $ratio);
+        }
+
+        // Back to the source image, as it is stored.
+        if (in_array($orientation, [2, 3, 6, 7], strict: true)) {
+            $crop_x = $cur_width - $crop_width - $crop_x;
+        }
+        if (in_array($orientation, [3, 4, 7, 8], strict: true)) {
+            $crop_y = $cur_height - $crop_height - $crop_y;
+        }
+        if ($swap) {
+            [$crop_x, $crop_y] = [$crop_y, $crop_x];
+            [$crop_width, $crop_height] = [$crop_height, $crop_width];
+            [$w, $h] = [$h, $w];
         }
 
         //fix typehints
@@ -973,48 +989,22 @@ class Picture
         imagesavealpha($image, enable: true);
         imagealphablending($thumb, enable: false);
         imagesavealpha($thumb, enable: true);
-        if ($thumb_cropped !== false) { // Crop
-            imagealphablending($thumb_cropped, enable: false);
-            imagesavealpha($thumb_cropped, enable: true);
-            // First, crop.
-            imagecopyresampled(
-                dst_image: $thumb_cropped,
-                src_image: $image,
-                dst_x: 0,
-                dst_y: 0,
-                src_x: $crop_x,
-                src_y: $crop_y,
-                dst_width: $cur_width,
-                dst_height: $cur_height,
-                src_width: $cur_width,
-                src_height: $cur_height
-            );
-            // Then, resize.
-            imagecopyresampled(
-                dst_image: $thumb,
-                src_image: $thumb_cropped,
-                dst_x: 0,
-                dst_y: 0,
-                src_x: 0,
-                src_y: 0,
-                dst_width: $w,
-                dst_height: $h,
-                src_width: $crop_width,
-                src_height: $crop_height
-            );
-        } else { // Resize
-            imagecopyresampled(
-                dst_image: $thumb,
-                src_image: $image,
-                dst_x: 0,
-                dst_y: 0,
-                src_x: 0,
-                src_y: 0,
-                dst_width: $w,
-                dst_height: $h,
-                src_width: $cur_width,
-                src_height: $cur_height
-            );
+        // Crop and resize at once: a cropped copy would need twice the memory.
+        imagecopyresampled(
+            dst_image: $thumb,
+            src_image: $image,
+            dst_x: 0,
+            dst_y: 0,
+            src_x: $crop_x,
+            src_y: $crop_y,
+            dst_width: $w,
+            dst_height: $h,
+            src_width: $crop_width,
+            src_height: $crop_height
+        );
+
+        if ($orientation !== 1) {
+            $thumb = $this->applyOrientation($thumb, $orientation);
         }
 
         return match ($ext) {
@@ -1027,22 +1017,20 @@ class Picture
     }
 
     /**
-     * Load an image, turned the way it has to be displayed
+     * Load an image
      *
      * @param string $source Image path
      * @param string $ext    File's extension
      */
     private function loadImage(string $source, string $ext): GdImage
     {
-        $image = match ($ext) {
+        return match ($ext) {
             'jpg' => imagecreatefromjpeg($source),
             'png' => imagecreatefrompng($source),
             'gif' => imagecreatefromgif($source),
             'webp' => imagecreatefromwebp($source),
             default => throw new UnhandledMatchError($ext),
         };
-
-        return $ext === 'jpg' ? $this->applyOrientation($image, $this->getOrientation($source)) : $image;
     }
 
     /**
@@ -1065,7 +1053,8 @@ class Picture
             return 1;
         }
 
-        return (int)($exif['Orientation'] ?? 1);
+        $orientation = (int)($exif['Orientation'] ?? 1);
+        return $orientation >= 1 && $orientation <= 8 ? $orientation : 1;
     }
 
     /**
@@ -1092,7 +1081,11 @@ class Picture
             default => 0
         };
         if ($angle !== 0) {
-            $image = imagerotate($image, $angle, 0);
+            //Safe version gives an argument PHP 8.3 no longer accepts
+            $image = imagerotate($image, $angle, 0); // @phpstan-ignore theCodingMachineSafe.function
+            if ($image === false) {
+                throw new \RuntimeException('Unable to turn picture');
+            }
         }
 
         if (in_array($orientation, [2, 5, 7], strict: true)) {
@@ -1130,6 +1123,9 @@ class Picture
 
         try {
             $image = $this->loadImage($path, $ext);
+            if ($ext === 'jpg') {
+                $image = $this->applyOrientation($image, $this->getOrientation($path));
+            }
             imagealphablending($image, enable: false);
             imagesavealpha($image, enable: true);
             $written = match ($ext) {
