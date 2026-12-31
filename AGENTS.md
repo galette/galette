@@ -162,6 +162,11 @@ worktrees served at once from logging each other out, since
 previous one back when it stops, so a checkout also served by Apache keeps
 working.
 
+Telemetry, sent on its own from the first page served, goes to nowhere
+(`http://127.0.0.1:1/`): a development instance must not be counted among the real
+ones. To try it, set `GALETTE_TELEMETRY_URI` in the environment of `bin/serve` to
+the address of a telemetry server of your own.
+
 **Not to be confused with the E2E server.** `bin/router.php` serves the real
 installation of the checkout: `galette/config/`, `galette/data/` and
 `galette/plugins/` are used as-is. `tests/router_e2e.php` serves the *test*

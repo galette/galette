@@ -34,6 +34,10 @@ Reachable on http://127.0.0.1:<port>/, administrator account admin/admin.
 Both engines may be installed side by side; switching back and forth with --db
 reuses each installation instead of wiping it. The database container is removed
 when the server stops, its data is kept for the next run.
+
+Telemetry is sent to nowhere, for this instance not to be counted among the real
+ones. To try it, give the address of a telemetry server of your own:
+GALETTE_TELEMETRY_URI=http://localhost:8080/ bin/serve
 EOF
 }
 
