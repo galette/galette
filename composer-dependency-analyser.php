@@ -16,6 +16,9 @@ $config = new Configuration();
 if (extension_loaded('Zend OPcache')) {
     $config->ignoreErrorsOnExtension('ext-zend-opcache', [ErrorType::SHADOW_DEPENDENCY]);
 }
+if (extension_loaded('exif')) {
+    $config->ignoreErrorsOnExtension('ext-exif', [ErrorType::SHADOW_DEPENDENCY]);
+}
 
 return $config
     ->addPathsToScan([

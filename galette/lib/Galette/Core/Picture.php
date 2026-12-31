@@ -25,6 +25,7 @@ use Galette\Exception\MissingAssetException;
 use Galette\Repository\Members;
 use Galette\IO\FileTrait;
 use Galette\IO\UploadSize;
+use GdImage;
 use UnhandledMatchError;
 
 use function Safe\file_get_contents;
@@ -35,9 +36,15 @@ use function Safe\fread;
 use function Safe\fwrite;
 use function Safe\getimagesize;
 use function Safe\imagealphablending;
+use function Safe\imagecreatefromgif;
+use function Safe\imagecreatefromjpeg;
+use function Safe\imagecreatefrompng;
+use function Safe\imagecreatefromwebp;
 use function Safe\imagecreatetruecolor;
 use function Safe\imagesavealpha;
 use function Safe\imagecopyresampled;
+use function Safe\imageflip;
+use function Safe\imagerotate;
 use function Safe\mkdir;
 use function Safe\opendir;
 use function Safe\preg_match;
@@ -87,6 +94,8 @@ class Picture
     protected string $store_path = GALETTE_PHOTOS_PATH;
     protected int $max_width = 200;
     protected int $max_height = 200;
+    /** Rewrite pictures that do not need to be resized, to drop their metadata */
+    protected bool $rewrite_small = true;
     private StatementInterface $insert_stmt;
     /** @var ?array<string, mixed> */
     private ?array $cropping = null;
@@ -603,6 +612,8 @@ class Picture
                 dest: null,
                 cropping: $this->cropping
             );
+        } elseif ($this->rewrite_small) {
+            $this->rewriteImage($this->buildDestPath(), $this->extension);
         }
 
         return $this->storeInDb(zdb: $zdb, id: $this->db_id, file: $this->buildDestPath(), ext: $this->extension);
@@ -872,7 +883,9 @@ class Picture
                 return false;
         }
 
-        [$cur_width, $cur_height] = getimagesize($source);
+        $image = $this->loadImage($source, $ext);
+        $cur_width = imagesx($image);
+        $cur_height = imagesy($image);
 
         $ratio = $cur_width / $cur_height;
 
@@ -950,19 +963,9 @@ class Picture
         $crop_y = (int)$crop_y;
         $crop_width = (int)$crop_width;
         $crop_height = (int)$crop_height;
-        $cur_width = (int)$cur_width;
-        $cur_height = (int)$cur_height;
 
         // Resized image.
         $thumb = imagecreatetruecolor($w, $h);
-
-        $image = match ($ext) {
-            'jpg' => imagecreatefromjpeg($source), // @phpstan-ignore theCodingMachineSafe.function
-            'png' => imagecreatefrompng($source), // @phpstan-ignore theCodingMachineSafe.function
-            'gif' => imagecreatefromgif($source), // @phpstan-ignore theCodingMachineSafe.function
-            'webp' => imagecreatefromwebp($source), // @phpstan-ignore theCodingMachineSafe.function
-            default => throw new UnhandledMatchError($ext),
-        };
 
         // Turn off alpha blending and set alpha flag. That prevent alpha
         // transparency to be saved as an arbitrary color (black in my tests)
@@ -1021,6 +1024,130 @@ class Picture
             'webp' => imagewebp($thumb, $dest), // @phpstan-ignore theCodingMachineSafe.function, match.alwaysTrue
             default => false
         };
+    }
+
+    /**
+     * Load an image, turned the way it has to be displayed
+     *
+     * @param string $source Image path
+     * @param string $ext    File's extension
+     */
+    private function loadImage(string $source, string $ext): GdImage
+    {
+        $image = match ($ext) {
+            'jpg' => imagecreatefromjpeg($source),
+            'png' => imagecreatefrompng($source),
+            'gif' => imagecreatefromgif($source),
+            'webp' => imagecreatefromwebp($source),
+            default => throw new UnhandledMatchError($ext),
+        };
+
+        return $ext === 'jpg' ? $this->applyOrientation($image, $this->getOrientation($source)) : $image;
+    }
+
+    /**
+     * Get EXIF orientation of a JPEG file
+     *
+     * @param string $source Image path
+     *
+     * @return int EXIF value, from 1 (nothing to do) to 8
+     */
+    private function getOrientation(string $source): int
+    {
+        if (!$this->canReadOrientation()) {
+            return 1;
+        }
+
+        try {
+            $exif = @exif_read_data($source); // @phpstan-ignore theCodingMachineSafe.function
+        } catch (Throwable) {
+            // no log: missing or malformed metadata, picture is used as is
+            return 1;
+        }
+
+        return (int)($exif['Orientation'] ?? 1);
+    }
+
+    /**
+     * Can EXIF orientation be read? The extension is optional.
+     */
+    protected function canReadOrientation(): bool
+    {
+        return function_exists('exif_read_data');
+    }
+
+    /**
+     * Turn an image according to its EXIF orientation
+     *
+     * @param GdImage $image       Image
+     * @param int     $orientation EXIF orientation
+     */
+    private function applyOrientation(GdImage $image, int $orientation): GdImage
+    {
+        //imagerotate() turns counterclockwise
+        $angle = match ($orientation) {
+            3 => 180,
+            5, 6 => 270,
+            7, 8 => 90,
+            default => 0
+        };
+        if ($angle !== 0) {
+            $image = imagerotate($image, $angle, 0);
+        }
+
+        if (in_array($orientation, [2, 5, 7], strict: true)) {
+            imageflip($image, IMG_FLIP_HORIZONTAL);
+        } elseif ($orientation === 4) {
+            imageflip($image, IMG_FLIP_VERTICAL);
+        }
+
+        return $image;
+    }
+
+    /**
+     * Rewrite an image without resizing it, to drop its metadata.
+     *
+     * The original file is kept when it cannot be rewritten safely.
+     *
+     * @param string $path Image path
+     * @param string $ext  File's extension
+     */
+    private function rewriteImage(string $path, string $ext): void
+    {
+        //GIF files have no EXIF metadata, and would lose their animation
+        if ($ext === 'gif') {
+            return;
+        }
+
+        //without its metadata, the picture could be displayed sideways
+        if ($ext === 'jpg' && !$this->canReadOrientation()) {
+            Analog::log(
+                '[' . static::class . '] EXIF extension is missing, picture metadata are kept.',
+                Analog::WARNING
+            );
+            return;
+        }
+
+        try {
+            $image = $this->loadImage($path, $ext);
+            imagealphablending($image, enable: false);
+            imagesavealpha($image, enable: true);
+            $written = match ($ext) {
+                'jpg' => imagejpeg($image, $path, 90), // @phpstan-ignore theCodingMachineSafe.function
+                'png' => imagepng($image, $path), // @phpstan-ignore theCodingMachineSafe.function
+                'webp' => imagewebp($image, $path, 90), // @phpstan-ignore theCodingMachineSafe.function
+                default => throw new UnhandledMatchError($ext),
+            };
+            if (!$written) {
+                throw new \RuntimeException('Unable to write ' . $path);
+            }
+        } catch (Throwable $e) {
+            Logs::exception(
+                $e,
+                '[' . static::class . '] Unable to rewrite picture, its metadata are kept',
+                Analog::WARNING
+            );
+        }
     }
 
     /**
