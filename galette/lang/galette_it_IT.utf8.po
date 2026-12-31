@@ -31,13 +31,13 @@
 # Pierfrancesco Passerini <p.passerini@gmail.com>, 2026.
 # Demis Palma <demis.palma@gmail.com>, 2026.
 # Johan Cwiklinski <trasher@users.noreply.hosted.weblate.org>, 2026.
+# raviolo <raviolo@users.noreply.hosted.weblate.org>, 2026.
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-12-30 23:25+0000\n"
-"PO-Revision-Date: 2026-12-20 08:28+0000\n"
-"Last-Translator: Johan Cwiklinski "
-"<trasher@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2026-12-31 17:16+0000\n"
+"Last-Translator: raviolo <raviolo@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Italian <https://hosted.weblate.org/projects/galette/galette/"
 "it/>\n"
 "Language: it_IT\n"
@@ -83,28 +83,28 @@ msgid "Plugins"
 msgstr "Plugin"
 
 msgid "Roles"
-msgstr ""
+msgstr "Ruoli"
 
 msgid "Webhooks"
-msgstr ""
+msgstr "Webhooks"
 
 msgid "API"
-msgstr ""
+msgstr "API"
 
 msgid "Create members"
-msgstr ""
+msgstr "Crea membri"
 
 msgid "Create child members"
-msgstr ""
+msgstr "Crea membri figli"
 
 msgid "Display members"
-msgstr ""
+msgstr "Mostra membri"
 
 msgid "Edit members"
-msgstr ""
+msgstr "Modifica membri"
 
 msgid "Delete members"
-msgstr ""
+msgstr "Cancella membri"
 
 msgid ""
 "Manage members administrative information (status, exemption, account, "
@@ -112,31 +112,33 @@ msgid ""
 msgstr ""
 
 msgid "Grant administrator rights to members"
-msgstr ""
+msgstr "Assegna privilegi di amministratore ai membri"
 
 msgid "Change or delete members in mass"
-msgstr ""
+msgstr "Modifica o rimuovi più membri"
 
 msgid "Send members new password links, reset their two-factor authentication"
 msgstr ""
+"Invia ai membri nuovi link per il cambio password, resetta la loro "
+"autenticazione a due fattori"
 
 msgid "Import members"
-msgstr ""
+msgstr "Importa membri"
 
 msgid "Export members as CSV"
-msgstr ""
+msgstr "Esporta membri in un CSV"
 
 msgid "Print members cards, labels and attendance sheets"
 msgstr ""
 
 msgid "Create contributions"
-msgstr ""
+msgstr "Aggiungi contributi"
 
 msgid "Display contributions"
-msgstr ""
+msgstr "Mostra contributi"
 
 msgid "Add contributions in mass"
-msgstr ""
+msgstr "Aggiungi più contributi"
 
 msgid "Edit contributions"
 msgstr ""
@@ -393,7 +395,7 @@ msgstr "Devi inserire sia il login che la password."
 msgid ""
 "Galette is currently under maintenance, only the super administrator can log "
 "in."
-msgstr ""
+msgstr "Galette è sotto manutenzione, solo il super amministratore può entrare."
 
 msgid "Login"
 msgstr "Login"
@@ -443,6 +445,8 @@ msgstr "Imitazione conclusa"
 
 msgid "Password recovery is not available. Please contact an administrator."
 msgstr ""
+"Il recupero della password non è attivo. Per favore contatta un "
+"amministratore."
 
 msgid "Password recovery"
 msgstr "Recupero password"
@@ -458,7 +462,7 @@ msgid ""
 msgstr ""
 
 msgid "Too many requests. Please try again later."
-msgstr ""
+msgstr "Troppe richieste. Per favore riprova più tardi."
 
 msgid "Password recovery throttled"
 msgstr ""
@@ -2116,11 +2120,11 @@ msgstr "Quanto fa %1$s meno %2$s?"
 
 #, php-format
 msgid "How much is %1$s on which we retire %2$s?"
-msgstr "Quanto costa %1$s su cui ritiriamo %2$s?"
+msgstr "Se dal numero %1$s sottraggo %2$s, quanto mi rimane?"
 
 #, php-format
 msgid "How much is %2$s retired to %1$s?"
-msgstr "Quanto viene ritirato da %2$s a %1$s?"
+msgstr "Quanto ti rimane se sottrai %2$s dal numero %1$s?"
 
 #, php-format
 msgid "I have %1$s Galettes, I give %2$s of them. How many Galettes do I have?"
@@ -2132,7 +2136,7 @@ msgstr "Nessuno"
 #. TRANS: %1$s is the path to a translation file, %2$s a console command
 #, php-format
 msgid "Translation file %1$s is missing or outdated; run %2$s."
-msgstr ""
+msgstr "Il file di traduzione %1$s manca o non è aggiornato; esegui %2$s."
 
 #, php-format
 msgid "Unknown lang (%1$s)"
@@ -2140,7 +2144,7 @@ msgstr "Lingua sconosciuta (%1$s)"
 
 #. TRANS: installation step title, where the system requirements are verified
 msgid "Before updating"
-msgstr ""
+msgstr "Prima di aggiornare"
 
 #. TRANS: installation step title, where the system requirements are verified
 msgctxt "installation step"
@@ -2157,7 +2161,7 @@ msgid "Database access and permissions"
 msgstr "Accesso alla banca dati e permessi"
 
 msgid "Update result"
-msgstr ""
+msgstr "Aggiorna il risultato"
 
 msgid "Admin parameters"
 msgstr "Parametri amministratore"
@@ -2605,7 +2609,7 @@ msgid "Status:"
 msgstr "Stato:"
 
 msgid "Name:"
-msgstr "Nome:"
+msgstr "Cognome:"
 
 msgid "First name:"
 msgstr "Nome:"
@@ -3889,7 +3893,7 @@ msgstr "Lo script di post contribuzione è fallito."
 #. TRANS: %1$s is a list of members identifiers
 #, php-format
 msgid "Members with the same name: %1$s"
-msgstr ""
+msgstr "Membri con lo stesso nome: %1$s"
 
 msgid "Former email address told about its replacement"
 msgstr ""
@@ -4245,7 +4249,7 @@ msgid "- Unknown payment type!"
 msgstr "- Metodo di pagamento sconosciuto!"
 
 msgid "Something went wrong during mass edition!"
-msgstr "Qualcosa è andato storto nell'edizione massiva!"
+msgstr "Qualcosa è andato storto nella modifica multipla!"
 
 msgid "Due free"
 msgstr "Importo libero"
@@ -5076,7 +5080,7 @@ msgid "Mass change"
 msgstr "Cambiamenti massivi"
 
 msgid "Mass add contributions"
-msgstr "Aggiunta contributi in massa"
+msgstr "Aggiungi più di un contributo"
 
 msgid "Generate labels"
 msgstr "Genera etichette"
