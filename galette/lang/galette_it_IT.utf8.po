@@ -30,15 +30,16 @@
 # Fuurio Williams <yellbilly@gmail.com>, 2026.
 # Pierfrancesco Passerini <p.passerini@gmail.com>, 2026.
 # Demis Palma <demis.palma@gmail.com>, 2026.
-# Johan Cwiklinski <trasher@users.noreply.hosted.weblate.org>, 2026.
+# Johan Cwiklinski <trasher@users.noreply.hosted.weblate.org>, 2026, 2027.
 # raviolo <raviolo@users.noreply.hosted.weblate.org>, 2026.
 # Demis Palma <colesterolo@users.noreply.hosted.weblate.org>, 2027.
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-12-31 16:46+0000\n"
-"PO-Revision-Date: 2027-01-01 18:09+0000\n"
-"Last-Translator: Demis Palma <colesterolo@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2027-01-01 20:49+0000\n"
+"Last-Translator: Johan Cwiklinski <trasher@users.noreply.hosted.weblate.org>"
+"\n"
 "Language-Team: Italian <https://hosted.weblate.org/projects/galette/galette/"
 "it/>\n"
 "Language: it_IT\n"
@@ -6823,7 +6824,7 @@ msgid "Footer"
 msgstr "Piè di pagina"
 
 msgid "Body"
-msgstr "Stato della carrozzeria"
+msgstr "Corpo"
 
 msgid "CSS styles"
 msgstr "Stili CSS"
