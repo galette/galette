@@ -554,10 +554,6 @@ class Picture
 
         $ratio = $cur_width / $cur_height;
 
-        // Cropping is based on the smallest side of the source in order to
-        // provide as less focusing options as possible if the source doesn't
-        // fit the final ratio (center, top, bottom, left, right).
-        $min_size = min($cur_width, $cur_height);
         // Part of the image to keep, all of it by default.
         $crop_width = $cur_width;
         $crop_height = $cur_height;
@@ -565,11 +561,15 @@ class Picture
         $crop_y = 0;
         if (isset($cropping['ratio']) && isset($cropping['focus'])) {
             // Calculate cropping and resizing dimensions
-            [$crop_width, $crop_height, $w, $h] = $this->getCropSize(ratio_name: $cropping['ratio'], ratio: $ratio, min_size: $min_size, w: $w, h: $h);
+            [$crop_width, $crop_height, $w, $h] = $this->getCropSize(
+                ratio_name: $cropping['ratio'],
+                cur_size: [$cur_width, $cur_height],
+                w: $w,
+                h: $h
+            );
             // Calculate focus coordinates
             [$crop_x, $crop_y] = $this->getCropFocus(
                 focus: $cropping['focus'],
-                ratio: $ratio,
                 cur_size: [$cur_width, $cur_height],
                 crop_size: [$crop_width, $crop_height]
             );
@@ -670,26 +670,31 @@ class Picture
     /**
      * Get cropping dimensions, and resizing ones
      *
-     * Cropping is based on the smallest side of the source.
+     * Cropping is based on the smallest side of the source in order to
+     * provide as less focusing options as possible if the source doesn't
+     * fit the final ratio (center, top, bottom, left, right).
      *
-     * @param mixed     $ratio_name Requested ratio
-     * @param float|int $ratio      Source ratio
-     * @param int       $min_size   Source smallest side
-     * @param float|int $w          Resizing width
-     * @param float|int $h          Resizing height
+     * @param mixed           $ratio_name Requested ratio
+     * @param array{int, int} $cur_size   Source width and height
+     * @param float|int       $w          Resizing width
+     * @param float|int       $h          Resizing height
      *
      * @return array{float|int, float|int, float|int, float|int} Cropping width and height, resizing width and height
      */
-    private function getCropSize(mixed $ratio_name, float|int $ratio, int $min_size, float|int $w, float|int $h): array
+    private function getCropSize(mixed $ratio_name, array $cur_size, float|int $w, float|int $h): array
     {
-        $crop_width = $min_size;
-        $crop_height = $min_size;
+        [$cur_width, $cur_height] = $cur_size;
+        $crop_width = min($cur_width, $cur_height);
+        $crop_height = $crop_width;
         switch ($ratio_name) {
             case 'portrait_ratio':
                 // Calculate cropping dimensions
-                if ($ratio < 1) {
+                if ($cur_width * 4 < $cur_height * 3) {
                     $crop_height = ceil($crop_width * 4 / 3);
                 } else {
+                    // Source is not as tall as the ratio: all its height is kept,
+                    // a taller area would not fit in.
+                    $crop_height = $cur_height;
                     $crop_width = ceil($crop_height * 3 / 4);
                 }
                 // Calculate resizing dimensions
@@ -697,9 +702,12 @@ class Picture
                 break;
             case 'landscape_ratio':
                 // Calculate cropping dimensions
-                if ($ratio > 1) {
+                if ($cur_width * 3 > $cur_height * 4) {
                     $crop_width = ceil($crop_height * 4 / 3);
                 } else {
+                    // Source is not as wide as the ratio: all its width is kept,
+                    // a wider area would not fit in.
+                    $crop_width = $cur_width;
                     $crop_height = ceil($crop_width * 3 / 4);
                 }
                 // Calculate resizing dimensions
@@ -713,13 +721,12 @@ class Picture
      * Get cropping focus coordinates
      *
      * @param mixed                       $focus     Requested focus
-     * @param float|int                   $ratio     Source ratio
      * @param array{int, int}             $cur_size  Source width and height
      * @param array{float|int, float|int} $crop_size Cropping width and height
      *
      * @return array{float|int, float|int} Cropping x and y
      */
-    private function getCropFocus(mixed $focus, float|int $ratio, array $cur_size, array $crop_size): array
+    private function getCropFocus(mixed $focus, array $cur_size, array $crop_size): array
     {
         [$cur_width, $cur_height] = $cur_size;
         [$crop_width, $crop_height] = $crop_size;
@@ -727,12 +734,8 @@ class Picture
         $crop_y = 0;
         switch ($focus) {
             case 'center':
-                if ($ratio >= 1) {
-                    $crop_x = ceil(($cur_width - $crop_width) / 2);
-                }
-                if ($ratio <= 1) {
-                    $crop_y = ceil(($cur_height - $crop_height) / 2);
-                }
+                $crop_x = ceil(($cur_width - $crop_width) / 2);
+                $crop_y = ceil(($cur_height - $crop_height) / 2);
                 break;
             case 'top':
                 $crop_x = ceil(($cur_width - $crop_width) / 2);

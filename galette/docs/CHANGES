@@ -92,6 +92,7 @@ Plugins
 - Version is asked again when updating from Galette older than 0.7
 - Two-factor authentication is no longer asked to be enabled while impersonating a member
 - Members photos could be displayed sideways, and small ones kept their metadata
+- Cropping a nearly square member photo added black bands
 
 1.3.6 -> 1.3.7
 
