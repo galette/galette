@@ -11,14 +11,17 @@ declare(strict_types=1);
 namespace Galette\Controllers;
 
 use Galette\Controllers\Attributes\Route;
+use Slim\Psr7\Request;
 use Slim\Psr7\Response;
 use Galette\Core\Picture;
 use Galette\Core\PictureSize;
 use Galette\Entity\Adherent;
 
 use function Safe\file_get_contents;
+use function Safe\filemtime;
 use function Safe\fopen;
 use function Safe\fwrite;
+use function Safe\preg_replace;
 use function Safe\rewind;
 
 /**
@@ -32,23 +35,65 @@ class ImagesController extends AbstractController
     /**
      * Send response
      *
+     * Browsers keep pictures, but ask each time whether they can use them: rights are checked again,
+     * and contents are sent only when they have changed.
+     *
      * @param Response    $response Response
      * @param Picture     $picture  Picture to send
      * @param PictureSize $size     Size to send it at
+     * @param ?Request    $request  Request, to send nothing when the browser already has the picture
      */
-    protected function sendResponse(Response $response, Picture $picture, PictureSize $size): Response
-    {
-        $response = $response->withHeader('Content-Type', $picture->getMime())
-            ->withHeader('Content-Transfer-Encoding', 'binary')
+    protected function sendResponse(
+        Response $response,
+        Picture $picture,
+        PictureSize $size,
+        ?Request $request = null
+    ): Response {
+        $path = $picture->getPath($size);
+        $contents = file_get_contents($path);
+        $etag = '"' . hash('xxh128', $contents) . '"';
+
+        $response = $response
+            //sent even without contents: PHP would tell it is HTML
+            ->withHeader('Content-Type', $picture->getMime())
+            ->withHeader('Cache-Control', 'private, no-cache')
+            //replace the ones PHP sends along with the session
             ->withHeader('Expires', '0')
-            ->withHeader('Cache-Control', 'must-revalidate')
-            ->withHeader('Pragma', 'public');
+            ->withHeader('Pragma', 'no-cache')
+            ->withHeader('ETag', $etag)
+            ->withHeader('Last-Modified', gmdate('D, d M Y H:i:s', filemtime($path)) . ' GMT');
+
+        if ($request !== null && $this->isKnown($request, $etag)) {
+            return $response->withStatus(304);
+        }
 
         $stream = fopen('php://memory', 'r+');
-        fwrite($stream, file_get_contents($picture->getPath($size)));
+        fwrite($stream, $contents);
         rewind($stream);
 
-        return $response->withBody(new \Slim\Psr7\Stream($stream));
+        return $response
+            ->withHeader('Content-Transfer-Encoding', 'binary')
+            ->withBody(new \Slim\Psr7\Stream($stream));
+    }
+
+    /**
+     * Does the browser already have these contents?
+     *
+     * If-Modified-Since is not looked at: the picture sent depends on rights, and the default one is
+     * older than the photo it stands for.
+     *
+     * @param Request $request Request
+     * @param string  $etag    Tag of the contents to send
+     */
+    private function isKnown(Request $request, string $etag): bool
+    {
+        foreach (explode(',', $request->getHeaderLine('If-None-Match')) as $known) {
+            //servers mark tags as weak when they compress contents
+            if (preg_replace('/^W\//', '', trim($known)) === $etag) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -64,6 +109,7 @@ class ImagesController extends AbstractController
     /**
      * Logo route
      *
+     * @param Request  $request  Request
      * @param Response $response Response
      * @param ?string  $size     Requested size
      */
@@ -73,14 +119,20 @@ class ImagesController extends AbstractController
         methods: ['GET'],
         requiresAuth: false
     )]
-    public function logo(Response $response, ?string $size = null): Response
+    public function logo(Request $request, Response $response, ?string $size = null): Response
     {
-        return $this->sendResponse($response, $this->logo, $this->getSize($size));
+        return $this->sendResponse(
+            response: $response,
+            picture: $this->logo,
+            size: $this->getSize($size),
+            request: $request
+        );
     }
 
     /**
      * Print logo route
      *
+     * @param Request  $request  Request
      * @param Response $response Response
      * @param ?string  $size     Requested size
      */
@@ -90,14 +142,20 @@ class ImagesController extends AbstractController
         methods: ['GET'],
         requiresAuth: false
     )]
-    public function printLogo(Response $response, ?string $size = null): Response
+    public function printLogo(Request $request, Response $response, ?string $size = null): Response
     {
-        return $this->sendResponse($response, $this->print_logo, $this->getSize($size));
+        return $this->sendResponse(
+            response: $response,
+            picture: $this->print_logo,
+            size: $this->getSize($size),
+            request: $request
+        );
     }
 
     /**
      * Photos
      *
+     * @param Request  $request  Request
      * @param Response $response Response
      * @param int      $id       Member id
      * @param Adherent $adh      Member
@@ -111,6 +169,7 @@ class ImagesController extends AbstractController
         requiresAuth: false
     )]
     public function photo(
+        Request $request,
         Response $response,
         int $id,
         Adherent $adh,
@@ -127,7 +186,12 @@ class ImagesController extends AbstractController
 
         $requested = $this->getSize($size);
         if ($adh->canShowPhoto($this->login)) {
-            return $this->sendResponse($response, $adh->getPicture(), $requested);
+            return $this->sendResponse(
+                response: $response,
+                picture: $adh->getPicture(),
+                size: $requested,
+                request: $request
+            );
         }
 
         if ($this->isInPublicGallery($adh)) {
@@ -142,7 +206,7 @@ class ImagesController extends AbstractController
             }
         }
 
-        return $this->sendResponse($response, $picture, $requested);
+        return $this->sendResponse(response: $response, picture: $picture, size: $requested, request: $request);
     }
 
     /**

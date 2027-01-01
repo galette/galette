@@ -206,8 +206,6 @@ class MembersController extends CrudController
                 'self_adh'             => true,
                 'autocomplete_options' => true,
                 'osocials'             => new Social($this->zdb),
-                // pseudo random int
-                'time'                 => time(),
                 'titles_list'          => $titles->getList(),
                 'fieldsets'            => $form_elements['fieldsets'],
                 'hidden_elements'      => $form_elements['hiddens'],
@@ -471,7 +469,6 @@ class MembersController extends CrudController
                 'pref_card_self'    => $this->preferences->pref_card_self,
                 'groups'            => Groups::getSimpleList($this->zdb),
                 'readable_groups'   => $this->accessControl->getGroupScope('group:read'),
-                'time'              => time(),
                 'display_elements'  => $display_elements,
                 'email_check'       => $this->getEmailCheckParams($member),
                 'show_photo'        => $fc->isVisibleFor('photo', $this->login->getAccessLevel()),
@@ -780,8 +777,6 @@ class MembersController extends CrudController
                 'members' => $members,
                 'nb_members' => $m->getCount(),
                 'filters' => $filters,
-                // pseudo random int
-                'time' => time(),
             ]
         );
         return $response;
@@ -1456,8 +1451,6 @@ class MembersController extends CrudController
                 'page_title'        => $title,
                 'member'            => $member,
                 'self_adh'          => false,
-                // pseudo random int
-                'time'              => time(),
                 'titles_list'       => $titles->getList(),
                 'statuts'           => $this->status->getList(),
                 'groups'            => $groups_list,
