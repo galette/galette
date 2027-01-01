@@ -57,6 +57,51 @@ test.describe('Member Fixtures', () => {
     await expect(page.locator('#member_card')).toContainText('SKYWALKER Luke');
   });
 
+  test('Fixtures - Display member photo at full size', async ({ loggedInPage: page }) => {
+    await page.goto('/members');
+
+    const searchInput = page.getByRole('textbox', { name: 'Search:' });
+    await searchInput.fill('luke');
+    await page.locator('button[type="submit"]').first().click({ timeout: 5000 });
+    await page.waitForTimeout(500);
+
+    await page.locator('a:has-text("Skywalker")').first().click({ timeout: 5000 });
+    await expect(page.locator('#member_card')).toContainText('SKYWALKER Luke');
+    const memberUrl = page.url();
+
+    const link = page.locator('#member_card a.fullimage');
+    await expect(link).toHaveAttribute('href', /\/photo\/\d+\/full$/);
+    await link.click();
+
+    // displayed over the page, not in place of it
+    const photo = page.locator('.ui.modal.fullimage.visible img');
+    await expect(photo).toBeVisible();
+    await expect(photo).toHaveAttribute('src', /\/photo\/\d+\/full$/);
+    await expect(page).toHaveURL(memberUrl);
+
+    // a dialog, with a close button the keyboard reaches
+    const modal = page.locator('.ui.modal.fullimage');
+    await expect(modal).toHaveAttribute('role', 'dialog');
+    await expect(modal).toHaveAttribute('aria-label', /\S/);
+    await expect(modal.locator('.close.icon')).toHaveAttribute('tabindex', '0');
+
+    // a picture taller than the window stays inside it
+    const viewport = page.viewportSize();
+    expect(viewport).not.toBeNull();
+    await expect(async () => {
+      const shown = await photo.evaluate((img: HTMLImageElement) => {
+        const rect = img.getBoundingClientRect();
+        return { top: rect.top, bottom: rect.bottom, natural: img.naturalHeight };
+      });
+      expect(shown.natural).toBeGreaterThan(viewport!.height);
+      expect(shown.top).toBeGreaterThanOrEqual(0);
+      expect(shown.bottom).toBeLessThanOrEqual(viewport!.height);
+    }).toPass({ timeout: 5000 });
+
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.ui.modal.fullimage')).toHaveCount(0);
+  });
+
   test('Fixtures - Verify search functionality', async ({ loggedInPage: page }) => {
     await page.goto('/members');
 
