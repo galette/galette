@@ -2,7 +2,7 @@
 # Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
 # This file is distributed under the same license as the PACKAGE package.
 # Jože Felicijan <joze@felicijan.com>, 2026.
-# Jože Felicijan <felicijan@users.noreply.hosted.weblate.org>, 2026.
+# Jože Felicijan <felicijan@users.noreply.hosted.weblate.org>, 2026, 2027.
 # Weblate Translation Memory <noreply-mt-weblate-translation-memory@weblate.org>, 2026.
 # Johan Cwiklinski <trasher@users.noreply.hosted.weblate.org>, 2026.
 msgid ""
@@ -10,9 +10,9 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-12-31 16:46+0000\n"
-"PO-Revision-Date: 2026-12-30 16:52+0000\n"
-"Last-Translator: Jože Felicijan "
-"<felicijan@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2027-01-01 18:09+0000\n"
+"Last-Translator: Jože Felicijan <felicijan@users.noreply.hosted.weblate.org>"
+"\n"
 "Language-Team: Slovenian <https://hosted.weblate.org/projects/galette/"
 "galette/sl/>\n"
 "Language: sl\n"
@@ -75,7 +75,7 @@ msgid "Create child members"
 msgstr "Ustvari podrejene člane"
 
 msgid "Invite another parent for their children"
-msgstr ""
+msgstr "Povabite drugega starša za otroke"
 
 msgid "Display members"
 msgstr "Prikaži člane"
@@ -375,7 +375,7 @@ msgid "Telemetry information has been sent. Thank you!"
 msgstr "Telemetrični podatki so bili poslani. Hvala!"
 
 msgid "Telemetry is disabled."
-msgstr ""
+msgstr "Telemetrija je onemogočena."
 
 msgid "Thank you for registering!"
 msgstr "Hvala za registracijo!"
@@ -989,7 +989,7 @@ msgid "New member has been successfully added."
 msgstr "Nov član je bil uspešno dodan."
 
 msgid "You can invite another parent of this child from \"My family\"."
-msgstr ""
+msgstr "Drugega starša tega otroka lahko povabite v razdelku »Moja družina«."
 
 msgid "Your account has been created!"
 msgstr "Vaš račun je bil ustvarjen!"
@@ -1524,7 +1524,7 @@ msgid "Managed groups"
 msgstr "Upravljane skupine"
 
 msgid "Parents"
-msgstr ""
+msgstr "Starši"
 
 msgid "CSV import model"
 msgstr "CSV import model"
@@ -1577,19 +1577,21 @@ msgid "This code is no longer valid. Please start again."
 msgstr "Ta koda ni več veljavna. Prosimo, začnite znova."
 
 msgid "My family"
-msgstr ""
+msgstr "Moja družina"
 
 msgid "Please enter the email address of the member to invite."
-msgstr ""
+msgstr "Vnesite e-poštni naslov osebe, ki jo želite povabiti."
 
 #. TRANS: %1$s is the name of a member
 #, php-format
 msgid ""
 "Too many invitations are waiting for %1$s. Cancel one, or wait for an answer."
 msgstr ""
+"Za %1$s je na čakanju preveč povabil. Prekličite eno ali počakajte na "
+"odgovor."
 
 msgid "Invitation to become a parent sent"
-msgstr ""
+msgstr "Poslano je bilo povabilo za dodelitev starševstva"
 
 #. TRANS: %1$s is an email address, %2$s the name of a member
 #, php-format
@@ -1597,26 +1599,28 @@ msgid ""
 "If %1$s is the email address of a member, they are now invited to become a "
 "parent of %2$s."
 msgstr ""
+"Če je %1$s e-poštni naslov člana, je ta oseba zdaj povabljena, da postane "
+"starš osebi %2$s."
 
 msgid "Invitation to become a parent accepted"
-msgstr ""
+msgstr "Povabilo za dodelitev starševstva je bilo sprejeto"
 
 #. TRANS: %1$s is the name of a member
 #, php-format
 msgid "You are now a parent of %1$s."
-msgstr ""
+msgstr "Zdaj ste starš osebi %1$s."
 
 msgid "The invitation has been refused."
-msgstr ""
+msgstr "Povabilo je bilo zavrnjeno."
 
 msgid "The invitation has been cancelled."
-msgstr ""
+msgstr "Povabilo je bilo preklicano."
 
 msgid "Invitation to become a parent could not be sent by email"
-msgstr ""
+msgstr "Povabila za dodelitev starševstva ni bilo mogoče poslati po e-pošti"
 
 msgid "This invitation is no longer valid."
-msgstr ""
+msgstr "To povabilo ni več veljavno."
 
 msgid "Set up Galette"
 msgstr "Pripravi galeto"
@@ -2071,7 +2075,7 @@ msgid "Two-factor authentication has been reset for this member."
 msgstr "Za tega člana je bila ponastavljena dvofaktorska avtentikacija."
 
 msgid "Two-factor authentication cannot be enabled on behalf of someone else."
-msgstr ""
+msgstr "Dvofaktorske avtentikacije ni mogoče omogočiti v imenu nekoga drugega."
 
 msgid "Two-factor authentication is not enabled."
 msgstr "Dvostopenjska avtentikacija ni omogočena."
@@ -2166,15 +2170,15 @@ msgid "Tables Creation"
 msgstr "Ustvarjanje tabel"
 
 msgid "Removal of former tables"
-msgstr ""
+msgstr "Odstranjevanje starih tabel"
 
 #. TRANS: %1$s is a table name
 #, php-format
 msgid "Table %1$s"
-msgstr ""
+msgstr "Tabela %1$s"
 
 msgid "Links between tables"
-msgstr ""
+msgstr "Povezave med tabelami"
 
 msgid "Default data"
 msgstr "Privzeti podatki"
@@ -2294,7 +2298,7 @@ msgid "Database access and permissions"
 msgstr "Dostop do baze podatkov in dovoljenja"
 
 msgid "Update result"
-msgstr ""
+msgstr "Rezultat posodobitve"
 
 msgid "Admin parameters"
 msgstr "Skrbniški parametri"
@@ -2303,7 +2307,7 @@ msgid "Galette initialization"
 msgstr "Inicializacija Galette"
 
 msgid "Installation result"
-msgstr ""
+msgstr "Rezultat namestitve"
 
 msgid "Warning"
 msgstr "Opozorilo"
@@ -2312,7 +2316,7 @@ msgid "Failed operations"
 msgstr "Neuspešne operacije"
 
 msgid "To be checked"
-msgstr ""
+msgstr "Za preverjanje"
 
 msgid "Database type unknown"
 msgstr "Vrsta baze podatkov neznana"
@@ -2363,6 +2367,8 @@ msgid ""
 "The version of the database cannot be read: it cannot be updated. See the "
 "logs of Galette for details."
 msgstr ""
+"Različice zbirke podatkov ni mogoče prebrati: posodobitev ni mogoča. Za "
+"podrobnosti glejte dnevnike (log datoteke) programa Galette."
 
 #. TRANS: %1$s is the oldest version that can be updated, %2$s the prefix of tables names
 #, php-format
@@ -2373,6 +2379,12 @@ msgid ""
 "Otherwise, make sure the name of the database and the tables prefix "
 "(\"%2$s\") are the right ones."
 msgstr ""
+"V zbirki podatkov ni bila najdena nobena različica programa Galette. Če "
+"zbirka podatkov izvira iz različice, starejše od %1$s, najprej namestite "
+"najnovejšo različico Galette 1.3 in z njo posodobite zbirko podatkov, nato "
+"namestite to različico in znova zaženite postopek posodobitve. V nasprotnem "
+"primeru preverite, ali sta ime zbirke podatkov in predpona tabel (»%2$s«) "
+"pravilna."
 
 #. TRANS: %1$s is the prefix of tables names
 #, php-format
@@ -2381,11 +2393,17 @@ msgid ""
 "are still there. Remove all tables whose name starts with \"%1$s\", restore "
 "the backup, then start the update again."
 msgstr ""
+"Varnostna kopija je bila obnovljena čez novejšo zbirko podatkov, v kateri so "
+"nekatere tabele še vedno prisotne. Odstranite vse tabele, katerih ime se "
+"začne z »%1$s«, obnovite varnostno kopijo in nato znova zaženite postopek "
+"posodobitve."
 
 msgid ""
 "The database comes from a newer version of Galette: install this version, or "
 "restore a backup."
 msgstr ""
+"Zbirka podatkov izvira iz novejše različice programa Galette: namestite to "
+"različico ali obnovite varnostno kopijo."
 
 msgid "Database has not been installed!"
 msgstr "Podatkovna baza ni nameščena!"
@@ -2741,7 +2759,7 @@ msgid "Unable to connect to the database"
 msgstr "Ni mogoče vzpostaviti povezave z bazo podatkov"
 
 msgid "The update of plugins has been interrupted."
-msgstr ""
+msgstr "Posodabljanje vtičnikov je bilo prekinjeno."
 
 msgid "Member id:"
 msgstr "ID člana:"
@@ -2843,7 +2861,7 @@ msgid "fingerprint:"
 msgstr "prstni odtis:"
 
 msgid "Parents:"
-msgstr ""
+msgstr "Starši:"
 
 msgid "Member number:"
 msgstr "Številka člana:"
@@ -3263,7 +3281,7 @@ msgid "Code to confirm an email address"
 msgstr "Koda za potrditev e-poštnega naslova"
 
 msgid "[{ASSO_NAME}] {INVITER_NAME} invites you to follow a member card"
-msgstr ""
+msgstr "[{ASSO_NAME}] {INVITER_NAME} vas vabi k povezavi s člansko kartico"
 
 msgid ""
 "Hello,\n"
@@ -3278,9 +3296,21 @@ msgid ""
 "\n"
 "(this email was sent automatically)"
 msgstr ""
+"Pozdravljeni,_x000D_\n"
+"_x000D_\n"
+"{INVITER_NAME} vas vabi, da postanete starš člana {CHILD_NAME} v "
+"organizaciji {ASSO_NAME}._x000D_\n"
+"_x000D_\n"
+"Prijavite se in odprite razdelek »Moja družina«, kjer lahko sprejmete ali "
+"zavrnete to povabilo:_x000D_\n"
+"{LOGIN_URI}_x000D_\n"
+"_x000D_\n"
+"Če se na povabilo ne odzovete, bo to poteklo {INVITATION_VALIDITY}._x000D_\n"
+"_x000D_\n"
+"(to sporočilo je bilo poslano samodejno)"
 
 msgid "Invitation to become a parent of a member"
-msgstr ""
+msgstr "Povabilo, da postanete starš člana"
 
 msgid ""
 "Hello,\n"
@@ -3517,22 +3547,22 @@ msgstr "Spol %1$s ne obstaja!"
 #. TRANS: %1$s is a member identifier
 #, php-format
 msgid "You are not allowed to attach a member to member %1$s!"
-msgstr ""
+msgstr "Člana ni mogoče povezati s članom %1$s!"
 
 #. TRANS: %1$s is a member identifier
 #, php-format
 msgid "You are not allowed to attach member %1$s!"
-msgstr ""
+msgstr "Člana %1$s ni mogoče povezati!"
 
 #. TRANS: %1$s is what was given as the identifier of a member
 #, php-format
 msgid "%1$s is not the identifier of a member, it cannot be a parent!"
-msgstr ""
+msgstr "%1$s ni identifikator člana, zato ne more biti starš!"
 
 #. TRANS: %1$s is what was given as the identifier of a member
 #, php-format
 msgid "%1$s is not the identifier of a member, it cannot be attached!"
-msgstr ""
+msgstr "%1$s ni identifikator člana, zato ga ni mogoče povezati!"
 
 msgid "A member cannot be its own parent!"
 msgstr "Član ne more biti svoj lastni starš!"
@@ -3550,12 +3580,12 @@ msgstr ""
 #. TRANS: %1$s is a member identifier
 #, php-format
 msgid "Member %1$s does not exist, it cannot be a parent!"
-msgstr ""
+msgstr "Član %1$s ne obstaja, zato ne more biti starš!"
 
 #. TRANS: %1$s is a member identifier
 #, php-format
 msgid "Member %1$s does not exist, it cannot be attached!"
-msgstr ""
+msgstr "Član %1$s ne obstaja, zato ga ni mogoče povezati!"
 
 msgid "Fail to add new member."
 msgstr "Dodajanje novega člana ni uspelo."
@@ -3981,13 +4011,13 @@ msgid "Code validity"
 msgstr "Veljavnost kode"
 
 msgid "Name of the parent who invites"
-msgstr ""
+msgstr "Ime starša, ki pošilja povabilo"
 
 msgid "Name of the child"
-msgstr ""
+msgstr "Ime otroka"
 
 msgid "Invitation validity"
-msgstr ""
+msgstr "Veljavnost povabila"
 
 msgid "Mail specific"
 msgstr "Pošta, specifična za"
@@ -4913,7 +4943,7 @@ msgid "Please run install or upgrade procedure (check the documentation)"
 msgstr "Zaženite postopek namestitve ali nadgradnje (preverite dokumentacijo)"
 
 msgid "Texts and contents"
-msgstr ""
+msgstr "Besedila in vsebine"
 
 #. TRANS: %1$s is a number of texts, all languages included
 #, php-format
@@ -4939,7 +4969,7 @@ msgstr ""
 "Besedila e-poštnih sporočil po meri, ohranjena v nespremenjeni obliki: %1$s."
 
 msgid "Roles and permissions"
-msgstr ""
+msgstr "Vloge in dovoljenja"
 
 msgid ""
 "Members positions from the maps plugin have been taken over, the plugin can "
@@ -4949,7 +4979,7 @@ msgstr ""
 "odstranite."
 
 msgid "API and webhooks"
-msgstr ""
+msgstr "API in spletni kljuki (webhooks)"
 
 msgid ""
 "Two-factor authentication remains optional: the mandatory policy that was "
@@ -4983,7 +5013,7 @@ msgstr "Datoteka %1$s je bila kopirana v %2$s."
 #. TRANS: %1$s and %2$s are files paths
 #, php-format
 msgid "%1$s cannot be copied to %2$s: copy it, or it will not be used."
-msgstr ""
+msgstr "%1$s ni mogoče kopirati v %2$s: kopirajte ga, sicer ne bo uporabljen."
 
 #. TRANS: %1$s is a file path, %2$s a directory
 #, php-format
@@ -4991,6 +5021,8 @@ msgid ""
 "%1$s uses images or other files with relative addresses, that no longer "
 "work: copy these files to %2$s, or change the addresses."
 msgstr ""
+"%1$s uporablja slike ali druge datoteke z relativnimi naslovi, ki ne "
+"delujejo več: kopirajte te datoteke v %2$s ali spremenite naslove."
 
 msgid ""
 "The currency of the association is not set: amounts are displayed without "
@@ -5011,7 +5043,7 @@ msgstr ""
 "spremenite v varnostnih nastavitvah."
 
 msgid "Foreign keys"
-msgstr ""
+msgstr "Tuji ključi (foreign keys)"
 
 #. TRANS: %1$s is a table name
 #, php-format
@@ -5029,12 +5061,14 @@ msgid ""
 "%1$s scheduled payments had an unknown payment type, it has been replaced "
 "with \"Other\"."
 msgstr ""
+"Za načrtovana plačila v %1$s je bila določena neznana vrsta plačila, zato je "
+"bila zamenjana z »Drugo«."
 
 msgid "Parents of members"
-msgstr ""
+msgstr "Starši članov"
 
 msgid "Invitations between parents of members"
-msgstr ""
+msgstr "Povabila med starši članov"
 
 msgid "View my member card"
 msgstr "Ogled moje članske izkaznice"
@@ -5052,7 +5086,7 @@ msgid "View and filter all my transactions"
 msgstr "Ogled in filtriranje vseh mojih transakcij"
 
 msgid "View my children, and invitations between parents"
-msgstr ""
+msgstr "Pregled mojih otrok in povabil med starši"
 
 msgid "My localization"
 msgstr "Moja lokalizacija"
@@ -5468,6 +5502,8 @@ msgstr "Rezultati glasovanja"
 msgid ""
 "Cannot remove the only parent of a member: detach or remove that member first"
 msgstr ""
+"Edinega starša člana ni mogoče odstraniti: najprej odstranite povezavo s "
+"članom ali izbrišite samega člana"
 
 msgid "Delete members cards, transactions and dues"
 msgstr "Izbriši članske kartice, transakcije in članarine"
@@ -5851,7 +5887,7 @@ msgid "Installation code"
 msgstr "Namestitvena koda"
 
 msgid "Galette is up to date"
-msgstr ""
+msgstr "Galette je posodobljen na najnovejšo različico"
 
 msgid "Installation steps"
 msgstr "Koraki namestitve"
@@ -6109,7 +6145,7 @@ msgid "Show password"
 msgstr "Prikaži geslo"
 
 msgid "Installation in progress"
-msgstr ""
+msgstr "Namestitev je v teku"
 
 msgid "Welcome to the Galette Install!"
 msgstr "Dobrodošli pri namestitvi Galette!"
@@ -6232,15 +6268,17 @@ msgid "I have created the file, reload"
 msgstr "Ustvaril sem datoteko, znova naloži"
 
 msgid "The installation has been interrupted."
-msgstr ""
+msgstr "Namestitev je bila prekinjena."
 
 msgid "Galette has not been installed."
-msgstr ""
+msgstr "Galette ni bil nameščen."
 
 msgid ""
 "Fix what has failed, then try again: the database does not have to be "
 "installed again."
 msgstr ""
+"Odpravite napako in poskusite znova; podatkovne zbirke ni treba znova "
+"nameščati."
 
 msgid "Initialized data"
 msgstr "Inicializirani podatki"
@@ -6346,43 +6384,46 @@ msgid "Help us know about you!"
 msgstr "Pomagajte nam izvedeti več o vas!"
 
 msgid "A few anonymous figures are sent every week."
-msgstr ""
+msgstr "Vsak teden se pošlje nekaj anonimnih podatkov."
 
 msgid "What will be sent?"
-msgstr ""
+msgstr "Kaj bo poslano?"
 
 msgid "To know more, or to disable it."
-msgstr ""
+msgstr "Če želite izvedeti več ali ga onemogočiti."
 
 msgid "The version of Galette, its plugins and its language"
-msgstr ""
+msgstr "Različica Galette, njenih vtičnikov in jezika"
 
 msgid ""
 "The features you use, and rough figures: a range for the count of members, "
 "never the exact one"
 msgstr ""
+"Funkcije, ki jih uporabljate, in grobe številke: razpon za število članov, "
+"nikoli točen"
 
 msgid "What Galette runs on: system, web server, PHP and database"
-msgstr ""
+msgstr "Kaj Galette deluje: sistem, spletni strežnik, PHP in baza podatkov"
 
 msgid "A random identifier, not to count you twice"
-msgstr ""
+msgstr "Naključni identifikator, da vas ne šteje dvakrat"
 
 msgid ""
 "Nothing about your organization or its members. Figures are sent every week."
 msgstr ""
+"Nič o vaši organizaciji ali njenih članih. Številke pošiljamo vsak teden."
 
 msgid "Raw data"
-msgstr ""
+msgstr "Neobdelani podatki"
 
 msgid "Do not send"
-msgstr ""
+msgstr "Ne pošiljaj"
 
 msgid "Close"
 msgstr "Zapri"
 
 msgid "Tell us who you are!"
-msgstr ""
+msgstr "Povejte nam, kdo ste!"
 
 msgid "Register your organization as a Galette user"
 msgstr "Registrirajte svojo organizacijo kot uporabnika Galette"
@@ -6400,6 +6441,8 @@ msgid ""
 "The update has been interrupted. Start it again: it goes on from where it "
 "stopped."
 msgstr ""
+"Posodobitev je bila prekinjena. Začni znova: nadaljuje od tam, kjer se je "
+"ustavilo."
 
 #. TRANS: %1$s is Galette version
 #, php-format
@@ -6407,11 +6450,15 @@ msgid ""
 "The database is the one of Galette %1$s: there is nothing to update for "
 "Galette itself."
 msgstr ""
+"Baza podatkov je tista za Galette %1$s: za samo Galette ni ničesar za "
+"posodobiti."
 
 msgid ""
 "Your data and settings are kept. Nothing is changed until you start the "
 "update."
 msgstr ""
+"Vaši podatki in nastavitve se hranijo. Nič se ne spremeni, dokler ne začnete "
+"posodabljanja."
 
 msgid "Installed version"
 msgstr "Nameščena različica"
@@ -6420,21 +6467,23 @@ msgid "New version"
 msgstr "Nova različica"
 
 msgid "Plugins to update"
-msgstr ""
+msgstr "Vtičniki za posodobitev"
 
 msgid "Incompatible plugins"
-msgstr ""
+msgstr "Nezdružljivi vtičniki"
 
 msgid ""
 "They will be disabled until you install a version that works with this "
 "version of Galette. Their data are kept."
 msgstr ""
+"Onemogočeni bodo, dokler ne namestite različice, ki deluje s to različico "
+"Galette. Njihovi podatki se hranijo."
 
 msgid "Plugins that are now part of Galette"
-msgstr ""
+msgstr "Vtičniki, ki so zdaj del Galette"
 
 msgid "Once the update is done, you can remove their directories."
-msgstr ""
+msgstr "Ko je posodobitev končana, lahko odstranite njihove imenike."
 
 msgid "Back up your database and your files first"
 msgstr "Najprej varnostno kopirajte svojo zbirko podatkov in datoteke"
@@ -6450,46 +6499,54 @@ msgid "Update"
 msgstr "Posodobitev"
 
 msgid "Galette has not been updated."
-msgstr ""
+msgstr "Galette ni bil posodobljen."
 
 msgid ""
 "Fix what has failed, then try again: the update goes on from where it "
 "stopped."
 msgstr ""
+"Popravite napako in poskusite znova: posodobitev se nadaljuje od tam, kjer "
+"se je ustavila."
 
 msgid "Galette has been updated, its plugins remain to be."
-msgstr ""
+msgstr "Galette je bil posodobljen, njegovi vtičniki ostajajo."
 
 msgid "Update plugins"
-msgstr ""
+msgstr "Posodobite vtičnike"
 
 msgid "Galette has been updated, but some plugins have not."
-msgstr ""
+msgstr "Galette je bil posodobljen, nekateri vtičniki pa ne."
 
 msgid "Some plugins have not been updated."
-msgstr ""
+msgstr "Nekateri vtičniki niso bili posodobljeni."
 
 msgid "The update is successful!"
-msgstr ""
+msgstr "Posodobitev je uspela!"
 
 msgid "A plugin prevents Galette from starting"
-msgstr ""
+msgstr "Vtičnik preprečuje zagon Galette"
 
 msgid ""
 "Install a version of this plugin that works, or remove its directory, then "
 "try again. Its data are kept."
 msgstr ""
+"Namestite delujočo različico tega vtičnika ali odstranite njegovo mapo, nato "
+"poskusite znova. Podatki bodo ohranjeni."
 
 msgid "You can try again now, or later from the plugins page of Galette."
 msgstr ""
+"Poskusite lahko znova takoj ali pozneje na strani z vtičniki v sistemu "
+"Galette."
 
 msgid "Update in progress"
-msgstr ""
+msgstr "Posodobitev v teku"
 
 msgid ""
 "It may take a few minutes. Do not close this page, the result will be "
 "displayed."
 msgstr ""
+"Postopek lahko traja nekaj minut. Ne zapirajte te strani; rezultat bo "
+"prikazan."
 
 msgid "Disable debug bar"
 msgstr "Onemogoči vrstico za odpravljanje napak"
@@ -6658,65 +6715,68 @@ msgstr ""
 "polje in nato v polje, ki se bo prikazalo, vnesite njeno ime."
 
 msgid "Children"
-msgstr ""
+msgstr "Podrejeni"
 
 #, php-format
 msgid "Parents of %1$s"
-msgstr ""
+msgstr "Nadrejeni osebi %1$s"
 
 #, php-format
 msgid "Children of %1$s"
-msgstr ""
+msgstr "Podrejeni osebi %1$s"
 
 msgid "Attach to a parent"
-msgstr ""
+msgstr "Poveži z nadrejeno osebo"
 
 #, php-format
 msgid "Detach from %1$s"
-msgstr ""
+msgstr "Odveži od osebe %1$s"
 
 #, php-format
 msgid "Stay attached to %1$s"
-msgstr ""
+msgstr "Ohrani povezavo z osebo %1$s"
 
 msgid "Attach a child"
-msgstr ""
+msgstr "Dodaj podrejeno osebo"
 
 #, php-format
 msgid "Detach %1$s"
-msgstr ""
+msgstr "Odveži %1$s"
 
 #, php-format
 msgid "Keep %1$s attached"
-msgstr ""
+msgstr "Ohrani povezavo z %1$s"
 
 msgid ""
 "Parents or children have been modified. Don't forget to save your changes."
 msgstr ""
+"Nadrejeni ali podrejeni so bili spremenjeni. Ne pozabite shraniti sprememb."
 
 #, php-format
 msgid "What %1$s can do"
-msgstr ""
+msgstr "Kaj lahko počne %1$s"
 
 msgid ""
 "Every parent sees the profile of the member. Choose what each of them can do."
 msgstr ""
+"Vsaka nadrejena oseba vidi profil člana. Določite, kaj lahko posamezna oseba "
+"počne."
 
 msgctxt "member family"
 msgid "added"
-msgstr ""
+msgstr "dodano"
 
 msgctxt "member family"
 msgid "will be detached"
-msgstr ""
+msgstr "bo odvezano"
 
 msgctxt "member family"
 msgid "Can edit the profile"
-msgstr ""
+msgstr "Lahko ureja profil"
 
 msgctxt "member family"
 msgid "Read only"
-msgstr ""
+msgstr "Samo za branje"
 
 msgid "Cancel"
 msgstr "Prekliči"
@@ -7100,30 +7160,34 @@ msgstr ""
 
 #, php-format
 msgid "%1$s invites you to become a parent of %2$s"
-msgstr ""
+msgstr "%1$s vas vabi, da postanete nadrejena oseba za %2$s"
 
 msgid ""
 "You will see this member card, its contributions and its transactions, and "
 "will be allowed to change the card."
 msgstr ""
+"Videli boste kartico člana, njegove prispevke in transakcije ter imeli "
+"možnost spreminjanja kartice."
 
 msgid ""
 "You will see this member card, its contributions and its transactions, "
 "without being allowed to change them."
 msgstr ""
+"Videli boste kartico člana, njegove prispevke in transakcije, vendar jih ne "
+"boste mogli spreminjati."
 
 #, php-format
 msgid "This invitation waits for your answer until %1$s."
-msgstr ""
+msgstr "To povabilo čaka na vaš odgovor do %1$s."
 
 msgid "Accept"
-msgstr ""
+msgstr "Sprejmi"
 
 msgid "Refuse"
 msgstr "Zavrni"
 
 msgid "Hide: this invitation stays on \"My family\""
-msgstr ""
+msgstr "Skrij: povabilo ostane v razdelku »Moja družina«"
 
 #, php-format
 msgid ""
@@ -7473,7 +7537,7 @@ msgstr "Nalaganje ..."
 
 msgctxt "member family"
 msgid "read only"
-msgstr ""
+msgstr "samo za branje"
 
 msgid "Continue"
 msgstr "Nadaljuj"
@@ -7723,16 +7787,16 @@ msgstr "Prikaži QR kodo"
 
 #, php-format
 msgid "Email of %1$s"
-msgstr ""
+msgstr "E-poštni naslov osebe %1$s"
 
 msgid "Manage parents"
-msgstr ""
+msgstr "Upravljanje nadrejenih oseb"
 
 msgid "Manage children"
-msgstr ""
+msgstr "Upravljanje podrejenih oseb"
 
 msgid "Invite another parent"
-msgstr ""
+msgstr "Povabite drugega starša"
 
 msgid ""
 "You are actually logged-in as superadmin. Some functionnalities may not be "
@@ -7800,7 +7864,7 @@ msgid "Register"
 msgstr "Vpišite se"
 
 msgid "Nothing matches these filters."
-msgstr ""
+msgstr "Nič ne ustreza tem filtrom."
 
 msgid "Clear filter"
 msgstr "Počisti filter"
@@ -8342,21 +8406,23 @@ msgid "Show existing variables"
 msgstr "Prikaži obstoječe spremenljivke"
 
 msgid "Telemetry is disabled. Sending figures enables it again."
-msgstr ""
+msgstr "Telemetrija je onemogočena. Pošiljanje podatkov jo znova omogoči."
 
 msgid "Disabled"
-msgstr ""
+msgstr "Onemogočeno"
 
 msgid "An error occurred sending telemetry information :("
 msgstr "Pri pošiljanju telemetričnih podatkov je prišlo do napake :("
 
 msgid "Disable telemetry?"
-msgstr ""
+msgstr "Onemogočiti telemetrijo?"
 
 msgid ""
 "Anonymous figures will no longer be sent. Sending them from this page "
 "enables telemetry again."
 msgstr ""
+"Anonimni podatki se ne bodo več pošiljali. Če jih pošljete s te strani, se "
+"telemetrija znova omogoči."
 
 msgid "Disable"
 msgstr "Onemogoči"
@@ -9067,7 +9133,7 @@ msgstr ""
 "Kode za potrditev e-poštnih naslovov – za posamezen račun ali določen naslov"
 
 msgid "Invitations to become a parent, sent by one account"
-msgstr ""
+msgstr "Povabila za dodajanje starša, poslana iz enega računa"
 
 msgid "Invalid API tokens from one address"
 msgstr "Neveljavni žetoni API z enega naslova"
@@ -9551,14 +9617,18 @@ msgid ""
 "Telemetry has been disabled for a year. Would you enable it again? Only a "
 "few anonymous figures are sent."
 msgstr ""
+"Telemetrija je bila onemogočena eno leto. Ali jo želite znova omogočiti? "
+"Pošilja se le nekaj anonimnih podatkov."
 
 msgid "No, thanks"
-msgstr ""
+msgstr "Ne, hvala"
 
 msgid ""
 "The panel will be automatically hidden once you have registered. Check the "
 "box if you want to hide it anyways."
 msgstr ""
+"Plošča se bo samodejno skrila, ko se registrirate. Označite polje, če jo "
+"želite skriti vseeno."
 
 msgid "Hide this panel"
 msgstr "Skrij to ploščo"
@@ -9588,10 +9658,10 @@ msgid "Filename"
 msgstr "Ime datoteke"
 
 msgid "No document yet"
-msgstr ""
+msgstr "Še ni dokumentov"
 
 msgid "Rules, minutes of meetings, forms: add the first one."
-msgstr ""
+msgstr "Pravila, zapisniki sestankov, obrazci: dodajte prvega."
 
 msgid "Add a document"
 msgstr "Dodaj dokument"
@@ -9650,45 +9720,47 @@ msgid "Table name"
 msgstr "Ime tabele"
 
 msgid "My children"
-msgstr ""
+msgstr "Moji otroci"
 
 msgid "No member is attached to you."
-msgstr ""
+msgstr "Z vami ni povezan noben član."
 
 msgid "Your rights"
-msgstr ""
+msgstr "Vaše pravice"
 
 msgid ""
 "The other parent must already be a member. They become a parent once they "
 "have accepted the invitation, from their own account."
 msgstr ""
+"Drugi starš mora biti že član. Starš postane, ko iz svojega računa sprejme "
+"povabilo."
 
 msgid "Child"
-msgstr ""
+msgstr "Otrok"
 
 msgid "Email address of the other parent"
-msgstr ""
+msgstr "E-poštni naslov drugega starša"
 
 msgid "The exact address of their member card."
-msgstr ""
+msgstr "Točen naslov, povezan z njegovo člansko izkaznico."
 
 msgid "Their rights"
-msgstr ""
+msgstr "Njegove pravice"
 
 msgid "Send the invitation"
-msgstr ""
+msgstr "Pošlji povabilo"
 
 msgid "Invitations waiting for an answer"
-msgstr ""
+msgstr "Povabila, ki čakajo na odgovor"
 
 msgid "Invited address"
-msgstr ""
+msgstr "Povabljeni naslov"
 
 msgid "Expires on"
-msgstr ""
+msgstr "Velja do"
 
 msgid "Cancel the invitation"
-msgstr ""
+msgstr "Prekliči povabilo"
 
 msgid "Do not show again"
 msgstr "Ne prikaži več"
@@ -9709,7 +9781,7 @@ msgid "Save and continue"
 msgstr "Shrani in nadaljuj"
 
 msgid "No group yet"
-msgstr ""
+msgstr "Še ni skupin"
 
 msgid "No group"
 msgstr "Brez skupine"
@@ -9990,7 +10062,7 @@ msgid "Subject"
 msgstr "Zadeva"
 
 msgid "No mailing yet"
-msgstr ""
+msgstr "Še ni poslanih sporočil"
 
 msgid "Create new mailing"
 msgstr "Ustvari novo pošto"
@@ -11329,10 +11401,10 @@ msgid "Show parameters"
 msgstr "Prikaži parametre"
 
 msgid "No saved search yet"
-msgstr ""
+msgstr "Še ni shranjenih iskanj"
 
 msgid "Searches are saved from the members list, or from the advanced search."
-msgstr ""
+msgstr "Iskanja lahko shranite na seznamu članov ali v naprednem iskanju."
 
 #, php-format
 msgid "%1$s search"
@@ -11372,10 +11444,10 @@ msgid "Scheduled date"
 msgstr "Načrtovani datum"
 
 msgid "No scheduled payment yet"
-msgstr ""
+msgstr "Še ni načrtovanih plačil"
 
 msgid "Payments are scheduled from a contribution."
-msgstr ""
+msgstr "Plačila se načrtujejo v okviru prispevkov."
 
 msgid "Show payments by"
 msgstr "Prikaži plačila po"
