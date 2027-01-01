@@ -315,6 +315,33 @@ class HeadersCheck extends TestCase
     }
 
     /**
+     * Test some files of excluded directories are checked
+     */
+    public function testChecksExtraFiles(): void
+    {
+        $directory = $this->makeTempDir();
+        $checked = [
+            $directory . '/eslint.config.mjs',
+            $directory . '/galette/data/index.php',
+            $directory . '/tests/config/pgsql/config.inc.php',
+        ];
+        $ignored = [
+            $directory . '/galette/data/other.php',
+            $directory . '/tests/config/pgsql/local_config.inc.php',
+            $directory . '/.github/workflows/ci.yml',
+        ];
+        foreach ([...$checked, ...$ignored] as $filename) {
+            $this->writeFile($filename, "test\n");
+        }
+
+        $display = $this->runCommand($directory)->getDisplay();
+        $this->assertStringContainsString('Found 3 files without header.', $display);
+        foreach ($checked as $filename) {
+            $this->assertStringContainsString(sprintf('Missing licence header in file "%s".', $filename), $display);
+        }
+    }
+
+    /**
      * Test files unknown to git are ignored in a repository
      */
     public function testIgnoresUntrackedFiles(): void
