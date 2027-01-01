@@ -18,6 +18,10 @@ use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 
 use function Safe\define;
+use function Safe\filesize;
+use function Safe\getimagesize;
+use function Safe\imagecreatetruecolor;
+use function Safe\imagepng;
 use function Safe\preg_replace;
 use function Safe\putenv;
 use function Safe\unlink;
@@ -2728,6 +2732,37 @@ class Preferences extends GaletteTestCase
             $this->preferences->updateWebhooksEnabled(enabled: false);
             $this->preferences->updateApiEnabled(enabled: false);
             $this->preferences->updateTwoFactorSuspension(0);
+        }
+    }
+
+    /**
+     * Test a logo larger than the largest stored size is reduced when it is sent
+     */
+    public function testLogoSizeFollowsPreferences(): void
+    {
+        $previous = $this->preferences->pref_picture_max_size;
+        $stored = GALETTE_PHOTOS_PATH . 'custom_logo.png';
+
+        try {
+            foreach ([[600, [600, 200]], [\Galette\Core\Picture::DEFAULT_MAX_SIZE, [900, 300]]] as [$max, $expected]) {
+                $this->preferences->pref_picture_max_size = $max;
+                $source = sys_get_temp_dir() . '/galette-upload-' . uniqid() . '.png';
+                imagepng(imagecreatetruecolor(900, 300), $source);
+                $this->assertTrue($this->preferences->handleLogo(
+                    new \Galette\Core\Logo(),
+                    new \Slim\Psr7\UploadedFile(
+                        fileNameOrStream: $source,
+                        name: 'logo.png',
+                        size: filesize($source),
+                        error: UPLOAD_ERR_OK
+                    )
+                ));
+                [$width, $height] = getimagesize($stored);
+                $this->assertSame($expected, [$width, $height]);
+            }
+        } finally {
+            $this->preferences->pref_picture_max_size = $previous;
+            $this->assertTrue((new \Galette\Core\Logo())->delete());
         }
     }
 }

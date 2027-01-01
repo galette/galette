@@ -10,10 +10,13 @@ declare(strict_types=1);
 
 namespace Galette\Tests\Core;
 
+use Galette\Core\PictureSize;
 use Galette\Tests\BaseGaletteTestCase;
 
+use function Safe\filesize;
 use function Safe\getimagesize;
 use function Safe\imagecreatetruecolor;
+use function Safe\imagepng;
 use function Safe\imagewebp;
 use function Safe\unlink;
 
@@ -101,6 +104,42 @@ class PrintLogo extends BaseGaletteTestCase
             (new \ReflectionProperty(\Galette\Core\PrintLogo::class, $name))->setValue($logo, $value);
         }
         return $logo;
+    }
+
+    /**
+     * Test smaller versions of the print logo are the ones of the logo, when it has none of its own
+     */
+    public function testSmallerVersionsOfLogo(): void
+    {
+        $source = sys_get_temp_dir() . '/galette-upload-' . uniqid() . '.png';
+        imagepng(imagecreatetruecolor(500, 250), $source);
+        $this->assertTrue((new \Galette\Core\Logo())->storeFile(new \Slim\Psr7\UploadedFile(
+            fileNameOrStream: $source,
+            name: 'logo.png',
+            size: filesize($source),
+            error: UPLOAD_ERR_OK
+        )));
+
+        try {
+            $logo = new \Galette\Core\Logo();
+            $print_logo = new \Galette\Core\PrintLogo($logo);
+            $this->assertTrue($logo->isCustom());
+            $this->assertFalse($print_logo->isCustom());
+
+            //stored as it was sent, displayed smaller
+            $this->assertSame([500, 250], [$print_logo->getWidth(), $print_logo->getHeight()]);
+            $this->assertSame([200, 100], [$print_logo->getOptimalWidth(), $print_logo->getOptimalHeight()]);
+            $this->assertSame($logo->getPath(), $print_logo->getPath());
+
+            $path = $print_logo->getPath(PictureSize::Thumb2x);
+            $this->assertSame($logo->getPath(PictureSize::Thumb2x), $path);
+            $this->assertSame(GALETTE_PHOTOS_PATH . 'thumbs/custom_logo_400.png', $path);
+            [$width, $height] = getimagesize($path);
+            $this->assertSame([400, 200], [$width, $height]);
+        } finally {
+            $this->assertTrue((new \Galette\Core\Logo())->delete());
+        }
+        $this->assertFalse(is_file(GALETTE_PHOTOS_PATH . 'thumbs/custom_logo_400.png'));
     }
 
     /**

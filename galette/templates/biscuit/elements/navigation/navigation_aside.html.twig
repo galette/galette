@@ -13,10 +13,10 @@
     <div class="sidemenu-brand">
     {% if preferences.pref_website is not empty %}
         <a href="{{ preferences.pref_website }}" target="_blank" title="{{ _T("Open '%s' in a new window")|replace({"%s": preferences.pref_website}) }}">
-            <img src="{{ url_for('logo') }}" width="{{ logo.getOptimalWidth() }}" height="{{ logo.getOptimalHeight() }}" alt="{{ preferences.pref_nom }}" class="logo"/>
+            <img src="{{ url_for('logo') }}" srcset="{{ url_for('logo', {'size': 'thumb2x'}) }} 2x" width="{{ logo.getOptimalWidth() }}" height="{{ logo.getOptimalHeight() }}" alt="{{ preferences.pref_nom }}" class="logo"/>
         </a>
     {% else %}
-        <img src="{{ url_for('logo') }}" width="{{ logo.getOptimalWidth() }}" height="{{ logo.getOptimalHeight() }}" alt="{{ preferences.pref_nom }}" class="logo"/>
+        <img src="{{ url_for('logo') }}" srcset="{{ url_for('logo', {'size': 'thumb2x'}) }} 2x" width="{{ logo.getOptimalWidth() }}" height="{{ logo.getOptimalHeight() }}" alt="{{ preferences.pref_nom }}" class="logo"/>
     {% endif %}
         <div class="name">{{ preferences.pref_nom }}</div>
         {% if preferences.pref_slogan %}<div class="slogan">{{ __(preferences.pref_slogan) }}</div>{% endif %}

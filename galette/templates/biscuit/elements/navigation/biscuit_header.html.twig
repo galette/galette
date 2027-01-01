@@ -7,7 +7,7 @@
 {# Full width header, shrinks on scroll #}
 <header id="biscuit-header">
     <a class="brand" href="{{ preferences.pref_website is not empty ? preferences.pref_website : url_for('slash') }}"{% if preferences.pref_website is not empty %} target="_blank"{% endif %}>
-        <img src="{{ url_for('logo') }}" width="{{ logo.getOptimalWidth() }}" height="{{ logo.getOptimalHeight() }}" alt="" class="logo"/>
+        <img src="{{ url_for('logo') }}" srcset="{{ url_for('logo', {'size': 'thumb2x'}) }} 2x" width="{{ logo.getOptimalWidth() }}" height="{{ logo.getOptimalHeight() }}" alt="" class="logo"/>
         <span class="names">
             <span class="name">{{ preferences.pref_nom }}</span>
             {% if preferences.pref_slogan %}<span class="slogan">{{ __(preferences.pref_slogan) }}</span>{% endif %}

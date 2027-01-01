@@ -16,6 +16,11 @@ use Safe\DateTime;
 use Galette\DynamicFields\DynamicField;
 use Galette\Tests\GaletteTestCase;
 
+use function Safe\base64_decode;
+use function Safe\filesize;
+use function Safe\getimagesizefromstring;
+use function Safe\imagecreatetruecolor;
+use function Safe\imagepng;
 use function Safe\preg_match;
 
 /**
@@ -548,6 +553,50 @@ class PdfModel extends GaletteTestCase
         $model->setDocuments();
 
         $this->assertStringStartsWith('doc:  status: ', $model->hbody);
+    }
+
+    /**
+     * Test logos are embedded twice as large as they are displayed
+     */
+    public function testLogosReplacements(): void
+    {
+        $source = sys_get_temp_dir() . '/galette-upload-' . uniqid() . '.png';
+        imagepng(imagecreatetruecolor(1200, 400), $source);
+        $this->assertTrue((new \Galette\Core\Logo())->storeFile(new \Slim\Psr7\UploadedFile(
+            fileNameOrStream: $source,
+            name: 'logo.png',
+            size: filesize($source),
+            error: UPLOAD_ERR_OK
+        )));
+
+        try {
+            $rs = new \ArrayObject([
+                \Galette\Entity\PdfModel::PK => 42,
+                'model_name' => 'Test model',
+                'model_title' => null,
+                'model_subtitle' => null,
+                'model_header' => null,
+                'model_footer' => null,
+                'model_body' => '{ASSO_LOGO}|{ASSO_PRINT_LOGO}',
+                'model_styles' => null,
+                'model_parent' => \Galette\Entity\PdfModel::MAIN_MODEL
+            ], \ArrayObject::ARRAY_AS_PROPS);
+            $model = $this->container->make(\Galette\Entity\PdfMain::class, ['args' => $rs]);
+
+            $logos = explode('|', $model->hbody);
+            $this->assertCount(2, $logos);
+            foreach ($logos as $logo) {
+                $this->assertSame(
+                    1,
+                    preg_match('#^<img src="data:image/png;base64,([^"]+)" width="200" height="67" alt="" />$#', $logo, $matches)
+                );
+                $this->assertArrayHasKey(1, $matches);
+                [$width, $height] = getimagesizefromstring(base64_decode($matches[1]));
+                $this->assertSame([400, 133], [$width, $height]);
+            }
+        } finally {
+            $this->assertTrue((new \Galette\Core\Logo())->delete());
+        }
     }
 
     /**

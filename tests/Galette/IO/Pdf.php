@@ -13,6 +13,11 @@ namespace Galette\Tests\IO;
 use Galette\Tests\BaseGaletteTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
+use function Safe\filesize;
+use function Safe\getimagesize;
+use function Safe\imagecreatetruecolor;
+use function Safe\imagepng;
+
 /**
  * PDF tests class
  *
@@ -118,5 +123,144 @@ class Pdf extends BaseGaletteTestCase
         );
 
         $this->assertStringContainsString('/Subtype /Image', $pdf->getOutPDFString());
+    }
+
+    /**
+     * Logos, as they are sent
+     *
+     * @return array<string, array{int, int}>
+     */
+    public static function logoSizesProvider(): array
+    {
+        return [
+            'twice the displayed size' => [400, 200],
+            'wide' => [300, 120],
+            'tall' => [240, 600],
+            'ratio lost once reduced' => [1000, 333],
+            'very wide' => [1000, 19],
+            'small' => [100, 50],
+            'tiny' => [16, 16],
+        ];
+    }
+
+    /**
+     * Test a logo that is stored larger than it is displayed takes the same
+     * room in PDF documents as when it was reduced once sent, with a larger file
+     *
+     * @param int $width  Width of the logo
+     * @param int $height Height of the logo
+     */
+    #[DataProvider('logoSizesProvider')]
+    public function testLogoKeepsPrintedSize(int $width, int $height): void
+    {
+        //as previous versions stored it: it fits in 200 pixels
+        $reduced = $this->fitIn($width, $height, 200);
+
+        $before = $this->getPrintedLogo($reduced[0], $reduced[1]);
+        $after = $this->getPrintedLogo($width, $height);
+
+        $this->assertSame($before['header'], $after['header']);
+        $this->assertSame($before['cards'], $after['cards']);
+
+        //printed from a file up to twice as large as it is displayed
+        $this->assertSame($reduced, $before['file']);
+        $this->assertSame($this->fitIn($width, $height, 400), $after['file']);
+    }
+
+    /**
+     * Get the size of a picture once it fits in a square, keeping its proportions
+     *
+     * @param int $width  Picture width
+     * @param int $height Picture height
+     * @param int $box    Side of the square
+     *
+     * @return array{int, int}
+     */
+    private function fitIn(int $width, int $height, int $box): array
+    {
+        if (max($width, $height) <= $box) {
+            return [$width, $height];
+        }
+        return $width > $height
+            ? [$box, (int)round($box * $height / $width)]
+            : [(int)round($box * $width / $height), $box];
+    }
+
+    /**
+     * Get the room a print logo takes in PDF documents
+     *
+     * @param int $width  Width of the logo that is sent
+     * @param int $height Height of the logo that is sent
+     *
+     * @return array{header: array{float, float}, cards: array{float, float}, file: array{int, int}}
+     */
+    private function getPrintedLogo(int $width, int $height): array
+    {
+        $source = sys_get_temp_dir() . '/galette-upload-' . uniqid() . '.png';
+        imagepng(imagecreatetruecolor($width, $height), $source);
+        $print_logo = new \Galette\Core\PrintLogo();
+        $this->assertTrue($print_logo->storeFile(new \Slim\Psr7\UploadedFile(
+            fileNameOrStream: $source,
+            name: 'logo.png',
+            size: filesize($source),
+            error: UPLOAD_ERR_OK
+        )));
+
+        try {
+            $pdf = new class (
+                $this->container->get(\Galette\Core\Preferences::class),
+                $this->container->get(\Galette\Core\I18n::class),
+                $this->container->get(\Galette\Core\Logo::class)
+            ) extends \Galette\IO\Pdf {
+                /** @var list<array{string, float, float}> */
+                public array $drawn = [];
+
+                /**
+                 * Record drawn image
+                 *
+                 * @param string $file Image path
+                 * @param float  $x    Horizontal position
+                 * @param float  $y    Vertical position
+                 * @param float  $w    Width
+                 * @param float  $h    Height
+                 */
+                public function image(string $file, float $x, float $y, float $w = 0, float $h = 0): void
+                {
+                    $this->drawn[] = [$file, $w, $h];
+                    parent::image($file, $x, $y, $w, $h);
+                }
+            };
+            $pdf->newPage();
+            $pdf->PageHeader('Header test');
+            $this->assertCount(1, $pdf->drawn);
+            [$file, $header_width, $header_height] = $pdf->drawn[0];
+            [$file_width, $file_height] = getimagesize($file);
+
+            $cards = new class (
+                prefs: $this->container->get(\Galette\Core\Preferences::class),
+                i18n: $this->container->get(\Galette\Core\I18n::class),
+                logo: $this->container->get(\Galette\Core\Logo::class),
+                zdb: $this->container->get(\Galette\Core\Db::class)
+            ) extends \Galette\IO\PdfMembersCards {
+                /**
+                 * Get the size of the logo, in millimeters
+                 *
+                 * @return array{float, float}
+                 */
+                public function getLogoSize(): array
+                {
+                    return [$this->wlogo, $this->hlogo];
+                }
+            };
+            $cards->init();
+
+            return [
+                'header' => [$header_width, $header_height],
+                'cards' => $cards->getLogoSize(),
+                'file' => [$file_width, $file_height],
+            ];
+        } finally {
+            $this->assertTrue((new \Galette\Core\PrintLogo())->delete());
+        }
     }
 }
