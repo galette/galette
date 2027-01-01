@@ -57,6 +57,7 @@ Improvements
 - Documents, mailings attachments and dynamic fields files are restricted to a list of extensions, set from the advanced configuration
 - Members photos are stored up to 1600 pixels, instead of 200; the size is set from the advanced configuration, and photos already stored are kept
 - A photo that cannot be stored no longer removes the previous one
+- Members photos are sharper on high density screens and on printed cards; a click on the photo of a member displays it at full size
 - Plugins databases are installed and updated with a single confirmation, all at once if needed; invalid or incompatible plugins are disabled and reported as such
 - Console commands have been reviewed
 - Debug bar for the super administrator, in debug mode

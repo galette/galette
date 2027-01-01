@@ -722,6 +722,40 @@ var _bindFamilyInvitations = function() {
     });
 }
 
+/* Pictures that link to their full size version (a.fullimage) show it in a
+ * modal, instead of leaving the page.
+ * Bound on document: such links are also loaded in modals.
+ */
+var _bindFullImages = function() {
+    $(document).on('click', 'a.fullimage', function(e) {
+        e.preventDefault();
+        /* Plugins used to bring their own handler: the picture is shown once. */
+        e.stopImmediatePropagation();
+
+        var
+            $link  = $(this),
+            $modal = $('<div class="ui modal fullimage"><i class="close icon" aria-hidden="true"></i><div class="center aligned content"><img class="ui image"/></div></div>')
+        ;
+
+        $modal.find('img')
+            /* A large picture stays inside the window. */
+            .css({'width': 'auto', 'height': 'auto', 'max-width': 'calc(100vw - 6rem)', 'max-height': 'calc(100vh - 11rem)'})
+            .on('load', function() {
+                /* Its size is only known now. */
+                $modal.modal('refresh');
+            })
+            .attr('alt', $link.find('img').attr('alt') || '')
+            .attr('src', $link.attr('href'));
+
+        $('body').append($modal);
+        $modal.css('width', 'auto').modal({
+            onHidden: function() {
+                $(this).modal('hide dimmer').remove();
+            }
+        }).modal('show');
+    });
+}
+
 $(function() {
     /* Style sheets shorten CSS animations; this is for the ones jQuery runs,
      * as when an accordion opens. */
@@ -754,6 +788,8 @@ $(function() {
     _bindShowMore();
 
     _bindRecipientsSearch();
+
+    _bindFullImages();
 
     var _back2Top = document.getElementById("back2top");
     if (_back2Top) {

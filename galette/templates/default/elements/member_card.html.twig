@@ -10,15 +10,27 @@
 {% set email_parent = member.getEmailParent() %}
 <div id="member_card" class="ui horizontal fluid card">
     {% if (show_photo ?? true) and not (member.picture.path ends with '/default/images/default.png') %}
-    <div class="image">
+        {% set picture = member.picture %}
+        {% set photo %}
         <img
             id="photo_adh"
             src="{{ url_for("photo", {"id": member.id, "rand": time}) }}"
-            width="{{ member.picture.getOptimalWidth() }}"
-            height="{{ member.picture.getOptimalHeight() }}"
+            srcset="{{ url_for("photo", {"id": member.id, "size": "thumb2x"}) }} 2x"
+            width="{{ picture.getOptimalWidth() }}"
+            height="{{ picture.getOptimalHeight() }}"
             alt="{{ member.sname }}"
         >
+        {% endset %}
+        {# a photo that is stored larger than it is displayed can be enlarged #}
+        {% if picture.hasPicture() and (picture.getWidth() > picture.getOptimalWidth() or picture.getHeight() > picture.getOptimalHeight()) %}
+    <a href="{{ url_for("photo", {"id": member.id, "size": "full"}) }}" class="image fullimage" title="{{ _T("View full size photo") }}">
+        {{ photo }}
+    </a>
+        {% else %}
+    <div class="image">
+        {{ photo }}
     </div>
+        {% endif %}
     {% endif %}
     <div class="content">
         <div class="header aligned">

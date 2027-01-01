@@ -16,6 +16,8 @@ use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use function Safe\copy;
 use function Safe\file_get_contents;
 use function Safe\filesize;
+use function Safe\imagecreatetruecolor;
+use function Safe\imagepng;
 use function Safe\json_encode;
 use function Safe\preg_match_all;
 
@@ -6749,6 +6751,60 @@ class MembersController extends GaletteRoutingTestCase
         $this->preferences->pref_publicpages_visibility_membersgallery = $gallery_visibility;
         $this->assertTrue($this->preferences->store());
         $this->assertTrue((new \Galette\Core\Picture($member_one->id))->delete());
+    }
+
+    /**
+     * Test pages offer a picture twice as large to high density screens, and
+     * member page the stored picture when it is larger than the displayed one
+     */
+    public function testPhotoSizesOffered(): void
+    {
+        $member_one = $this->createMember(['bool_exempt_adh' => true] + $this->dataAdherentOne());
+        $id = (string)$member_one->id;
+        $larger = 'srcset="' . $this->routeparser->urlFor('photo', ['id' => $id, 'size' => 'thumb2x']) . ' 2x"';
+        $stored = '<a href="' . $this->routeparser->urlFor('photo', ['id' => $id, 'size' => 'full']) . '" class="image fullimage"';
+        $picture = new \Galette\Core\Picture($member_one->id);
+
+        $gallery_visibility = $this->preferences->pref_publicpages_visibility_membersgallery;
+        $this->preferences->pref_publicpages_visibility_membersgallery = \Galette\Enums\PublicPageVisibility::Everyone->value;
+        $this->assertTrue($this->preferences->store());
+
+        try {
+            //800x400
+            $this->assertTrue((new \Galette\Util\FakeData())->addPhoto($member_one));
+
+            //stored picture is not offered to gallery visitors
+            $body = (string)$this->app->handle($this->createRequest('publicMembersGallery'))->getBody();
+            $this->assertStringContainsString($larger, $body);
+            $this->assertStringNotContainsString('fullimage', $body);
+
+            $this->logSuperAdmin();
+            $body = (string)$this->app->handle($this->createRequest('member', ['id' => $id]))->getBody();
+            $this->assertStringContainsString($larger, $body);
+            $this->assertStringContainsString($stored, $body);
+            $this->assertStringContainsString('width="200"', $body);
+            $this->assertStringContainsString('height="100"', $body);
+
+            //a picture that is not stored larger than it is displayed cannot be enlarged
+            $source = sys_get_temp_dir() . '/galette-upload-' . uniqid() . '.png';
+            imagepng(imagecreatetruecolor(150, 100), $source);
+            $this->assertTrue($picture->storeFile(new \Slim\Psr7\UploadedFile(
+                fileNameOrStream: $source,
+                name: 'photo.png',
+                size: filesize($source),
+                error: UPLOAD_ERR_OK
+            )));
+            $body = (string)$this->app->handle($this->createRequest('member', ['id' => $id]))->getBody();
+            $this->assertStringContainsString($larger, $body);
+            $this->assertStringContainsString('id="photo_adh"', $body);
+            $this->assertStringNotContainsString('fullimage', $body);
+            $this->assertStringContainsString('width="150"', $body);
+            $this->login->logOut();
+        } finally {
+            $this->preferences->pref_publicpages_visibility_membersgallery = $gallery_visibility;
+            $this->assertTrue($this->preferences->store());
+            $this->assertTrue($picture->delete());
+        }
     }
 
     /**
