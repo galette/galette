@@ -1070,6 +1070,17 @@ final class PreferencesSchema
                 'error' => self::ERR_POSITIVE_NUMBER,
                 'advanced' => true,
             ],
+            /* Largest side, in pixels, of the pictures that are stored: a larger
+               one is reduced when it is sent. Displayed pictures are smaller
+               versions made from the stored one, which is never less than twice
+               their size. Pictures already stored are left as they are. */
+            'pref_picture_max_size' => [
+                'type' => self::TYPE_INT,
+                'default' => Picture::DEFAULT_MAX_SIZE,
+                'min' => 1,
+                'error' => self::ERR_POSITIVE_NUMBER,
+                'advanced' => true,
+            ],
             /* Extensions of the documents, mailings attachments and dynamic
                fields files, space separated; empty lets any extension in.
                Files a web server could run are refused whatever it says. */

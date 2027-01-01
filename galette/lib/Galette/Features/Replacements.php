@@ -14,6 +14,7 @@ use Galette\Core\Db;
 use Galette\Core\I18n;
 use Galette\Core\Login;
 use Galette\Core\Logo;
+use Galette\Core\PictureSize;
 use Galette\Core\Preferences;
 use Galette\Core\PrintLogo;
 use Galette\DynamicFields\Choice;
@@ -574,7 +575,7 @@ trait Replacements
         if ($this->mail !== null) {
             $logo_content = $this->preferences->getURL() . $this->routeparser->urlFor('logo');
         } else {
-            $logo_content = Pdf::getDataUri($logo->getPath());
+            $logo_content = Pdf::getDataUri($logo->getPath(PictureSize::Thumb));
         }
         $logo_elt = sprintf(
             '<img src="%1$s" width="%2$s" height="%3$s" alt="" />',
@@ -587,7 +588,7 @@ trait Replacements
         if ($this->mail !== null) {
             $print_logo_content = $this->preferences->getURL() . $this->routeparser->urlFor('printLogo');
         } else {
-            $print_logo_content = Pdf::getDataUri($print_logo->getPath());
+            $print_logo_content = Pdf::getDataUri($print_logo->getPath(PictureSize::Thumb));
         }
         $print_logo_elt = sprintf(
             '<img src="%1$s" width="%2$s" height="%3$s" alt="" />',

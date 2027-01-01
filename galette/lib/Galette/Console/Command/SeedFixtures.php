@@ -20,6 +20,7 @@ use Galette\Core\History;
 use Galette\Core\Login;
 use Galette\Core\ObjectFactory;
 use Galette\Core\MailingHistory;
+use Galette\Core\Picture;
 use Galette\Core\Plugins;
 use Galette\Core\Plugins\FixturesContext;
 use Galette\Core\Preferences;
@@ -42,12 +43,12 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 use function Safe\imagecolorallocate;
+use function Safe\imagecopyresized;
 use function Safe\imagecreatetruecolor;
-use function Safe\imageellipse;
+use function Safe\imagefilledellipse;
 use function Safe\imagefilledrectangle;
 use function Safe\imagepng;
 use function Safe\imagestring;
-use function Safe\unlink;
 
 /**
  * Seed E2E test fixtures console command
@@ -589,12 +590,8 @@ class SeedFixtures extends AbstractCommand
         }
 
         foreach ($member_ids as $id) {
-            foreach (['jpg', 'png', 'gif', 'webp'] as $ext) {
-                $file = GALETTE_PHOTOS_PATH . $id . '.' . $ext;
-                if (file_exists($file)) {
-                    unlink($file);
-                }
-            }
+            //smaller versions made for display go with the photo
+            (new Picture($id))->delete();
         }
     }
 
@@ -995,7 +992,8 @@ class SeedFixtures extends AbstractCommand
      */
     private function generateAvatar(int $id, string $initials, array $color): void
     {
-        $size = 200;
+        // Larger than displayed pictures, which are made from it
+        $size = 800;
         $img = imagecreatetruecolor($size, $size);
 
         $bg = imagecolorallocate(image: $img, red: $color[0], green: $color[1], blue: $color[2]);
@@ -1003,23 +1001,44 @@ class SeedFixtures extends AbstractCommand
 
         imagefilledrectangle(image: $img, x1: 0, y1: 0, x2: $size - 1, y2: $size - 1, color: $bg);
 
-        // Draw initials centered
-        $font_size = 5; // largest built-in font
-        $char_width = imagefontwidth($font_size);
-        $char_height = imagefontheight($font_size);
-        $text_width = $char_width * mb_strlen($initials);
-        $x = (int)(($size - $text_width) / 2);
-        $y = (int)(($size - $char_height) / 2);
-        imagestring(image: $img, font: $font_size, x: $x, y: $y, string: $initials, color: $white);
-
         // Draw a decorative circle
-        imageellipse(
-            image: $img,
-            center_x: (int)($size / 2),
-            center_y: (int)($size / 2),
-            width: $size - 20,
-            height: $size - 20,
-            color: $white
+        $center = (int)($size / 2);
+        imagefilledellipse(image: $img, center_x: $center, center_y: $center, width: $size - 80, height: $size - 80, color: $white);
+        imagefilledellipse(image: $img, center_x: $center, center_y: $center, width: $size - 96, height: $size - 96, color: $bg);
+
+        // Draw initials centered; built-in fonts are tiny, they are enlarged
+        $font_size = 5; // largest built-in font
+        $scale = 16;
+        $text_width = imagefontwidth($font_size) * mb_strlen($initials);
+        $text_height = imagefontheight($font_size);
+        $text = imagecreatetruecolor($text_width, $text_height);
+        imagefilledrectangle(
+            image: $text,
+            x1: 0,
+            y1: 0,
+            x2: $text_width - 1,
+            y2: $text_height - 1,
+            color: imagecolorallocate(image: $text, red: $color[0], green: $color[1], blue: $color[2])
+        );
+        imagestring(
+            image: $text,
+            font: $font_size,
+            x: 0,
+            y: 0,
+            string: $initials,
+            color: imagecolorallocate(image: $text, red: 255, green: 255, blue: 255)
+        );
+        imagecopyresized(
+            dst_image: $img,
+            src_image: $text,
+            dst_x: (int)(($size - $text_width * $scale) / 2),
+            dst_y: (int)(($size - $text_height * $scale) / 2),
+            src_x: 0,
+            src_y: 0,
+            dst_width: $text_width * $scale,
+            dst_height: $text_height * $scale,
+            src_width: $text_width,
+            src_height: $text_height
         );
 
         imagepng($img, GALETTE_PHOTOS_PATH . $id . '.png');

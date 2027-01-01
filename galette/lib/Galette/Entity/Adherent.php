@@ -3591,6 +3591,20 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
     }
 
     /**
+     * Can current logged-in user see the photo of the member as it is stored?
+     *
+     * Galleries display smaller versions of it, under their own rules.
+     *
+     * @param Login $login Login instance
+     */
+    public function canShowPhoto(Login $login): bool
+    {
+        //parents who can only see their child see its picture as well
+        return ($this->canEdit($login) || $this->isOwnedBy($login))
+            && $this->fields_config->isVisibleFor('photo', $login->getAccessLevel());
+    }
+
+    /**
      * Can current logged-in user edit member
      *
      * @param Login $login Login instance

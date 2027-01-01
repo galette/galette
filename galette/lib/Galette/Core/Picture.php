@@ -23,6 +23,7 @@ use GdImage;
 use UnhandledMatchError;
 
 use function Safe\file_get_contents;
+use function Safe\filemtime;
 use function Safe\fopen;
 use function Safe\fwrite;
 use function Safe\getimagesize;
@@ -39,7 +40,9 @@ use function Safe\mkdir;
 use function Safe\preg_match;
 use function Safe\readfile;
 use function Safe\realpath;
+use function Safe\rename;
 use function Safe\rewind;
+use function Safe\unlink;
 
 /**
  * Picture handling
@@ -56,6 +59,14 @@ class Picture
         upload as protected trait_upload;
     }
 
+    /** Largest side of a stored picture, in pixels, when preferences are not at hand */
+    public const int DEFAULT_MAX_SIZE = 1600;
+    /** Where smaller versions of pictures are kept, in the storage directory */
+    protected const string THUMBS_DIR = 'thumbs/';
+    private const array EXTENSIONS = ['jpg', 'png', 'gif', 'webp'];
+    /** Quality of the JPEG and WebP pictures that are written */
+    private const int QUALITY = 90;
+
     protected string|int $id;
     protected int $height;
     protected int $width;
@@ -70,8 +81,12 @@ class Picture
     /** Whether file_path comes from the default picture */
     private bool $on_default_path = false;
     protected string $store_path = GALETTE_PHOTOS_PATH;
-    protected int $max_width = 200;
-    protected int $max_height = 200;
+    /** Largest width of the stored picture; smaller versions are made from it */
+    protected int $max_width = self::DEFAULT_MAX_SIZE;
+    /** Largest height of the stored picture */
+    protected int $max_height = self::DEFAULT_MAX_SIZE;
+    /** Largest side of the picture as it is displayed */
+    protected int $thumb_size = 200;
     /** Rewrite pictures that do not need to be resized, to drop their metadata */
     protected bool $rewrite_small = true;
     /** @var ?array<string, mixed> */
@@ -258,22 +273,33 @@ class Picture
 
         $this->height = $height;
         $this->width = $width;
-        $this->optimal_height = $height;
-        $this->optimal_width = $width;
-
-        if ($this->height > $this->width) {
-            if ($this->height > $this->max_height) {
-                $ratio = $this->max_height / $this->height;
-                $this->optimal_height = $this->max_height;
-                $this->optimal_width = (int)($this->width * $ratio);
-            }
-        } elseif ($this->width > $this->max_width) {
-            $ratio = $this->max_width / $this->width;
-            $this->optimal_width = $this->max_width;
-            $this->optimal_height = (int)($this->height * $ratio);
-        }
+        [$this->optimal_width, $this->optimal_height] = $this->fitIn($width, $height, $this->thumb_size);
 
         return true;
+    }
+
+    /**
+     * Get the size of a picture once it fits in a square, keeping its proportions
+     *
+     * A picture that already fits in is not enlarged.
+     *
+     * @param int $width  Picture width
+     * @param int $height Picture height
+     * @param int $box    Side of the square
+     *
+     * @return array{int, int} Width and height
+     */
+    private function fitIn(int $width, int $height, int $box): array
+    {
+        if ($width <= $box && $height <= $box) {
+            return [$width, $height];
+        }
+
+        //same calculation as resizeImage(): a smaller version is as large as announced
+        $ratio = $width / $height;
+        return $width > $height
+            ? [$box, max(1, (int)round($box / $ratio))]
+            : [max(1, (int)round($box * $ratio)), $box];
     }
 
     /**
@@ -309,37 +335,144 @@ class Picture
     }
 
     /**
-     * Deletes a picture file
+     * Deletes a picture file, and its smaller versions
      *
      * @return bool true if image was successfully deleted, false otherwise
      */
     public function delete(): bool
     {
-        $file_wo_ext = $this->store_path . $this->id;
-
         // take back default picture
         $this->getDefaultPicture();
         // fix sizes
         $this->setSizes();
 
-        foreach (['jpg', 'png', 'gif', 'webp'] as $ext) {
-            $file = $file_wo_ext . '.' . $ext;
-            if (!file_exists($file)) {
-                continue;
-            }
-            if (unlink($file) !== true) { //@phpstan-ignore theCodingMachineSafe.function
-                //unable to remove file that exists!
-                Analog::log(
-                    'The file ' . $file . ' was found on the disk but cannot be removed.',
-                    Analog::ERROR
-                );
-                return false;
-            }
-            break;
+        if (!$this->removeStored()) {
+            return false;
         }
+        $this->removeDerivatives();
 
         $this->has_picture = false;
         return true;
+    }
+
+    /**
+     * Remove stored picture files, whatever their format
+     *
+     * @param ?string $keep Extension of the file to keep, when it is about to be replaced
+     *
+     * @return bool false if a file could not be removed
+     */
+    private function removeStored(?string $keep = null): bool
+    {
+        foreach (self::EXTENSIONS as $ext) {
+            if ($ext === $keep) {
+                continue;
+            }
+            if (!$this->removeFile($this->store_path . $this->id . '.' . $ext)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Remove smaller versions of the picture; they are made again when asked for
+     */
+    private function removeDerivatives(): void
+    {
+        foreach (PictureSize::cases() as $size) {
+            $box = $size->box($this->thumb_size);
+            if ($box === null) {
+                continue;
+            }
+            foreach (self::EXTENSIONS as $ext) {
+                $this->removeFile($this->getDerivativePath($box, $ext));
+            }
+        }
+    }
+
+    /**
+     * Remove a file, if it exists
+     *
+     * @param string $file File path
+     *
+     * @return bool false if the file exists and could not be removed
+     */
+    private function removeFile(string $file): bool
+    {
+        if (!file_exists($file)) {
+            return true;
+        }
+        try {
+            unlink($file);
+        } catch (Throwable $e) {
+            //unable to remove file that exists!
+            Logs::exception($e, 'The file ' . $file . ' was found on the disk but cannot be removed.');
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * Get path of a smaller version of the picture
+     *
+     * @param int    $box Largest side, in pixels
+     * @param string $ext File extension
+     */
+    private function getDerivativePath(int $box, string $ext): string
+    {
+        return $this->store_path . self::THUMBS_DIR . $this->id . '_' . $box . '.' . $ext;
+    }
+
+    /**
+     * Get a smaller version of the picture, made when it is missing or older than the picture
+     *
+     * @param int $box Largest side, in pixels
+     *
+     * @return ?string File path; null when the picture itself has to be used:
+     *                 it is not larger, or its smaller version cannot be made
+     */
+    private function getDerivative(int $box): ?string
+    {
+        //never enlarged
+        if ($this->width <= $box && $this->height <= $box) {
+            return null;
+        }
+
+        $path = $this->getDerivativePath($box, $this->format);
+        $tmp = $path . '.' . bin2hex(random_bytes(4)) . '.tmp';
+        try {
+            clearstatcache();
+            if (is_file($path) && filemtime($path) >= filemtime($this->file_path)) {
+                return $path;
+            }
+
+            if (
+                !$this->ensureDirectory($this->store_path . self::THUMBS_DIR)
+                || !$this->render(
+                    source: $this->file_path,
+                    ext: $this->format,
+                    dest: $tmp,
+                    max_width: $box,
+                    max_height: $box
+                )
+            ) {
+                $this->removeFile($tmp);
+                return null;
+            }
+
+            //written aside then renamed: a request must never read a half written file
+            rename($tmp, $path);
+            return $path;
+        } catch (Throwable $e) {
+            Logs::exception(
+                $e,
+                '[' . static::class . '] Unable to make a smaller version of `' . $this->file_path . '`, it is used as is',
+                Analog::WARNING
+            );
+            $this->removeFile($tmp);
+            return null;
+        }
     }
 
     /**
@@ -359,6 +492,7 @@ class Picture
         ?array $cropping = null
     ): bool {
         $this->setUploadLimits(UploadSize::Images->get($preferences));
+        $this->setMaxSize((int)$preferences->pref_picture_max_size);
 
         $callback = function ($uploaded_file) use ($cropping, $preferences) {
             if ($preferences->pref_force_picture_ratio == 1 && isset($cropping)) {
@@ -369,6 +503,21 @@ class Picture
         };
 
         return $this->trait_upload($request_files, $key, $callback);
+    }
+
+    /**
+     * Set the largest side of the picture that will be stored
+     *
+     * A larger picture is reduced when it is sent; smaller versions are made
+     * from the stored one, which is therefore never less than the largest of them.
+     *
+     * @param int $size Largest side, in pixels
+     */
+    public function setMaxSize(int $size): void
+    {
+        $size = max($size, (int)PictureSize::Thumb2x->box($this->thumb_size));
+        $this->max_width = $size;
+        $this->max_height = $size;
     }
 
     /**
@@ -412,6 +561,9 @@ class Picture
     /**
      * Write file on disk
      *
+     * The picture is made aside, then takes the place of the previous one:
+     * when something fails, the previous picture is left as it was.
+     *
      * @param UploadedFileInterface $file Uploaded file
      *
      * @return true|int
@@ -422,7 +574,8 @@ class Picture
             return self::CANT_WRITE;
         }
         $this->setDestDir($this->store_path);
-        $current = getimagesize($file->getStream()->getMetadata('uri'));
+        $source = $file->getStream()->getMetadata('uri');
+        $current = getimagesize($source);
 
         // Source image must have minimum dimensions to match the cropping process requirements
         // and ensure the final picture will fit the maximum allowed resizing dimensions.
@@ -439,30 +592,84 @@ class Picture
                 Analog::log('[' . static::class . '] Image dimensions are OK, proceed', Analog::DEBUG);
             }
         }
-        $this->delete();
-
-        $result = $this->trait_writeOnDisk($file);
-        if ($result !== true) {
-            return $result;
-        }
 
         $extension = $this->extension ?? throw new \LogicException('Stored picture has no extension.');
-        // current[0] gives width; current[1] gives height
-        if ($current[0] > $this->max_width || $current[1] > $this->max_height) {
-            /** FIXME: what if image cannot be resized?
-            Shouldn't we want to stop the process here? */
-            $this->resizeImage(
-                source: $this->buildDestPath(),
-                ext: $extension,
-                dest: null,
-                cropping: $this->cropping
-            );
-        } elseif ($this->rewrite_small) {
-            $this->rewriteImage($this->buildDestPath(), $extension);
+        $dest = $this->buildDestPath();
+        $tmp = $dest . '.' . bin2hex(random_bytes(4)) . '.tmp';
+        try {
+            // current[0] gives width; current[1] gives height
+            $made = $this->makeStorable(source: $source, ext: $extension, dest: $tmp, size: [$current[0], $current[1]]);
+            if (!$made) {
+                //stored as it was sent
+                $file->moveTo($tmp);
+            }
+
+            //takes the place of a previous picture of the same format at once
+            rename($tmp, $dest);
+            if ($made) {
+                //sent file is used up, as when it is moved
+                $this->removeFile($source);
+            }
+        } catch (Throwable $e) {
+            Logs::exception($e, '[' . static::class . '] Unable to write file', Analog::ERROR);
+            $this->removeFile($tmp);
+            return self::CANT_WRITE;
         }
 
-        $this->has_picture = true;
+        //a previous picture of another format is only dropped now that the new one is stored
+        if (!$this->removeStored(keep: $extension)) {
+            //two pictures cannot be kept: the previous one stays
+            $this->removeFile($dest);
+            return self::CANT_WRITE;
+        }
+
+        $this->removeDerivatives();
+
+        //load the picture that has just been stored
+        clearstatcache();
+        $this->on_default_path = false;
+        $this->missing_asset = null;
+        $this->has_picture = $this->checkFileOnFS();
+        $this->setSizes();
+
         return true;
+    }
+
+    /**
+     * Make the picture to store out of the one that was sent
+     *
+     * It is reduced when it is too large, cropped when asked to, and otherwise
+     * rewritten to drop its metadata.
+     *
+     * @param string          $source Sent file path
+     * @param string          $ext    File's extension
+     * @param string          $dest   Path to write to
+     * @param array{int, int} $size   Width and height of the sent picture
+     *
+     * @return bool false when the sent file has to be stored as is
+     */
+    private function makeStorable(string $source, string $ext, string $dest, array $size): bool
+    {
+        [$width, $height] = $size;
+        $crop = isset($this->cropping['ratio']) && isset($this->cropping['focus']);
+        if ($crop || $width > $this->max_width || $height > $this->max_height) {
+            return $this->render(
+                source: $source,
+                ext: $ext,
+                dest: $dest,
+                max_width: $this->max_width,
+                max_height: $this->max_height,
+                cropping: $this->cropping,
+                turn: true
+            );
+        }
+
+        //a picture that would be displayed sideways is turned, even when it is otherwise kept as is
+        if ($this->rewrite_small || $ext === 'jpg' && $this->getOrientation($source) !== 1) {
+            return $this->rewriteImage($source, $ext, $dest);
+        }
+
+        return false;
     }
 
     /**
@@ -470,13 +677,24 @@ class Picture
      */
     protected function ensureStorePath(): bool
     {
-        if (is_dir($this->store_path)) {
+        return $this->ensureDirectory($this->store_path);
+    }
+
+    /**
+     * Create a directory pictures are written to, if it does not exist yet
+     *
+     * @param string $path Directory path
+     */
+    private function ensureDirectory(string $path): bool
+    {
+        if (is_dir($path)) {
             return true;
         }
 
-        if (file_exists($this->store_path)) {
+        //a trailing slash would hide a file that is in the way
+        if (file_exists(rtrim($path, '/'))) {
             Analog::log(
-                '[' . static::class . '] Unable to store pictures, `' . $this->store_path
+                '[' . static::class . '] Unable to store pictures, `' . $path
                 . '` is not a directory.',
                 Analog::ERROR
             );
@@ -484,28 +702,29 @@ class Picture
         }
 
         try {
-            mkdir($this->store_path, 0o755, recursive: true);
+            mkdir($path, 0o755, recursive: true);
         } catch (FilesystemException $e) {
             Logs::exception(
                 $e,
-                '[' . static::class . '] Unable to create pictures directory `' . $this->store_path . '`',
+                '[' . static::class . '] Unable to create pictures directory `' . $path . '`',
                 Analog::ERROR
             );
             return false;
         }
 
         Analog::log(
-            '[' . static::class . '] Pictures directory `' . $this->store_path . '` has been created',
+            '[' . static::class . '] Pictures directory `' . $path . '` has been created',
             Analog::INFO
         );
         return true;
     }
 
     /**
-     * Resize and eventually crop the image if it exceeds max allowed sizes
+     * Resize and eventually crop an image
      *
-     * EXIF orientation is applied when the source image is replaced, not when
-     * another file is created from it: its size must match the source's one.
+     * Kept for plugins, with what they rely on: a smaller image is enlarged,
+     * and EXIF orientation is applied when the source image is replaced, not
+     * when another file is created from it, its size must match the source's one.
      *
      * @param string                $source     The source image
      * @param string                $ext        File's extension
@@ -523,6 +742,44 @@ class Picture
         ?int $max_width = null,
         ?int $max_height = null
     ): bool {
+        if ($dest == null) {
+            $dest = $source;
+        }
+
+        return $this->render(
+            source: $source,
+            ext: $ext,
+            dest: $dest,
+            max_width: $max_width ?? $this->max_width,
+            max_height: $max_height ?? $this->max_height,
+            cropping: $cropping,
+            turn: $dest === $source,
+            enlarge: true
+        );
+    }
+
+    /**
+     * Write a resized, and eventually cropped, version of an image
+     *
+     * @param string                $source     The source image
+     * @param string                $ext        File's extension
+     * @param string                $dest       The destination image
+     * @param int                   $max_width  Maximum width
+     * @param int                   $max_height Maximum height
+     * @param ?array<string, mixed> $cropping   Cropping properties
+     * @param bool                  $turn       Apply EXIF orientation of the source
+     * @param bool                  $enlarge    Enlarge an image that is smaller than the maximum sizes
+     */
+    private function render(
+        string $source,
+        string $ext,
+        string $dest,
+        int $max_width,
+        int $max_height,
+        ?array $cropping = null,
+        bool $turn = false,
+        bool $enlarge = false
+    ): bool {
         $class = static::class;
 
         if (!function_exists("gd_info")) {
@@ -534,11 +791,8 @@ class Picture
             return false;
         }
 
-        $h = $max_height ?? $this->max_height;
-        $w = $max_width ?? $this->max_width;
-        if ($dest == null) {
-            $dest = $source;
-        }
+        $h = $max_height;
+        $w = $max_width;
 
         if (!$this->isFormatSupported($ext)) {
             return false;
@@ -547,7 +801,7 @@ class Picture
         $image = $this->loadImage($source, $ext);
         // Sizes and cropping are calculated on the image as it is displayed. It
         // is turned once resized: turning the source would need twice the memory.
-        $orientation = $ext === 'jpg' && $dest === $source ? $this->getOrientation($source) : 1;
+        $orientation = $ext === 'jpg' && $turn ? $this->getOrientation($source) : 1;
         $swap = $orientation >= 5;
         $cur_width = $swap ? imagesy($image) : imagesx($image);
         $cur_height = $swap ? imagesx($image) : imagesy($image);
@@ -580,6 +834,12 @@ class Picture
             $w = round($h * $ratio);
         }
 
+        if (!$enlarge && ($w > $crop_width || $h > $crop_height)) {
+            // Kept part is smaller than the requested size: it is kept at its own.
+            $w = $crop_width;
+            $h = $crop_height;
+        }
+
         // Back to the source image, as it is stored.
         [$crop_x, $crop_y] = $this->getStoredFocus(
             orientation: $orientation,
@@ -592,9 +852,9 @@ class Picture
             [$w, $h] = [$h, $w];
         }
 
-        //fix typehints
-        $h = (int)$h;
-        $w = (int)$w;
+        //fix typehints; a very long picture must keep one pixel at least
+        $h = max(1, (int)$h);
+        $w = max(1, (int)$w);
         $crop_x = (int)$crop_x;
         $crop_y = (int)$crop_y;
         $crop_width = (int)$crop_width;
@@ -627,11 +887,23 @@ class Picture
             $thumb = $this->applyOrientation($thumb, $orientation);
         }
 
+        return $this->saveImage(image: $thumb, ext: $ext, dest: $dest);
+    }
+
+    /**
+     * Write an image to a file
+     *
+     * @param GdImage $image Image
+     * @param string  $ext   File's extension
+     * @param string  $dest  Path to write to
+     */
+    private function saveImage(GdImage $image, string $ext, string $dest): bool
+    {
         return match ($ext) {
-            'jpg' => imagejpeg($thumb, $dest), // @phpstan-ignore theCodingMachineSafe.function
-            'png' => imagepng($thumb, $dest), // @phpstan-ignore theCodingMachineSafe.function
-            'gif' => imagegif($thumb, $dest), // @phpstan-ignore theCodingMachineSafe.function
-            'webp' => imagewebp($thumb, $dest), // @phpstan-ignore theCodingMachineSafe.function
+            'jpg' => imagejpeg($image, $dest, self::QUALITY), // @phpstan-ignore theCodingMachineSafe.function
+            'png' => imagepng($image, $dest), // @phpstan-ignore theCodingMachineSafe.function
+            'gif' => imagegif($image, $dest), // @phpstan-ignore theCodingMachineSafe.function
+            'webp' => imagewebp($image, $dest, self::QUALITY), // @phpstan-ignore theCodingMachineSafe.function
             default => false
         };
     }
@@ -854,18 +1126,19 @@ class Picture
     }
 
     /**
-     * Rewrite an image without resizing it, to drop its metadata.
+     * Write an image again without resizing it, to drop its metadata.
      *
-     * The original file is kept when it cannot be rewritten safely.
+     * @param string $source Image path
+     * @param string $ext    File's extension
+     * @param string $dest   Path to write to
      *
-     * @param string $path Image path
-     * @param string $ext  File's extension
+     * @return bool false when the image cannot be rewritten safely: it has to be kept as is
      */
-    private function rewriteImage(string $path, string $ext): void
+    private function rewriteImage(string $source, string $ext, string $dest): bool
     {
         //GIF files have no EXIF metadata, and would lose their animation
         if ($ext === 'gif') {
-            return;
+            return false;
         }
 
         //without its metadata, the picture could be displayed sideways
@@ -874,31 +1147,28 @@ class Picture
                 '[' . static::class . '] EXIF extension is missing, picture metadata are kept.',
                 Analog::WARNING
             );
-            return;
+            return false;
         }
 
         try {
-            $image = $this->loadImage($path, $ext);
+            $image = $this->loadImage($source, $ext);
             if ($ext === 'jpg') {
-                $image = $this->applyOrientation($image, $this->getOrientation($path));
+                $image = $this->applyOrientation($image, $this->getOrientation($source));
             }
             imagealphablending($image, enable: false);
             imagesavealpha($image, enable: true);
-            $written = match ($ext) {
-                'jpg' => imagejpeg($image, $path, 90), // @phpstan-ignore theCodingMachineSafe.function
-                'png' => imagepng($image, $path), // @phpstan-ignore theCodingMachineSafe.function
-                'webp' => imagewebp($image, $path, 90), // @phpstan-ignore theCodingMachineSafe.function
-                default => throw new UnhandledMatchError($ext),
-            };
-            if (!$written) {
-                throw new \RuntimeException('Unable to write ' . $path);
+            if (!$this->saveImage(image: $image, ext: $ext, dest: $dest)) {
+                throw new \RuntimeException('Unable to write ' . $dest);
             }
+            return true;
         } catch (Throwable $e) {
             Logs::exception(
                 $e,
                 '[' . static::class . '] Unable to rewrite picture, its metadata are kept',
                 Analog::WARNING
             );
+            $this->removeFile($dest);
+            return false;
         }
     }
 
@@ -965,14 +1235,38 @@ class Picture
     }
 
     /**
-     * Returns current file full path
+     * Returns full path of the picture, at the requested size
+     *
+     * Only the largest version is stored: smaller ones are made when they are
+     * asked for. The stored picture is returned when it is not larger than the
+     * requested size, or when its smaller version cannot be made.
+     *
+     * @param PictureSize $size Requested size; the stored picture by default
      *
      * @return string full file path
      */
-    public function getPath(): string
+    public function getPath(PictureSize $size = PictureSize::Full): string
     {
         $this->checkAvailable();
-        return $this->file_path;
+        $box = $size->box($this->thumb_size);
+        if ($box === null || !$this->has_picture) {
+            return $this->file_path;
+        }
+        return $this->getDerivative($box) ?? $this->file_path;
+    }
+
+    /**
+     * Does the stored picture fit in a size?
+     *
+     * A larger one is served through a smaller version; when {@see getPath()}
+     * still gives the stored picture, that version could not be made.
+     *
+     * @param PictureSize $size Size to fit in
+     */
+    public function fitsIn(PictureSize $size): bool
+    {
+        $box = $size->box($this->thumb_size);
+        return $box === null || !$this->has_picture || ($this->width <= $box && $this->height <= $box);
     }
 
     /**
