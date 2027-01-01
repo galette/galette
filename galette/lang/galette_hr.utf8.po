@@ -3,15 +3,15 @@
 # This file is distributed under the same license as the PACKAGE package.
 # Marko Puljic <markopuljic.uo@gmail.com>, 2026.
 # Marko Puljic <markopuljic.uo@users.noreply.hosted.weblate.org>, 2026.
-# Johan Cwiklinski <trasher@users.noreply.hosted.weblate.org>, 2026.
+# Johan Cwiklinski <trasher@users.noreply.hosted.weblate.org>, 2026, 2027.
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-12-31 16:46+0000\n"
-"PO-Revision-Date: 2026-10-18 05:50+0000\n"
-"Last-Translator: Johan Cwiklinski "
-"<trasher@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2027-01-01 20:50+0000\n"
+"Last-Translator: Johan Cwiklinski <trasher@users.noreply.hosted.weblate.org>"
+"\n"
 "Language-Team: Croatian <https://hosted.weblate.org/projects/galette/galette/"
 "hr/>\n"
 "Language: hr\n"
@@ -20,7 +20,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.11.dev0\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 msgid "Members"
 msgstr "Članovi"
@@ -2769,7 +2769,7 @@ msgid "Picture:"
 msgstr "Fotografija:"
 
 msgid "Name"
-msgstr "Prezime"
+msgstr "Ime"
 
 msgid "State of dues"
 msgstr "Stanje članarine"
@@ -6806,7 +6806,7 @@ msgid "Footer"
 msgstr "Podnožje"
 
 msgid "Body"
-msgstr "Karoserija"
+msgstr "Tijelo"
 
 msgid "CSS styles"
 msgstr "CSS stilovi"
