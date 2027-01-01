@@ -51,7 +51,7 @@ msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-12-31 16:46+0000\n"
-"PO-Revision-Date: 2027-01-01 19:01+0000\n"
+"PO-Revision-Date: 2027-01-01 20:49+0000\n"
 "Last-Translator: \"Fco. Javier F. Serrador\" "
 "<fserrador@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Spanish <https://hosted.weblate.org/projects/galette/galette/"
@@ -226,7 +226,7 @@ msgstr ""
 "etiquetas"
 
 msgid "Manage emails contents and PDF models"
-msgstr "Gestionar contenidos de correo electrónico y modelos PDF"
+msgstr "Gestionar contenidos de correo-e y modelos PDF"
 
 msgid "Change settings"
 msgstr "Cambiar configuraciones"
@@ -493,16 +493,15 @@ msgstr "Contraseña recuperada"
 
 msgid "Email sent is disabled in the preferences. Ask galette admin"
 msgstr ""
-"El envío de correo electrónico está desactivado en las preferencias. "
-"Pregunte al administrador de la sección"
+"El envío de correo-e está desactivado en las preferencias. Pregunte al "
+"administrador de la sección"
 
 msgid ""
 "If an account matches, an email has been sent to its address.<br/>Please "
 "check your inbox and follow the instructions."
 msgstr ""
-"Si coincide una cuenta, se le ha enviado un correo electrónico a su "
-"dirección.<br>Por favor, compruebe su bandeja de entrada y siga las "
-"instrucciones."
+"Si coincide una cuenta, se le ha enviado un correo-e a su dirección.<br>Por "
+"favor, compruebe su bandeja de entrada y siga las instrucciones."
 
 msgid "Too many requests. Please try again later."
 msgstr ""
@@ -1047,7 +1046,7 @@ msgid "Your account has been created!"
 msgstr "¡Tu cuenta ha sido creada!"
 
 msgid "An email has been sent to you, check your inbox."
-msgstr "Se te envió un correo electrónico, revisa tu bandeja de entrada."
+msgstr "Se te envió un correo-e, revisa tu bandeja de entrada."
 
 #. TRANS: %1$d is the number of roles given, %2$d the number taken back, %3$d the member identifier
 #, php-format
@@ -1514,14 +1513,21 @@ msgid_plural ""
 "File '%1$s' can be imported: %2$s contributions would be created, nothing "
 "has been stored (dry run)."
 msgstr[0] ""
+"El archivo '%1$s' puede ser importado: %2$s contribución sería creada, nada "
+"ha sido almacenado (ejecución en seco)."
 msgstr[1] ""
+"El archivo '%1$s' puede ser importado: %2$s contribuciones serían creadas, "
+"nada ha sido almacenado (ejecución en seco)."
 
 #, php-format
 msgid "File '%1$s' has been successfully imported: %2$s contribution created."
 msgid_plural ""
 "File '%1$s' has been successfully imported: %2$s contributions created."
 msgstr[0] ""
+"El archivo '%1$s' ha sido importado correctamente: %2$s contribución creada."
 msgstr[1] ""
+"El archivo '%1$s' ha sido importado correctamente: %2$s contribuciones "
+"creadas."
 
 msgid "No file has been uploaded!"
 msgstr "¡No se ha actualizado ningún archivo!"
@@ -1812,8 +1818,7 @@ msgid "No reminder to send for now."
 msgstr "Ningún recordatorio ha sido enviado de momento."
 
 msgid "Emailing has been disabled in the preferences."
-msgstr ""
-"El envío de correo electrónico ha sido deshabilitado en las preferencias."
+msgstr "El envío de correo-e ha sido deshabilitado en las preferencias."
 
 msgid "Reminder has not been sent:"
 msgstr "Recordatorio no ha sido enviado:"
@@ -2037,14 +2042,16 @@ msgstr "Vuelva al texto por defecto"
 msgid ""
 "Your text for '%1$s' (%2$s) will be lost, and the default one used instead."
 msgstr ""
+"Su texto para '%1$s' (%2$s) será omitido, y el predeterminado utilizado será "
+"empleado en su lugar."
 
 msgid "Use the default text"
-msgstr ""
+msgstr "Utilice el texto por defecto"
 
 #. TRANS: %1$s is the label of an email
 #, php-format
 msgid "The default text is used again for email '%1$s'."
-msgstr ""
+msgstr "El texto por defecto es utilizado de nuevo para correo-e '%1$s'."
 
 msgid "Two-factor authentication"
 msgstr "Autenticación de dos factores"
@@ -2066,6 +2073,8 @@ msgid ""
 "Two-factor authentication cannot be enabled: secrets cannot be encrypted on "
 "this instance. Please contact your administrator."
 msgstr ""
+"La autenticación de dos factores no puede ser habilitada: los secretos no "
+"pueden ser cifrados en esta instancia. Contacte con su administrador."
 
 msgid "Enable two-factor authentication"
 msgstr "Habilitar la autenticación en dos pasos"
@@ -2118,6 +2127,8 @@ msgstr "La autenticación de dos factores ha sido restablecida para este socio."
 
 msgid "Two-factor authentication cannot be enabled on behalf of someone else."
 msgstr ""
+"La autenticación de dos factores no puede ser habilitados en comportamiento "
+"de alguno más."
 
 msgid "Two-factor authentication is not enabled."
 msgstr "La autenticación de dos factores no está habilitada."
@@ -2200,10 +2211,10 @@ msgid "Ok"
 msgstr "Bien"
 
 msgid "Please confirm the currency change"
-msgstr ""
+msgstr "Confirme el cambio de divisa"
 
 msgid "Currency changed"
-msgstr ""
+msgstr "Divisa cambiada"
 
 #, php-format
 msgid "Minimum version for %1$s engine is %2$s, %1$s %3$s found!"
@@ -2213,48 +2224,50 @@ msgid "Tables Creation"
 msgstr "Creación de tablas"
 
 msgid "Removal of former tables"
-msgstr ""
+msgstr "Retirada de tablas de formulario"
 
 #. TRANS: %1$s is a table name
 #, php-format
 msgid "Table %1$s"
-msgstr ""
+msgstr "Tabla %1$s"
 
 msgid "Links between tables"
-msgstr ""
+msgstr "Enlaces entre tablas"
 
 msgid "Default data"
 msgstr "Datos por defecto"
 
 msgid "Code to confirm an email address could not be sent"
-msgstr ""
+msgstr "No pudo ser enviado el código para confirmar una dirección de correo-e"
 
 msgid ""
 "The code could not be sent: your email address has not been confirmed. "
 "Please try again later, or contact a staff member."
 msgstr ""
+"El código no se pudo enviar: tu dirección de correo-e no ha sido confirmada. "
+"Vuelva a intentarlo más tarde o comuníquese con un miembro del personal."
 
 msgid "Code sent to confirm an email address"
-msgstr ""
+msgstr "Código enviado para confirmar una dirección de correo-e"
 
 msgid "All sessions closed"
-msgstr ""
+msgstr "Todas las sesiones cerradas"
 
 msgid "All API accesses revoked"
-msgstr ""
+msgstr "Todos los accesos al API revocados"
 
 #, php-format
 msgid "%1$d token"
 msgid_plural "%1$d tokens"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%1$d vale"
+msgstr[1] "%1$d vales"
 
 msgid "Email cannot be sent. Please contact an administrator."
-msgstr ""
+msgstr "No puede ser enviado el correo-e. Contacte con un administrador."
 
 #, php-format
 msgid "Unknown emailing method '%s'."
-msgstr "Método de envío de correo electrónico '%s' desconocido."
+msgstr "Método de envío de correo-e '%s' desconocido."
 
 msgid "Unable to reach the SMTP server."
 msgstr "No se ha podido contactar con el servidor SMTP."
@@ -2321,7 +2334,7 @@ msgstr "Idioma desconocido (%1$s)"
 
 #. TRANS: installation step title, where the system requirements are verified
 msgid "Before updating"
-msgstr ""
+msgstr "Antes de actualizar"
 
 #. TRANS: installation step title, where the system requirements are verified
 msgctxt "installation step"
@@ -2338,7 +2351,7 @@ msgid "Database access and permissions"
 msgstr "Accesos y permisos de la base de datos"
 
 msgid "Update result"
-msgstr ""
+msgstr "Resultado de actualización"
 
 msgid "Admin parameters"
 msgstr "Parámetros de administrador"
@@ -2347,16 +2360,16 @@ msgid "Galette initialization"
 msgstr "Inicialización de Galette"
 
 msgid "Installation result"
-msgstr ""
+msgstr "Resultado de instalación"
 
 msgid "Warning"
 msgstr "Advertencia"
 
 msgid "Failed operations"
-msgstr ""
+msgstr "Operaciones incorrectas"
 
 msgid "To be checked"
-msgstr ""
+msgstr "Para ser marcado"
 
 msgid "Database type unknown"
 msgstr "Tipo desconocido de base de datos"
@@ -2407,9 +2420,11 @@ msgid ""
 "The version of the database cannot be read: it cannot be updated. See the "
 "logs of Galette for details."
 msgstr ""
+"La versión de la base de datos no puede ser leída: no puede ser actualizada. "
+"Consulte las bitácoras de Galette para detalles."
 
 #. TRANS: %1$s is the oldest version that can be updated, %2$s the prefix of tables names
-#, php-format
+#, fuzzy, php-format
 msgid ""
 "No version of Galette has been found in the database. If it comes from a "
 "version older than %1$s, install the latest Galette 1.3 first, update the "
@@ -2417,6 +2432,12 @@ msgid ""
 "Otherwise, make sure the name of the database and the tables prefix "
 "(\"%2$s\") are the right ones."
 msgstr ""
+"No se ha encontrado ninguna versión de Galette en la base de datos. Si "
+"proviene de una versión anterior a %1$s, primero instale la última versión "
+"Galette 1.3, actualice la base de datos con ella, luego instale esta versión "
+"y comience la actualización nuevamente. De lo contrario, asegúrese de que el "
+"nombre de la base de datos y el prefijo de las tablas (\"%2$s\") sean los "
+"correctos."
 
 #. TRANS: %1$s is the prefix of tables names
 #, php-format
@@ -2425,11 +2446,16 @@ msgid ""
 "are still there. Remove all tables whose name starts with \"%1$s\", restore "
 "the backup, then start the update again."
 msgstr ""
+"Se ha restaurado un respaldo en una base de datos más reciente, algunas de "
+"las cuales todavía están allí. Retire todas las tablas cuyo nombre comience "
+"con «%1$s», restaure el respaldo y luego inicie la actualización otra vez."
 
 msgid ""
 "The database comes from a newer version of Galette: install this version, or "
 "restore a backup."
 msgstr ""
+"La base de datos viene desde una versión más nueva de Galette: instale esta "
+"versión, o restaure un respaldo."
 
 msgid "Database has not been installed!"
 msgstr "¡La BdD no ha sido instalada!"
@@ -2531,6 +2557,9 @@ msgid ""
 "Secrets such as the SMTP password cannot be stored: encryption key %1$s "
 "cannot be created. The configuration directory must be writable."
 msgstr ""
+"Secretos tales como la contraseña SMTP no puede ser almacenados: la clave de "
+"cifrado %1$s no puede ser creada. El directorio de configuración sebe ser "
+"escribible."
 
 #. TRANS: parameter is the preference name
 #, php-format
@@ -2571,6 +2600,8 @@ msgid ""
 "The post contribution script is deprecated and will be removed in Galette "
 "2.1: use webhooks instead."
 msgstr ""
+"El guion de contribución pospuesta está obsoleta y será retirada en Galette "
+"2.1: utilice en su lugar los ganchos de web (webhooks)."
 
 #. TRANS: first parameter is name, second is status
 #, php-format
@@ -2585,7 +2616,7 @@ msgstr ""
 "Debes seleccionar un miembro del personal para ver su número de teléfono"
 
 msgid "- You must indicate a sender name for emails!"
-msgstr "- ¡Debes indicar un nombre de remitente para los correos electrónicos!"
+msgstr "- ¡Debes indicar un nombre de remitente para los correos-e!"
 
 msgid "- You must indicate an email address Galette should use to send emails!"
 msgstr ""
@@ -2619,6 +2650,7 @@ msgstr ""
 
 msgid "- Membership continuity is only compatible with membership extension."
 msgstr ""
+"- Continuidad de membresía solo es compatible con extensión de membresía."
 
 msgid "- The numbers and measures have to be integers!"
 msgstr "- ¡Los números y las medidas tienen que ser enteros!"
@@ -2637,6 +2669,7 @@ msgstr "- Número inválido de meses ofrecidos."
 
 msgid "- Invalid number of months late for membership continuity."
 msgstr ""
+"- Número no válido de meses de retraso para la continuidad de la membresía."
 
 msgid "- The username must be composed of at least 4 characters!"
 msgstr "- ¡El nombre de usuario debe estar compuesto de al menos 4 caracteres!"
@@ -2659,7 +2692,7 @@ msgstr "- Dirección URL de sitio web no válida."
 #. TRANS: first parameter is the address, second the setting holding it
 #, php-format
 msgid "- Invalid E-Mail address %1$s (%2$s)"
-msgstr "- Dirección de correo electrónico inválida %1$s (%2$s)"
+msgstr "- Dirección de correo-e no válida %1$s (%2$s)"
 
 #. TRANS: parameter is the setting name
 #, php-format
@@ -2673,9 +2706,10 @@ msgstr "- Modo de autenticación de dos factores desconocido!"
 #, php-format
 msgid "- The password length must be between %2$s and %3$s characters!"
 msgstr ""
+"- ¡La longitud de la contraseña debe estar entre %2$s y %3$s caracteres!"
 
 msgid "- Unknown password strength!"
-msgstr ""
+msgstr "- ¡Fortaleza de contraseña desconocida!"
 
 #. TRANS: first parameter is the setting name, second the lowest value it takes
 #, php-format
@@ -2721,12 +2755,12 @@ msgstr ""
 #. TRANS: parameter is a currency code, such as EUR
 #, php-format
 msgid "- Unknown currency '%1$s'!"
-msgstr ""
+msgstr "- ¡Divisa '%1$s' desconocida!"
 
 #. TRANS: parameter is a theme name
 #, php-format
 msgid "- Unknown theme '%1$s'!"
-msgstr ""
+msgstr "- ¡Tema '%1$s' desconocido!"
 
 #. TRANS: first parameter is the setting name, second a list of file extensions
 #, php-format
@@ -2751,40 +2785,42 @@ msgid "Files"
 msgstr "Archivos"
 
 msgid "Plugins data"
-msgstr ""
+msgstr "Datos del complemento"
 
 msgid "REST API enabled"
-msgstr ""
+msgstr "REST API habilitado"
 
 msgid "REST API disabled"
-msgstr ""
+msgstr "REST API inhabilitado"
 
 msgid "Sign in on other sites enabled"
-msgstr ""
+msgstr "Iniciar sesión en otros sitios habilitados"
 
 msgid "Sign in on other sites disabled"
-msgstr ""
+msgstr "Iniciar sesión sobre otros sitios inhabilitados"
 
 msgid "Webhooks enabled"
-msgstr ""
+msgstr "Ganchos habilitados"
 
 msgid "Webhooks disabled"
-msgstr ""
+msgstr "Ganchos inhabilitados"
 
 msgid ""
 "The code could not be sent. Please try again later, or contact a staff "
 "member."
 msgstr ""
+"El código pudo no ser enviado. Intente de nuevo más tarde, o contacte con un "
+"miembro del personal."
 
 #. TRANS: name of a theme, the historical look of Galette
 msgid "Classic"
-msgstr ""
+msgstr "Clásico"
 
 msgid "Unable to connect to the database"
 msgstr "No es capaz de conectar a la BdD"
 
 msgid "The update of plugins has been interrupted."
-msgstr ""
+msgstr "La actualización de complementos ha sido interrumpida."
 
 msgid "Member id:"
 msgstr "Id de miembro:"
@@ -2886,7 +2922,7 @@ msgid "fingerprint:"
 msgstr "huella digital:"
 
 msgid "Parents:"
-msgstr ""
+msgstr "Antecesores:"
 
 msgid "Member number:"
 msgstr "Nº de miembro:"
@@ -3275,7 +3311,7 @@ msgid "Lost password email (disabled)"
 msgstr "Correo-e para contraseña olvidada (desactivada)"
 
 msgid "[{ASSO_NAME}] Confirm your email address"
-msgstr ""
+msgstr "[{ASSO_NAME}] Confirme su dirección de correo-e"
 
 msgid ""
 "Hello,\n"
@@ -3292,12 +3328,25 @@ msgid ""
 "\n"
 "(this email was sent automatically)"
 msgstr ""
+"Hola:\n"
+"\n"
+"Introduzca este código en {ASSO_NAME} para confirmar esta dirección de "
+"correo-e para la cuente {NAME_ADH}:\n"
+"\n"
+"{EMAIL_CODE}\n"
+"\n"
+"Será válido hasta {CODE_VALIDITY}.\n"
+"\n"
+"Si no lo preguntó, ignore este correo-e y no proporcione este código a "
+"ninguno.\n"
+"\n"
+"(este correo-e fue enviado automáticamente)"
 
 msgid "Code to confirm an email address"
-msgstr ""
+msgstr "Código para confirmar una dirección de correo-e"
 
 msgid "[{ASSO_NAME}] {INVITER_NAME} invites you to follow a member card"
-msgstr ""
+msgstr "[{ASSO_NAME}] {INVITER_NAME} le invita a seguir una tarjeta de miembro"
 
 msgid ""
 "Hello,\n"
@@ -3312,9 +3361,21 @@ msgid ""
 "\n"
 "(this email was sent automatically)"
 msgstr ""
+"Hola:\n"
+"\n"
+"{INVITER_NAME} le invita a convertirse en un antecesor de {CHILD_NAME} en "
+"{ASSO_NAME}.\n"
+"\n"
+"Inicie sesión, después abra \"Mi familia\" para aceptar o rechazar esta "
+"invitación:\n"
+"{LOGIN_URI}\n"
+"\n"
+"Sin una respuesta, caducará el {INVITATION_VALIDITY}.\n"
+"\n"
+"(este correo-e fue enviado automáticamente)"
 
 msgid "Invitation to become a parent of a member"
-msgstr ""
+msgstr "Invitación para convertirse en antecesor de un miembro"
 
 msgid ""
 "Hello,\n"
@@ -3331,12 +3392,25 @@ msgid ""
 "\n"
 "(this email was sent automatically)"
 msgstr ""
+"Hola,\n"
+"\n"
+"Ingrese este código para confirmar esta dirección de correo-e y continuar "
+"con su registro en {ASSO_NAME}:\n"
+"\n"
+"{EMAIL_CODE}\n"
+"\n"
+"Será válido hasta el {CODE_VALIDITY}.\n"
+"\n"
+"Si no lo solicitaste, ignora este correo-e y no le des este código a nadie.\n"
+"\n"
+"(este correo-e fue enviado automáticamente)"
 
 msgid "Code to confirm the email address of a visitor who registers"
 msgstr ""
+"Código para confirmar la dirección de correo-e de un visitante quien registra"
 
 msgid "[{ASSO_NAME}] You already have an account"
-msgstr ""
+msgstr "[{ASSO_NAME}] Ya tiene una cuenta"
 
 msgid ""
 "Hello,\n"
@@ -3352,12 +3426,24 @@ msgid ""
 "\n"
 "(this email was sent automatically)"
 msgstr ""
+"Hola,\n"
+"\n"
+"Alguien solicitó registrarse en {ASSO_NAME} con esta dirección de correo "
+"electrónico, pero ya tiene una cuenta. Su nombre de usuario es {LOGIN}.\n"
+"\n"
+"Puedes iniciar sesión en esta dirección, o solicitar allí una nueva "
+"contraseña si has perdido la tuya:\n"
+"{LOGIN_URI}\n"
+"\n"
+"Si no lo solicitaste, ignora este correo electrónico: nada ha cambiado.\n"
+"\n"
+"(este correo electrónico fue enviado automáticamente)"
 
 msgid "Registration with the email address of a member"
-msgstr ""
+msgstr "Registro con la dirección de correo-e de un miembro"
 
 msgid "[{ASSO_NAME}] Your email address has been changed"
-msgstr ""
+msgstr "[{ASSO_NAME}] Su dirección de correo-e ha sido cambiada"
 
 msgid ""
 "Hello,\n"
@@ -3371,7 +3457,7 @@ msgid ""
 msgstr ""
 
 msgid "Tells the former address it has been replaced"
-msgstr ""
+msgstr "Le dice a la dirección anterior que ha sido reemplazada"
 
 msgid "- Field name already used."
 msgstr "- Ya se utiliza el nombre del campo."
