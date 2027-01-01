@@ -39,3 +39,12 @@ jobs:
             msgfmt --check -o /dev/null "$po" || failed=1
           done
           exit "$failed"
+
+      # "_x000D_" is a carriage return, as spreadsheets escape it
+      - name: Look for characters escaped by a spreadsheet
+        if: ${{ !cancelled() }}
+        run: |
+          if grep -nEi '_x[0-9a-f]{4}_' galette/lang/*.po; then
+            echo "::error::Characters escaped by a spreadsheet were found in translations."
+            exit 1
+          fi
