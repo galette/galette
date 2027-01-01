@@ -56,7 +56,7 @@
                         <div class="item">
         {% if logo.isCustom() %}
                             <div class="image">
-                                <img src="{{ url_for('logo') }}" class="picture" width="{{ logo.getOptimalWidth() }}" height="{{ logo.getOptimalHeight() }}" alt="{{ _T("Current logo") }}"/>
+                                <img src="{{ url_for('logo') }}" srcset="{{ url_for('logo', {'size': 'thumb2x'}) }} 2x" class="picture" width="{{ logo.getOptimalWidth() }}" height="{{ logo.getOptimalHeight() }}" alt="{{ _T("Current logo") }}"/>
                             </div>
         {% endif %}
                             <div class="content">

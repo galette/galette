@@ -12,7 +12,7 @@
     <body class="{% if preferences.pref_enable_custom_colors %}custom-colors{% endif %}">
         <div class="ui container">
             <header class="ui basic center aligned segment">
-                <img src="{{ url_for('logo') }}" width="{{ logo.getOptimalWidth() }}" height="{{ logo.getOptimalHeight() }}" alt="[ Galette ]" />
+                <img src="{{ url_for('logo') }}" srcset="{{ url_for('logo', {'size': 'thumb2x'}) }} 2x" width="{{ logo.getOptimalWidth() }}" height="{{ logo.getOptimalHeight() }}" alt="[ Galette ]" />
             </header>
             <main>
                 {% include 'elements/noscript.html.twig' %}

@@ -771,6 +771,57 @@ class Picture extends GaletteTestCase
     }
 
     /**
+     * Test a logo is kept as it was sent, and displayed smaller
+     */
+    public function testLargeLogo(): void
+    {
+        $logo = new class ($this->tmp_dir) extends \Galette\Core\Logo {
+            /**
+             * Constructor
+             *
+             * @param string $store_path Storage path
+             */
+            public function __construct(string $store_path)
+            {
+                $this->store_path = $store_path;
+                parent::__construct();
+            }
+        };
+        $source = sys_get_temp_dir() . '/galette-upload-' . uniqid() . '.png';
+        imagepng(imagecreatetruecolor(500, 250), $source);
+        $contents = file_get_contents($source);
+        $this->assertTrue($logo->storeFile(new \Slim\Psr7\UploadedFile(
+            fileNameOrStream: $source,
+            name: 'logo.png',
+            size: filesize($source),
+            error: UPLOAD_ERR_OK
+        )));
+        $this->expectLogEntry(\Analog\Analog::INFO, 'has been created');
+
+        $this->assertSame($contents, file_get_contents($this->tmp_dir . 'custom_logo.png'));
+        $this->assertSame([500, 250], [$logo->getWidth(), $logo->getHeight()]);
+        $this->assertSame([200, 100], [$logo->getOptimalWidth(), $logo->getOptimalHeight()]);
+        $thumb = $this->tmp_dir . 'thumbs/custom_logo_200.png';
+        $this->assertSame($thumb, $logo->getPath(PictureSize::Thumb));
+        $this->assertSame([200, 100], $this->getSizeOf($thumb));
+
+        //larger than the largest stored size
+        $logo->setMaxSize(400);
+        $source = sys_get_temp_dir() . '/galette-upload-' . uniqid() . '.png';
+        imagepng(imagecreatetruecolor(500, 250), $source);
+        $this->assertTrue($logo->storeFile(new \Slim\Psr7\UploadedFile(
+            fileNameOrStream: $source,
+            name: 'logo.png',
+            size: filesize($source),
+            error: UPLOAD_ERR_OK
+        )));
+        $this->assertSame([400, 200], $this->getSizeOf($this->tmp_dir . 'custom_logo.png'));
+        $this->assertFalse(is_file($thumb));
+
+        $this->assertTrue($logo->delete());
+    }
+
+    /**
      * Test a logo that would be displayed sideways is turned, even when it is small enough to be kept as is
      */
     public function testSmallLogoIsTurned(): void

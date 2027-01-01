@@ -151,26 +151,29 @@ class PdfMembersCards extends Pdf
         $this->abrev = $this->preferences->pref_card_abrev;
 
         $print_logo = $this->getPrintLogo();
-        $this->logofile = $print_logo->getPath(PictureSize::Thumb);
+        //printed: twice the size it is displayed at in pages
+        $this->logofile = $print_logo->getPath(PictureSize::Thumb2x);
 
-        // Set logo size to max width 30mm (113px) or max height 17mm (64px)
-        $ratio = $print_logo->getWidth() / $print_logo->getHeight();
+        // Set logo size to max width 30mm (113px) or max height 17mm (64px);
+        // from the size the logo is displayed at, whatever the one it is stored at
+        $ratio = $print_logo->getOptimalWidth() / $print_logo->getOptimalHeight();
         if ($ratio < 1.71) {
-            if ($print_logo->getHeight() > 64) {
+            if ($print_logo->getOptimalHeight() > 64) {
                 $this->hlogo = 17;
             } else {
-                // Convert original pixels size to millimeters
-                $this->hlogo = $print_logo->getHeight() / 3.78;
+                // Convert displayed pixels size to millimeters
+                $this->hlogo = $print_logo->getOptimalHeight() / 3.78;
             }
-            $this->wlogo = round($this->hlogo * $ratio);
+            $this->wlogo = max(1.0, round($this->hlogo * $ratio));
         } else {
-            if ($print_logo->getWidth() > 113) {
+            if ($print_logo->getOptimalWidth() > 113) {
                 $this->wlogo = 30;
             } else {
-                // Convert original pixels size to millimeters
-                $this->wlogo = $print_logo->getWidth() / 3.78;
+                // Convert displayed pixels size to millimeters
+                $this->wlogo = $print_logo->getOptimalWidth() / 3.78;
             }
-            $this->hlogo = round($this->wlogo / $ratio);
+            //a very wide logo is still printed
+            $this->hlogo = max(1.0, round($this->wlogo / $ratio));
         }
 
         $this->adaptativeInit();
@@ -201,28 +204,28 @@ class PdfMembersCards extends Pdf
         $print_logo = $this->getPrintLogo();
 
         // Set logo size to max 33% width  or max 42% height
-        $this->ratio = $print_logo->getWidth() / $print_logo->getHeight();
+        $this->ratio = $print_logo->getOptimalWidth() / $print_logo->getOptimalHeight();
 
         if ($this->ratio <= 1) {
-            if ($print_logo->getHeight() > 0.42 * $this->he * 3.78) {
+            if ($print_logo->getOptimalHeight() > 0.42 * $this->he * 3.78) {
                 $this->hlogo = round(0.42 * $this->he, 0, PHP_ROUND_HALF_DOWN);
             } else {
-                // Convert original pixels size to millimeters
-                $this->hlogo = $print_logo->getHeight() / 3.78;
+                // Convert displayed pixels size to millimeters
+                $this->hlogo = $print_logo->getOptimalHeight() / 3.78;
             }
-            $this->wlogo = round($this->hlogo * $this->ratio);
+            $this->wlogo = max(1.0, round($this->hlogo * $this->ratio));
         } else {
-            if ($print_logo->getWidth() > 0.33 * $this->wi * 3.78) {
+            if ($print_logo->getOptimalWidth() > 0.33 * $this->wi * 3.78) {
                 $this->wlogo = round(0.33 * $this->wi, 0, PHP_ROUND_HALF_DOWN);
             } else {
-                // Convert original pixels size to millimeters
-                $this->wlogo = $print_logo->getWidth() / 3.78;
+                // Convert displayed pixels size to millimeters
+                $this->wlogo = $print_logo->getOptimalWidth() / 3.78;
             }
-            $this->hlogo = round($this->wlogo / $this->ratio);
+            $this->hlogo = max(1.0, round($this->wlogo / $this->ratio));
             // check if the logo height is greater than 42%
             if ($this->hlogo > 0.42 * $this->he) {
                 $this->hlogo = round(0.42 * $this->he, 0, PHP_ROUND_HALF_DOWN);
-                $this->wlogo = round($this->hlogo * $this->ratio);
+                $this->wlogo = max(1.0, round($this->hlogo * $this->ratio));
             }
         }
     }

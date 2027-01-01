@@ -898,15 +898,17 @@ abstract class Pdf extends Tcpdf
     {
         //default header; the shared print logo is not used, getPath() changes it
         $print_logo = new PrintLogo($this->logo);
-        $logofile = $print_logo->getPath(PictureSize::Thumb);
+        //printed: twice the size it is displayed at in pages
+        $logofile = $print_logo->getPath(PictureSize::Thumb2x);
 
-        // Set logo size to max width 30 mm or max height 25 mm
-        $ratio = $print_logo->getWidth() / $print_logo->getHeight();
+        // Set logo size to max width 30 mm or max height 25 mm; from the size
+        // the logo is displayed at, whatever the one it is stored at
+        $ratio = $print_logo->getOptimalWidth() / $print_logo->getOptimalHeight();
         if ($ratio < 1) {
-            $hlogo = $print_logo->getHeight() > 16 ? 25 : $print_logo->getHeight();
+            $hlogo = $print_logo->getOptimalHeight() > 16 ? 25 : $print_logo->getOptimalHeight();
             $wlogo = round($hlogo * $ratio);
         } else {
-            $wlogo = $print_logo->getWidth() > 16 ? 30 : $print_logo->getWidth();
+            $wlogo = $print_logo->getOptimalWidth() > 16 ? 30 : $print_logo->getOptimalWidth();
             $hlogo = round($wlogo / $ratio);
         }
 

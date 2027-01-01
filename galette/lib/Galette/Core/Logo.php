@@ -24,9 +24,6 @@ class Logo extends Picture
     protected bool $custom = true;
     //chosen by an administrator: kept as is
     protected bool $rewrite_small = false;
-    //PDF documents are laid out from the size of the stored logo
-    protected int $max_width = 200;
-    protected int $max_height = 200;
 
     /**
      * Default constructor.

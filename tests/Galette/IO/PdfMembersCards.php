@@ -17,6 +17,10 @@ use Galette\Entity\Adherent;
 use Galette\IO\PdfMembersCards as PdfMembersCardsIO;
 use Galette\Tests\GaletteTestCase;
 
+use function Safe\filesize;
+use function Safe\imagecreatetruecolor;
+use function Safe\imagepng;
+
 /**
  * Members cards PDF tests
  *
@@ -300,6 +304,47 @@ class PdfMembersCards extends GaletteTestCase
 
         $this->assertSame(1, $pdf->getNumPages());
         $this->assertStringStartsWith($member->stitle . ' ', $texts[4]);
+    }
+
+    /**
+     * Logos too wide to be one millimeter high once printed
+     *
+     * @return array<string, array{int, int}>
+     */
+    public static function wideLogoProvider(): array
+    {
+        return [
+            'half a millimeter' => [1000, 19],
+            'a quarter of a millimeter' => [1000, 10],
+        ];
+    }
+
+    /**
+     * Test cards are drawn with a very wide logo
+     *
+     * @param int $width  Width of the logo
+     * @param int $height Height of the logo
+     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('wideLogoProvider')]
+    public function testVeryWideLogo(int $width, int $height): void
+    {
+        $member = $this->createMember($this->dataAdherentOne());
+        $source = sys_get_temp_dir() . '/galette-upload-' . uniqid() . '.png';
+        imagepng(imagecreatetruecolor($width, $height), $source);
+        $this->assertTrue((new \Galette\Core\PrintLogo())->storeFile(new \Slim\Psr7\UploadedFile(
+            fileNameOrStream: $source,
+            name: 'logo.png',
+            size: filesize($source),
+            error: UPLOAD_ERR_OK
+        )));
+
+        try {
+            $pdf = $this->getCards();
+            $pdf->drawCards([$member]);
+            $this->assertSame(1, $pdf->getNumPages());
+        } finally {
+            $this->assertTrue((new \Galette\Core\PrintLogo())->delete());
+        }
     }
 
     /**
