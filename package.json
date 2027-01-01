@@ -65,7 +65,7 @@
   },
   "dependencies": {
     "@maplibre/maplibre-gl-leaflet": "^0.1.4",
-    "chart.js": "^4.6.3",
+    "chart.js": "^4.6.4",
     "chartjs-plugin-autocolors": "^0.5.2",
     "chartjs-plugin-datalabels": "^2.2.0",
     "fomantic-ui": "^2.9.4",
@@ -80,6 +80,6 @@
     "leaflet.markercluster": "^2.0.0",
     "maplibre-gl": "^6.23.1",
     "sortablejs": "^1.15.7",
-    "summernote": "^0.9.1"
+    "summernote": "^0.10.2"
   }
 }
