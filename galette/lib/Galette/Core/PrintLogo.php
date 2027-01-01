@@ -61,6 +61,32 @@ class PrintLogo extends Logo
     }
 
     /**
+     * Is the logo converted to be printed?
+     *
+     * TCPDF does not support background transparency for WEBP images: a PNG version is used.
+     */
+    private function isConverted(): bool
+    {
+        return $this->format === 'webp';
+    }
+
+    /**
+     * Returns format of the file getPath() gives
+     */
+    public function getFormat(): string
+    {
+        return $this->isConverted() ? 'png' : parent::getFormat();
+    }
+
+    /**
+     * Returns mime type of the file getPath() gives
+     */
+    public function getMime(): string
+    {
+        return $this->isConverted() ? 'image/png' : parent::getMime();
+    }
+
+    /**
      * Returns current file full path
      *
      * @return string full file path
@@ -68,13 +94,10 @@ class PrintLogo extends Logo
     public function getPath(): string
     {
         $this->checkAvailable();
-        if ($this->getFormat() !== 'webp') {
+        if (!$this->isConverted()) {
             return $this->file_path;
         }
 
-        //TCPDF does not support background transparency for WEBP images, create a PNG version
-        $this->format = 'png';
-        $this->mime = 'image/png';
         //named after the contents of the logo, to be converted again once the logo has changed
         $converted_logo_path = sprintf(
             '%s/galette_printlogo_converted.%s.png',

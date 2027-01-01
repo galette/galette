@@ -44,6 +44,23 @@ class PrintLogo extends BaseGaletteTestCase
     }
 
     /**
+     * Test the converted logo is given each time its path is asked for
+     */
+    public function testConvertedLogoIsSteady(): void
+    {
+        //format of the file that is given is known before it is asked for
+        $logo = new \Galette\Core\PrintLogo();
+        $this->assertSame('image/png', $logo->getMime());
+        $this->assertSame('png', $logo->getFormat());
+
+        $path = $logo->getPath();
+        $this->assertSame('image/png', \Galette\Core\Picture::getMimeType($path));
+        $this->assertSame($path, $logo->getPath());
+        $this->assertSame('image/png', $logo->getMime());
+        $this->assertSame('png', $logo->getFormat());
+    }
+
+    /**
      * Test the converted logo follows the logo it comes from
      */
     public function testConvertedLogoFollowsLogo(): void
@@ -93,16 +110,18 @@ class PrintLogo extends BaseGaletteTestCase
     {
         $logo = new \Galette\Core\Logo();
         $property = new \ReflectionProperty(\Galette\Core\PrintLogo::class, 'logo');
+        //format of the stored file: the print logo announces the one of the file it gives
+        $format = new \ReflectionProperty(\Galette\Core\PrintLogo::class, 'format');
 
         //the given logo is the one used...
         $print_logo = new \Galette\Core\PrintLogo($logo);
         $this->assertSame($logo, $property->getValue($print_logo));
-        $this->assertSame($logo->getFormat(), $print_logo->getFormat());
+        $this->assertSame($logo->getFormat(), $format->getValue($print_logo));
 
         //...otherwise, one is built when needed
         $print_logo = new \Galette\Core\PrintLogo();
         $this->assertNull($property->getValue($print_logo));
-        $this->assertSame($logo->getFormat(), $print_logo->getFormat());
+        $this->assertSame($logo->getFormat(), $format->getValue($print_logo));
     }
 
     /**
