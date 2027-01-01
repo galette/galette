@@ -445,7 +445,7 @@
                         <div class="item">
     {% if print_logo.isCustom() %}
                             <div class="image">
-                                <img src="{{ url_for('printLogo') }}" class="picture" width="{{ print_logo.getOptimalWidth() }}" height="{{ print_logo.getOptimalHeight() }}" alt="{{ _T("Current logo for printing") }}"/><br/>
+                                <img src="{{ url_for('printLogo') }}" srcset="{{ url_for('printLogo', {'size': 'thumb2x'}) }} 2x" class="picture" width="{{ print_logo.getOptimalWidth() }}" height="{{ print_logo.getOptimalHeight() }}" alt="{{ _T("Current logo for printing") }}"/><br/>
                             </div>
     {% endif %}
                             <div class="content">

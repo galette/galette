@@ -575,7 +575,7 @@ trait Replacements
         if ($this->mail !== null) {
             $logo_content = $this->preferences->getURL() . $this->routeparser->urlFor('logo');
         } else {
-            $logo_content = Pdf::getDataUri($logo->getPath(PictureSize::Thumb));
+            $logo_content = Pdf::getDataUri($logo->getPath(PictureSize::Thumb2x));
         }
         $logo_elt = sprintf(
             '<img src="%1$s" width="%2$s" height="%3$s" alt="" />',
@@ -588,7 +588,7 @@ trait Replacements
         if ($this->mail !== null) {
             $print_logo_content = $this->preferences->getURL() . $this->routeparser->urlFor('printLogo');
         } else {
-            $print_logo_content = Pdf::getDataUri($print_logo->getPath(PictureSize::Thumb));
+            $print_logo_content = Pdf::getDataUri($print_logo->getPath(PictureSize::Thumb2x));
         }
         $print_logo_elt = sprintf(
             '<img src="%1$s" width="%2$s" height="%3$s" alt="" />',

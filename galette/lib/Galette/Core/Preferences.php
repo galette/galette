@@ -1846,6 +1846,7 @@ class Preferences implements DynamicsInterface
     public function handleLogo(Logo|PrintLogo $logo, UploadedFileInterface $uploaded_file): array|bool
     {
         $logo->setUploadLimits(UploadSize::Images->get($this));
+        $logo->setMaxSize((int)$this->pref_picture_max_size);
         $this->errors = $this->assets->storeLogo(logo: $logo, uploaded_file: $uploaded_file);
 
         return $this->errors === [] ? true : $this->errors;

@@ -95,7 +95,11 @@ class PrintLogo extends Logo
      */
     public function getPath(PictureSize $size = PictureSize::Full): string
     {
-        $path = parent::getPath($size);
+        $this->checkAvailable();
+        //without a print logo of its own, smaller versions are the ones of the logo it is built upon
+        $path = $this->has_picture || $size === PictureSize::Full
+            ? parent::getPath($size)
+            : $this->getLogo()->getPath($size);
         if (!$this->isConverted()) {
             return $path;
         }
