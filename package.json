@@ -59,7 +59,7 @@
     "merge-stream": "^2.0.0",
     "playwright-ctrf-json-reporter": "^0.4.0",
     "postcss": "^8.5.23",
-    "rtlcss": "^4.5.0",
+    "rtlcss": "^4.6.0",
     "typescript": "^7.1.2",
     "uglify-js": "^3.19.3"
   },
