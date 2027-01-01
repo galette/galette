@@ -13,6 +13,7 @@ namespace Galette\Controllers;
 use Galette\Controllers\Attributes\Route;
 use Slim\Psr7\Response;
 use Galette\Core\Picture;
+use Galette\Core\PictureSize;
 use Galette\Entity\Adherent;
 
 use function Safe\file_get_contents;
@@ -30,8 +31,12 @@ class ImagesController extends AbstractController
 {
     /**
      * Send response
+     *
+     * @param Response    $response Response
+     * @param Picture     $picture  Picture to send
+     * @param PictureSize $size     Size to send it at
      */
-    protected function sendResponse(Response $response, Picture $picture): Response
+    protected function sendResponse(Response $response, Picture $picture, PictureSize $size): Response
     {
         $response = $response->withHeader('Content-Type', $picture->getMime())
             ->withHeader('Content-Transfer-Encoding', 'binary')
@@ -40,53 +45,78 @@ class ImagesController extends AbstractController
             ->withHeader('Pragma', 'public');
 
         $stream = fopen('php://memory', 'r+');
-        fwrite($stream, file_get_contents($picture->getPath()));
+        fwrite($stream, file_get_contents($picture->getPath($size)));
         rewind($stream);
 
         return $response->withBody(new \Slim\Psr7\Stream($stream));
     }
 
     /**
+     * Get the size a picture is asked at
+     *
+     * @param ?string $size Size from the route; the displayed one when missing
+     */
+    private function getSize(?string $size): PictureSize
+    {
+        return PictureSize::tryFrom((string)$size) ?? PictureSize::Thumb;
+    }
+
+    /**
      * Logo route
+     *
+     * @param Response $response Response
+     * @param ?string  $size     Requested size
      */
     #[Route(
         name: 'logo',
-        pattern: '/logo',
+        pattern: '/logo[/{size:thumb|thumb2x|full}]',
         methods: ['GET'],
         requiresAuth: false
     )]
-    public function logo(Response $response): Response
+    public function logo(Response $response, ?string $size = null): Response
     {
-        return $this->sendResponse($response, $this->logo);
+        return $this->sendResponse($response, $this->logo, $this->getSize($size));
     }
 
     /**
      * Print logo route
+     *
+     * @param Response $response Response
+     * @param ?string  $size     Requested size
      */
     #[Route(
         name: 'printLogo',
-        pattern: '/print-logo',
+        pattern: '/print-logo[/{size:thumb|thumb2x|full}]',
         methods: ['GET'],
         requiresAuth: false
     )]
-    public function printLogo(Response $response): Response
+    public function printLogo(Response $response, ?string $size = null): Response
     {
-        return $this->sendResponse($response, $this->print_logo);
+        return $this->sendResponse($response, $this->print_logo, $this->getSize($size));
     }
 
     /**
      * Photos
      *
-     * @param int $id Member id
+     * @param Response $response Response
+     * @param int      $id       Member id
+     * @param Adherent $adh      Member
+     * @param Picture  $picture  Picture sent when the member's one cannot be seen
+     * @param ?string  $size     Requested size
      */
     #[Route(
         name: 'photo',
-        pattern: '/photo/{id:\d+}',
+        pattern: '/photo/{id:\d+}[/{size:thumb|thumb2x|full}]',
         methods: ['GET'],
         requiresAuth: false
     )]
-    public function photo(Response $response, int $id, Adherent $adh, Picture $picture): Response
-    {
+    public function photo(
+        Response $response,
+        int $id,
+        Adherent $adh,
+        Picture $picture,
+        ?string $size = null
+    ): Response {
         $adh->disableDep('dues');
         if (!$this->login->isGroupManager()) {
             //if logged-in user is a group manager, we have to check
@@ -95,16 +125,20 @@ class ImagesController extends AbstractController
         }
         $adh->load($id);
 
-        if (
-            //parents who can only see their child see its picture as well
-            ($adh->canEdit($this->login) || $adh->isOwnedBy($this->login))
-                && $this->fields_config->isVisibleFor('photo', $this->login->getAccessLevel())
-            || $this->isInPublicGallery($adh)
-        ) {
+        //parents who can only see their child see its picture as well
+        $member_visible = ($adh->canEdit($this->login) || $adh->isOwnedBy($this->login))
+            && $this->fields_config->isVisibleFor('photo', $this->login->getAccessLevel());
+        if ($member_visible || $this->isInPublicGallery($adh)) {
             $picture = $adh->getPicture();
         }
 
-        return $this->sendResponse($response, $picture);
+        $requested = $this->getSize($size);
+        if (!$member_visible && $requested === PictureSize::Full) {
+            //galleries display small pictures: the stored one is not handed to their visitors
+            $requested = PictureSize::Thumb2x;
+        }
+
+        return $this->sendResponse($response, $picture, $requested);
     }
 
     /**

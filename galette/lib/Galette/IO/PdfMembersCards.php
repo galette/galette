@@ -15,6 +15,7 @@ use Galette\Core\Db;
 use Galette\Core\Logo;
 use Galette\Core\I18n;
 use Galette\Core\Picture;
+use Galette\Core\PictureSize;
 use Galette\Core\PrintLogo;
 use Galette\Entity\Adherent;
 use Galette\Entity\Status;
@@ -150,7 +151,7 @@ class PdfMembersCards extends Pdf
         $this->abrev = $this->preferences->pref_card_abrev;
 
         $print_logo = $this->getPrintLogo();
-        $this->logofile = $print_logo->getPath();
+        $this->logofile = $print_logo->getPath(PictureSize::Thumb);
 
         // Set logo size to max width 30mm (113px) or max height 17mm (64px)
         $ratio = $print_logo->getWidth() / $print_logo->getHeight();
@@ -372,7 +373,7 @@ class PdfMembersCards extends Pdf
     private function drawPhotoAndLogo(Adherent $member, float $x0, float $y0, float $xl): void
     {
         $photo = $member->canShowField('photo') ? $member->getPicture() : new Picture();
-        $photofile = $photo->getPath();
+        $photofile = $photo->getPath(PictureSize::Thumb);
 
         // Photo 100x130 (Add a mask to crop 1/1.3)
         $this->hphoto = round($this->he * 0.75);

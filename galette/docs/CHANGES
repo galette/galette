@@ -55,6 +55,8 @@ Improvements
 - Secrets such as the SMTP password are stored encrypted, with a key created in the configuration directory, to be backed up along with the database; see the secrets:status and secrets:encrypt commands
 - SMTP and database passwords can be provided by the server environment: GALETTE_SMTP_PASSWORD and GALETTE_DB_PASSWORD, or GALETTE_SMTP_PASSWORD_FILE and GALETTE_DB_PASSWORD_FILE
 - Documents, mailings attachments and dynamic fields files are restricted to a list of extensions, set from the advanced configuration
+- Members photos are stored up to 1600 pixels, instead of 200; the size is set from the advanced configuration, and photos already stored are kept
+- A photo that cannot be stored no longer removes the previous one
 - Plugins databases are installed and updated with a single confirmation, all at once if needed; invalid or incompatible plugins are disabled and reported as such
 - Console commands have been reviewed
 - Debug bar for the super administrator, in debug mode

@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Galette\Tests\Controllers;
 
 use Galette\Core\Picture;
+use Galette\Core\PictureSize;
 use Galette\Enums\PublicPageVisibility;
 use Galette\Entity\Adherent;
 use Galette\Tests\GaletteRoutingTestCase;
@@ -18,6 +19,7 @@ use Galette\Util\FakeData;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 use function Safe\file_get_contents;
+use function Safe\getimagesizefromstring;
 
 /**
  * Images controller tests
@@ -56,7 +58,7 @@ class ImagesControllerTest extends GaletteRoutingTestCase
     {
         $member = $this->createMember($data + $this->dataAdherentOne());
         $this->assertTrue((new FakeData())->addPhoto($member));
-        $photo = file_get_contents((new Picture($member->id))->getPath());
+        $photo = file_get_contents((new Picture($member->id))->getPath(PictureSize::Thumb));
 
         $public = PublicPageVisibility::Everyone->value;
         $private = PublicPageVisibility::StaffOnly->value;
@@ -89,7 +91,7 @@ class ImagesControllerTest extends GaletteRoutingTestCase
         ]);
         $this->assertSame([$parent->id => false], $child->getParentsRights());
         $this->assertTrue((new FakeData())->addPhoto($child));
-        $photo = file_get_contents((new Picture($child->id))->getPath());
+        $photo = file_get_contents((new Picture($child->id))->getPath(PictureSize::Thumb));
         $this->login->logOut();
         $private = PublicPageVisibility::StaffOnly->value;
 
@@ -108,6 +110,71 @@ class ImagesControllerTest extends GaletteRoutingTestCase
             $this->login->logOut();
         } finally {
             $this->assertTrue((new Picture($child->id))->delete());
+        }
+    }
+
+    /**
+     * Sizes a picture can be asked at, along with the width its owner and gallery visitors get
+     *
+     * @return array<string, array{?string, int, int}>
+     */
+    public static function sizesProvider(): array
+    {
+        return [
+            'default' => [null, 200, 200],
+            'thumb' => ['thumb', 200, 200],
+            'thumb2x' => ['thumb2x', 400, 400],
+            //stored picture is not handed to gallery visitors
+            'full' => ['full', 800, 400],
+        ];
+    }
+
+    /**
+     * Pictures are sent at the size that is asked for
+     *
+     * @param ?string $size          Asked size
+     * @param int     $owner_width   Width of the picture its owner gets
+     * @param int     $visitor_width Width of the picture gallery visitors get
+     */
+    #[DataProvider('sizesProvider')]
+    public function testPhotoSizes(?string $size, int $owner_width, int $visitor_width): void
+    {
+        $mdata = $this->dataAdherentOne();
+        $member = $this->createMember(['bool_exempt_adh' => true] + $mdata);
+        //800x400
+        $this->assertTrue((new FakeData())->addPhoto($member));
+        $args = ['id' => (string)$member->id] + ($size === null ? [] : ['size' => $size]);
+
+        $previous = $this->preferences->pref_publicpages_visibility_membersgallery;
+        $this->preferences->pref_publicpages_visibility_membersgallery = PublicPageVisibility::Everyone->value;
+        try {
+            $response = $this->app->handle($this->createRequest('photo', $args));
+            $this->assertSame(['image/jpeg'], $response->getHeader('Content-Type'));
+            $this->assertSame($visitor_width, getimagesizefromstring((string)$response->getBody())[0]);
+
+            $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
+            $response = $this->app->handle($this->createRequest('photo', $args));
+            $this->assertSame($owner_width, getimagesizefromstring((string)$response->getBody())[0]);
+            $this->login->logOut();
+        } finally {
+            $this->preferences->pref_publicpages_visibility_membersgallery = $previous;
+            $this->assertTrue((new Picture($member->id))->delete());
+        }
+    }
+
+    /**
+     * Logos are sent whatever the size that is asked for
+     */
+    public function testLogoSizes(): void
+    {
+        foreach (['logo', 'printLogo'] as $route) {
+            $expected = (string)$this->app->handle($this->createRequest($route))->getBody();
+            $this->assertGreaterThan(0, getimagesizefromstring($expected)[0]);
+            foreach (['thumb', 'thumb2x', 'full'] as $size) {
+                $response = $this->app->handle($this->createRequest($route, ['size' => $size]));
+                $this->assertSame(200, $response->getStatusCode());
+                $this->assertSame($expected, (string)$response->getBody(), $route . ' ' . $size);
+            }
         }
     }
 

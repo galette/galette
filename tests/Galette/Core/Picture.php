@@ -10,12 +10,14 @@ declare(strict_types=1);
 
 namespace Galette\Tests\Core;
 
+use Galette\Core\PictureSize;
 use Galette\Tests\Fixtures\ExposedPicture;
 use Galette\Tests\GaletteTestCase;
 
 use function Safe\copy;
 use function Safe\file_get_contents;
 use function Safe\file_put_contents;
+use function Safe\filemtime;
 use function Safe\filesize;
 use function Safe\getimagesize;
 use function Safe\glob;
@@ -31,11 +33,13 @@ use function Safe\imagejpeg;
 use function Safe\imagepng;
 use function Safe\imagesavealpha;
 use function Safe\imagesetpixel;
+use function Safe\mkdir;
 use function Safe\ob_get_clean;
 use function Safe\ob_start;
 use function Safe\pack;
 use function Safe\realpath;
 use function Safe\rmdir;
+use function Safe\touch;
 use function Safe\unlink;
 
 /**
@@ -78,7 +82,7 @@ class Picture extends GaletteTestCase
      */
     public function tearDown(): void
     {
-        foreach (['sub/dir/', 'sub/', ''] as $dir) {
+        foreach (['sub/dir/thumbs/', 'sub/dir/', 'sub/', 'thumbs/', ''] as $dir) {
             $path = $this->tmp_dir . $dir;
             if (is_dir($path)) {
                 foreach (glob($path . '*') as $file) {
@@ -151,7 +155,9 @@ class Picture extends GaletteTestCase
 
         $picture = new ExposedPicture($path, $id);
         $this->assertTrue($picture->hasPicture());
-        $this->assertSame(200, $picture->getWidth());
+        //stored at its own size, displayed at a smaller one
+        $this->assertSame([800, 400], [$picture->getWidth(), $picture->getHeight()]);
+        $this->assertSame([200, 100], [$picture->getOptimalWidth(), $picture->getOptimalHeight()]);
     }
 
     /**
@@ -219,6 +225,7 @@ class Picture extends GaletteTestCase
         }
 
         //picture's own sizes are used by default
+        $picture->withMaxSize(200);
         $dest = $this->tmp_dir . 'default.jpg';
         $this->assertTrue($picture->publicResizeImage($sources['jpg'][0], 'jpg', $dest));
         [$width, $height] = getimagesize($dest);
@@ -320,24 +327,26 @@ class Picture extends GaletteTestCase
     /**
      * Orientations and sizes provider
      *
-     * @return iterable<string, array{int, int, int, int, int}>
+     * @return iterable<string, array{int, int, int, int, int, ?int}>
      */
     public static function orientationProvider(): iterable
     {
         for ($orientation = 1; $orientation <= 8; ++$orientation) {
-            yield 'small, orientation ' . $orientation => [$orientation, 64, 128, 64, 128];
-            yield 'large, orientation ' . $orientation => [$orientation, 320, 640, 100, 200];
+            yield 'small, orientation ' . $orientation => [$orientation, 64, 128, 64, 128, null];
+            yield 'kept at its size, orientation ' . $orientation => [$orientation, 320, 640, 320, 640, null];
+            yield 'reduced, orientation ' . $orientation => [$orientation, 320, 640, 100, 200, 200];
         }
     }
 
     /**
      * Test metadata are removed, once orientation has been applied
      *
-     * @param int $orientation     EXIF orientation
-     * @param int $width           Displayed width
-     * @param int $height          Displayed height
-     * @param int $expected_width  Stored width
-     * @param int $expected_height Stored height
+     * @param int  $orientation     EXIF orientation
+     * @param int  $width           Displayed width
+     * @param int  $height          Displayed height
+     * @param int  $expected_width  Stored width
+     * @param int  $expected_height Stored height
+     * @param ?int $max_size        Largest side of stored pictures, default one when null
      */
     #[\PHPUnit\Framework\Attributes\DataProvider('orientationProvider')]
     public function testMetadataRemoved(
@@ -345,7 +354,8 @@ class Picture extends GaletteTestCase
         int $width,
         int $height,
         int $expected_width,
-        int $expected_height
+        int $expected_height,
+        ?int $max_size
     ): void {
         if (!function_exists('exif_read_data')) {
             $this->markTestSkipped('EXIF extension is missing');
@@ -353,7 +363,11 @@ class Picture extends GaletteTestCase
 
         $source = $this->getJpegWithExif($orientation, $width, $height);
         $this->assertStringContainsString('SECRET-PLACE!', file_get_contents($source));
-        $stored = $this->store($this->getStorablePicture(), $source);
+        $picture = $this->getStorablePicture();
+        if ($max_size !== null) {
+            $picture->withMaxSize($max_size);
+        }
+        $stored = $this->store($picture, $source);
 
         $this->assertStringNotContainsString('SECRET-PLACE!', file_get_contents($stored));
         [$stored_width, $stored_height] = getimagesize($stored);
@@ -440,8 +454,8 @@ class Picture extends GaletteTestCase
     public static function nearlySquareProvider(): iterable
     {
         foreach (['center', 'top', 'bottom', 'left', 'right'] as $focus) {
-            yield 'landscape_ratio, ' . $focus => ['landscape_ratio', $focus, 420, 400, 200, 150];
-            yield 'portrait_ratio, ' . $focus => ['portrait_ratio', $focus, 400, 420, 150, 200];
+            yield 'landscape_ratio, ' . $focus => ['landscape_ratio', $focus, 420, 400, 420, 315];
+            yield 'portrait_ratio, ' . $focus => ['portrait_ratio', $focus, 400, 420, 315, 420];
         }
     }
 
@@ -488,6 +502,279 @@ class Picture extends GaletteTestCase
             unset($colors['alpha']);
             $this->assertGreaterThan(100, max($colors), sprintf('Dark pixel at %d,%d', $x, $y));
         }
+    }
+
+    /**
+     * Get the size of an image file
+     *
+     * @param string $path File path
+     *
+     * @return array{int, int} Width and height
+     */
+    private function getSizeOf(string $path): array
+    {
+        [$width, $height] = getimagesize($path);
+        return [$width, $height];
+    }
+
+    /**
+     * Get a copy of the 800x400 test picture, that can be sent
+     */
+    private function getSampleJpeg(): string
+    {
+        $source = sys_get_temp_dir() . '/galette-upload-' . uniqid() . '.jpg';
+        copy(GALETTE_ROOT . '../tests/fake_image.jpg', $source);
+        return $source;
+    }
+
+    /**
+     * Test smaller versions of a picture are made when they are asked for
+     */
+    public function testSmallerVersions(): void
+    {
+        $picture = $this->getStorablePicture();
+        $stored = $this->store($picture, $this->getSampleJpeg());
+        $thumbs = $this->tmp_dir . 'thumbs/';
+
+        //picture is stored at its own size, nothing else is made yet
+        $this->assertSame([800, 400], $this->getSizeOf($stored));
+        $this->assertSame(realpath($stored), $picture->getPath(PictureSize::Full));
+        //stored picture is the one that is given by default
+        $this->assertSame(realpath($stored), $picture->getPath());
+        $this->assertFalse(is_dir($thumbs));
+
+        $this->assertSame($thumbs . '999999_200.jpg', $picture->getPath(PictureSize::Thumb));
+        $this->expectLogEntry(\Analog\Analog::INFO, 'Pictures directory `' . $thumbs . '` has been created');
+        $this->assertSame([200, 100], $this->getSizeOf($thumbs . '999999_200.jpg'));
+        $this->assertSame([200, 100], [$picture->getOptimalWidth(), $picture->getOptimalHeight()]);
+
+        $this->assertSame($thumbs . '999999_400.jpg', $picture->getPath(PictureSize::Thumb2x));
+        $this->assertSame([400, 200], $this->getSizeOf($thumbs . '999999_400.jpg'));
+
+        //stored picture is left as it is, and nothing else is left behind
+        $this->assertSame([800, 400], $this->getSizeOf($stored));
+        $this->assertSame([800, 400], [$picture->getWidth(), $picture->getHeight()]);
+        $this->assertSame(['999999_200.jpg', '999999_400.jpg'], array_map(basename(...), glob($thumbs . '*')));
+
+        //a smaller version is made once
+        file_put_contents($thumbs . '999999_200.jpg', 'kept');
+        $this->assertSame($thumbs . '999999_200.jpg', $picture->getPath(PictureSize::Thumb));
+        $this->assertSame('kept', file_get_contents($thumbs . '999999_200.jpg'));
+
+        //and again when the stored picture is newer
+        touch($thumbs . '999999_200.jpg', filemtime($stored) - 10);
+        $this->assertSame($thumbs . '999999_200.jpg', $picture->getPath(PictureSize::Thumb));
+        $this->assertSame([200, 100], $this->getSizeOf($thumbs . '999999_200.jpg'));
+
+        //found by another instance
+        $picture = new ExposedPicture($this->tmp_dir, 999999);
+        file_put_contents($thumbs . '999999_400.jpg', 'kept');
+        $this->assertSame($thumbs . '999999_400.jpg', $picture->getPath(PictureSize::Thumb2x));
+        $this->assertSame('kept', file_get_contents($thumbs . '999999_400.jpg'));
+    }
+
+    /**
+     * Test smaller versions go with the picture they were made from
+     */
+    public function testSmallerVersionsFollowPicture(): void
+    {
+        $picture = $this->getStorablePicture();
+        $jpeg = $this->store($picture, $this->getSampleJpeg());
+        $thumbs = $this->tmp_dir . 'thumbs/';
+        $picture->getPath(PictureSize::Thumb);
+        $picture->getPath(PictureSize::Thumb2x);
+        $this->assertCount(2, glob($thumbs . '*'));
+
+        //another picture, of another format
+        $image = imagecreatetruecolor(300, 600);
+        $source = sys_get_temp_dir() . '/galette-upload-' . uniqid() . '.png';
+        imagepng($image, $source);
+        $png = $this->store($picture, $source);
+        $this->assertFalse(is_file($jpeg));
+        $this->assertSame([], glob($thumbs . '*'));
+        $this->assertSame([300, 600], [$picture->getWidth(), $picture->getHeight()]);
+        $this->assertSame([100, 200], [$picture->getOptimalWidth(), $picture->getOptimalHeight()]);
+
+        $this->assertSame($thumbs . '999999_200.png', $picture->getPath(PictureSize::Thumb));
+        $this->assertSame([100, 200], $this->getSizeOf($thumbs . '999999_200.png'));
+        $this->assertSame($thumbs . '999999_400.png', $picture->getPath(PictureSize::Thumb2x));
+        $this->assertSame([200, 400], $this->getSizeOf($thumbs . '999999_400.png'));
+
+        $this->assertTrue($picture->delete());
+        $this->assertFalse($picture->hasPicture());
+        $this->assertFalse(is_file($png));
+        $this->assertSame([], glob($thumbs . '*'));
+    }
+
+    /**
+     * Test a picture is never enlarged: it is used itself when it is not larger than what is asked for
+     */
+    public function testSmallPictureIsUsedAsIs(): void
+    {
+        $picture = $this->getStorablePicture();
+        $thumbs = $this->tmp_dir . 'thumbs/';
+
+        //as pictures stored by previous versions are
+        $stored = $this->store($picture, $this->getJpegWithExif(1, 200, 150));
+        foreach (PictureSize::cases() as $size) {
+            $this->assertSame(realpath($stored), $picture->getPath($size), $size->value);
+        }
+        $this->assertSame([200, 150], [$picture->getOptimalWidth(), $picture->getOptimalHeight()]);
+        $this->assertFalse(is_dir($thumbs));
+
+        $stored = $this->store($picture, $this->getJpegWithExif(1, 300, 150));
+        $this->assertSame($thumbs . '999999_200.jpg', $picture->getPath(PictureSize::Thumb));
+        $this->assertSame([200, 100], $this->getSizeOf($thumbs . '999999_200.jpg'));
+        $this->assertSame(realpath($stored), $picture->getPath(PictureSize::Thumb2x));
+        $this->assertSame(['999999_200.jpg'], array_map(basename(...), glob($thumbs . '*')));
+    }
+
+    /**
+     * Test the stored picture is used when its smaller version cannot be made
+     */
+    public function testSmallerVersionCannotBeMade(): void
+    {
+        $picture = $this->getStorablePicture();
+        $stored = $this->store($picture, $this->getSampleJpeg());
+
+        //a file is in the way
+        file_put_contents($this->tmp_dir . 'thumbs', 'content');
+        $this->assertSame(realpath($stored), $picture->getPath(PictureSize::Thumb));
+        $this->expectLogEntry(\Analog\Analog::ERROR, '`' . $this->tmp_dir . 'thumbs/` is not a directory.');
+        $this->assertSame(['999999.jpg', 'thumbs'], array_map(basename(...), glob($this->tmp_dir . '*')));
+    }
+
+    /**
+     * Test a picture larger than the maximum size is reduced when it is stored
+     */
+    public function testStoredSizeLimit(): void
+    {
+        $picture = $this->getStorablePicture();
+
+        //1600 pixels by default
+        $this->assertSame([1600, 800], $this->getSizeOf($this->store($picture, $this->getJpegWithExif(1, 1700, 850))));
+        $this->assertSame([800, 1600], $this->getSizeOf($this->store($picture, $this->getJpegWithExif(6, 850, 1700))));
+        $this->assertSame([1600, 800], $this->getSizeOf($this->store($picture, $this->getJpegWithExif(1, 1600, 800))));
+
+        $picture->setMaxSize(1000);
+        $this->assertSame([1000, 500], $this->getSizeOf($this->store($picture, $this->getJpegWithExif(1, 1700, 850))));
+        $this->assertSame([900, 450], $this->getSizeOf($this->store($picture, $this->getJpegWithExif(1, 900, 450))));
+
+        //smaller versions are made from the stored picture: it is never less than the largest of them
+        $picture->setMaxSize(100);
+        $this->assertSame([400, 200], $this->getSizeOf($this->store($picture, $this->getJpegWithExif(1, 1700, 850))));
+    }
+
+    /**
+     * Test the maximum size comes from preferences when a picture is uploaded
+     */
+    public function testStoredSizeFollowsPreferences(): void
+    {
+        $this->assertSame(
+            \Galette\Core\Picture::DEFAULT_MAX_SIZE,
+            \Galette\Core\PreferencesSchema::getDefaults()['pref_picture_max_size']
+        );
+        $this->assertSame(\Galette\Core\Picture::DEFAULT_MAX_SIZE, $this->preferences->pref_picture_max_size);
+
+        $picture = $this->getStorablePicture();
+        $source = $this->getSampleJpeg();
+        $file = new \Slim\Psr7\UploadedFile(
+            fileNameOrStream: $source,
+            name: 'photo.jpg',
+            size: filesize($source),
+            error: UPLOAD_ERR_OK
+        );
+
+        $previous = $this->preferences->pref_picture_max_size;
+        $this->preferences->pref_picture_max_size = 500;
+        try {
+            $this->assertTrue($picture->upload(['photo' => $file], 'photo', $this->preferences));
+        } finally {
+            $this->preferences->pref_picture_max_size = $previous;
+        }
+        $this->assertSame([500, 250], $this->getSizeOf($this->tmp_dir . '999999.jpg'));
+    }
+
+    /**
+     * Test the previous picture is left as it was when the new one cannot be stored
+     */
+    public function testPreviousPictureSurvivesFailure(): void
+    {
+        $picture = $this->getStorablePicture();
+        $stored = $this->store($picture, $this->getSampleJpeg());
+        $thumbs = $this->tmp_dir . 'thumbs/';
+        $contents = file_get_contents($stored);
+        $thumb = file_get_contents($picture->getPath(PictureSize::Thumb));
+
+        $image = imagecreatetruecolor(300, 600);
+        $source = sys_get_temp_dir() . '/galette-upload-' . uniqid() . '.png';
+        imagepng($image, $source);
+        $file = new \Slim\Psr7\UploadedFile(
+            fileNameOrStream: $source,
+            name: 'photo.png',
+            size: filesize($source),
+            error: UPLOAD_ERR_OK
+        );
+
+        //new picture cannot take its place
+        mkdir($this->tmp_dir . '999999.png');
+        try {
+            $this->assertSame(\Galette\Core\Picture::CANT_WRITE, $picture->storeFile($file));
+            $this->expectLogEntry(\Analog\Analog::ERROR, 'Unable to write file');
+            $this->assertSame(
+                ['999999.jpg', '999999.png', 'thumbs'],
+                array_map(basename(...), glob($this->tmp_dir . '*'))
+            );
+            $this->assertSame([], glob($this->tmp_dir . '999999.png/*'));
+        } finally {
+            rmdir($this->tmp_dir . '999999.png');
+            if (is_file($source)) {
+                unlink($source);
+            }
+        }
+
+        $this->assertTrue($picture->hasPicture());
+        $this->assertSame($contents, file_get_contents($stored));
+        $this->assertSame(realpath($stored), $picture->getPath(PictureSize::Full));
+        $this->assertSame([800, 400], [$picture->getWidth(), $picture->getHeight()]);
+        $this->assertSame($thumbs . '999999_200.jpg', $picture->getPath(PictureSize::Thumb));
+        $this->assertSame($thumb, file_get_contents($thumbs . '999999_200.jpg'));
+    }
+
+    /**
+     * Test a logo that would be displayed sideways is turned, even when it is small enough to be kept as is
+     */
+    public function testSmallLogoIsTurned(): void
+    {
+        if (!function_exists('exif_read_data')) {
+            $this->markTestSkipped('EXIF extension is missing');
+        }
+
+        $logo = new class ($this->tmp_dir) extends \Galette\Core\Logo {
+            /**
+             * Constructor
+             *
+             * @param string $store_path Storage path
+             */
+            public function __construct(string $store_path)
+            {
+                $this->store_path = $store_path;
+                parent::__construct();
+            }
+        };
+        $source = $this->getJpegWithExif(6, 64, 128);
+        $this->assertTrue($logo->storeFile(new \Slim\Psr7\UploadedFile(
+            fileNameOrStream: $source,
+            name: 'logo.jpg',
+            size: filesize($source),
+            error: UPLOAD_ERR_OK
+        )));
+        $this->expectLogEntry(\Analog\Analog::INFO, 'has been created');
+        $stored = $this->tmp_dir . 'custom_logo.jpg';
+        $this->assertSame([64, 128], $this->getSizeOf($stored));
+        $this->assertSame([64, 128], [$logo->getWidth(), $logo->getHeight()]);
+        $this->assertStringNotContainsString('SECRET-PLACE!', file_get_contents($stored));
+        $this->assertTrue($logo->delete());
     }
 
     /**

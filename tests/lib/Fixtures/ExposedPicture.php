@@ -42,6 +42,18 @@ class ExposedPicture extends Picture
     }
 
     /**
+     * Set the largest side of stored pictures, even below the smallest one allowed
+     *
+     * @param int $size Largest side, in pixels
+     */
+    public function withMaxSize(int $size): self
+    {
+        $this->max_width = $size;
+        $this->max_height = $size;
+        return $this;
+    }
+
+    /**
      * Pretend EXIF extension is missing
      */
     public function withoutExif(): self

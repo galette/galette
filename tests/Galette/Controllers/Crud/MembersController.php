@@ -6668,7 +6668,7 @@ class MembersController extends GaletteRoutingTestCase
         $fakedata = new \Galette\Util\FakeData();
         $this->assertTrue($fakedata->addPhoto($member_one));
         $this->assertTrue($member_one->hasPicture());
-        $photo = (new \Galette\Core\Picture($member_one->id))->getPath();
+        $photo = (new \Galette\Core\Picture($member_one->id))->getPath(\Galette\Core\PictureSize::Thumb);
 
         $route_arguments = ['id' => (string)$member_one->id];
         $this->logSuperAdmin();
@@ -6732,7 +6732,7 @@ class MembersController extends GaletteRoutingTestCase
 
         $fakedata = new \Galette\Util\FakeData();
         $this->assertTrue($fakedata->addPhoto($member_one));
-        $photo = (new \Galette\Core\Picture($member_one->id))->getPath();
+        $photo = (new \Galette\Core\Picture($member_one->id))->getPath(\Galette\Core\PictureSize::Thumb);
         $route_arguments = ['id' => (string)$member_one->id];
 
         $gallery_visibility = $this->preferences->pref_publicpages_visibility_membersgallery;
