@@ -223,6 +223,57 @@ class ImagesControllerTest extends GaletteRoutingTestCase
     }
 
     /**
+     * Browsers that already have a picture do not get it again, as long as it is still the one to send
+     */
+    public function testPictureIsSentOnce(): void
+    {
+        $mdata = $this->dataAdherentOne();
+        $member = $this->createMember($mdata);
+        $this->assertTrue((new FakeData())->addPhoto($member));
+        $request = $this->createRequest('photo', ['id' => (string)$member->id]);
+
+        try {
+            $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
+            $response = $this->app->handle($request);
+            $this->assertSame(200, $response->getStatusCode());
+            $this->assertSame('private, no-cache', $response->getHeaderLine('Cache-Control'));
+            $this->assertNotSame('', $response->getHeaderLine('Last-Modified'));
+            $photo = (string)$response->getBody();
+            $etag = $response->getHeaderLine('ETag');
+            $this->assertMatchesRegularExpression('/^"[0-9a-f]{32}"$/', $etag);
+
+            foreach ([$etag, 'W/' . $etag, '"other", ' . $etag] as $known) {
+                $response = $this->app->handle($request->withHeader('If-None-Match', $known));
+                $this->assertSame(304, $response->getStatusCode(), $known);
+                $this->assertSame('', (string)$response->getBody(), $known);
+                $this->assertSame($etag, $response->getHeaderLine('ETag'), $known);
+                $this->assertSame('image/jpeg', $response->getHeaderLine('Content-Type'), $known);
+            }
+
+            //another picture is known
+            $response = $this->app->handle($request->withHeader('If-None-Match', '"other"'));
+            $this->assertSame(200, $response->getStatusCode());
+            $this->assertSame($photo, (string)$response->getBody());
+
+            //rights are checked again: the photo is no longer available, even to a browser that has it
+            $this->login->logOut();
+            $response = $this->app->handle($request->withHeader('If-None-Match', $etag));
+            $this->assertSame(200, $response->getStatusCode());
+            $this->assertNotSame($etag, $response->getHeaderLine('ETag'));
+            $this->assertSame(file_get_contents((new Picture())->getPath()), (string)$response->getBody());
+        } finally {
+            $this->assertTrue((new Picture($member->id))->delete());
+        }
+
+        foreach (['logo', 'printLogo'] as $route) {
+            $request = $this->createRequest($route);
+            $etag = $this->app->handle($request)->getHeaderLine('ETag');
+            $response = $this->app->handle($request->withHeader('If-None-Match', $etag));
+            $this->assertSame(304, $response->getStatusCode(), $route);
+        }
+    }
+
+    /**
      * Is member picture sent, rather than the default one?
      *
      * @param Adherent $member  Member

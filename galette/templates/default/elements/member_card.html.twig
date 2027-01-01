@@ -14,7 +14,7 @@
         {% set photo %}
         <img
             id="photo_adh"
-            src="{{ url_for("photo", {"id": member.id, "rand": time}) }}"
+            src="{{ url_for("photo", {"id": member.id}) }}"
             srcset="{{ url_for("photo", {"id": member.id, "size": "thumb2x"}) }} 2x"
             width="{{ picture.getOptimalWidth() }}"
             height="{{ picture.getOptimalHeight() }}"
