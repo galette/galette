@@ -6,9 +6,11 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+declare(strict_types=1);
+
 // Keep in sync with the dynamicConstantNames config option in the PHPStan config file
 // Wrap in a function to be sure to never declare any variable in the global scope.
-(static function () {
+(static function (): void {
     $random_val = static fn(array $values) => $values[array_rand($values)];
 
     define('GALETTE_VERSION', $random_val(['0.7', '0.9.1', '1.0.0', '1.2.0']));

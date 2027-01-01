@@ -2,23 +2,32 @@
 <ruleset>
     <description>Coding standard based on PSR12 with comments from PEAR for Galette</description>
 
+    <file>.php-cs-fixer.common.php</file>
+    <file>.php-cs-fixer.dist.php</file>
+    <file>composer-dependency-analyser.php</file>
+    <file>rector.php</file>
     <file>bin/</file>
     <!-- extensionless, so not picked up by the directory above -->
     <file>bin/console</file>
+    <file>galette/index.php</file>
+    <file>galette/config/index.php</file>
+    <file>galette/cron/</file>
+    <file>galette/data/index.php</file>
+    <file>galette/includes/</file>
+    <file>galette/install/</file>
+    <file>galette/lang/index.php</file>
     <file>galette/lib/</file>
+    <file>galette/templates/index.php</file>
     <file>galette/webroot/index.php</file>
     <file>galette/webroot/installer.php</file>
     <file>galette/webroot/compat_test.php</file>
-    <file>galette/includes/</file>
-    <file>galette/install/</file>
-    <file>tests/TestsBootstrap.php</file>
-    <file>tests/lib/</file>
-    <file>tests/Galette/</file>
-    <file>tests/GaletteDbFails/</file>
-    <file>tests/GaletteUpdate/</file>
-    <file>tests/plugins/</file>
+    <file>stubs/</file>
+    <file>tests/</file>
 
     <exclude-pattern>/.git/</exclude-pattern>
+    <!-- written by the tests, not versioned -->
+    <exclude-pattern>/tests/tests-data/</exclude-pattern>
+    <exclude-pattern>/tests/config/*/local_config\.inc\.php$</exclude-pattern>
 
     <arg name="warning-severity" value="0" /><!-- no warning -->
     <arg value="p" /><!-- show progress -->
@@ -60,7 +69,10 @@
        </properties>
      </rule>
      <rule ref="SlevomatCodingStandard.TypeHints.LongTypeHints"/>
-     <rule ref="SlevomatCodingStandard.Variables.UnusedVariable"/>
+     <rule ref="SlevomatCodingStandard.Variables.UnusedVariable">
+         <!-- $cron_needs_url is read by the included cron.inc.php -->
+         <exclude-pattern>/galette/cron/</exclude-pattern>
+     </rule>
      <rule ref="SlevomatCodingStandard.TypeHints.ClassConstantTypeHint">
        <properties>
          <property name="enableNativeTypeHint" value="1"/>

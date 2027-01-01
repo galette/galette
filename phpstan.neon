@@ -5,11 +5,14 @@ parameters:
         - bin/
         # extensionless, so not picked up by the directory above
         - bin/console
+        - galette/cron/
         - galette/lib/
         - galette/includes/
         - galette/install/
         - galette/webroot/
         - tests/
+        - composer-dependency-analyser.php
+        - rector.php
     excludePaths:
         # generated at runtime by the test suite (compiled Twig templates,
         # caches, uploads, ...); analysing it reports hundreds of false

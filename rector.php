@@ -14,6 +14,8 @@ use Rector\CodeQuality\Rector as CodeQuality;
 use Rector\Config\RectorConfig;
 use Rector\DeadCode\Rector as DeadCode;
 
+use function Safe\define;
+
 define('GALETTE_ROOT', __DIR__ . '/galette/');
 // class constants such as CsvOut::DEFAULT_DIRECTORY are built from these,
 // they must be defined before reflection autoloads any Galette class
@@ -26,12 +28,21 @@ return RectorConfig::configure()
         //extensionless, so not picked up by the directory above
         __DIR__ . '/bin/console',
         GALETTE_ROOT . 'index.php',
+        GALETTE_ROOT . 'config/index.php',
         GALETTE_ROOT . 'cron',
+        GALETTE_ROOT . 'data/index.php',
+        GALETTE_ROOT . 'lang/index.php',
+        GALETTE_ROOT . 'templates/index.php',
         GALETTE_ROOT . 'lib',
         GALETTE_ROOT . 'includes',
         GALETTE_ROOT . 'install',
         GALETTE_ROOT . 'webroot',
+        __DIR__ . '/stubs',
         __DIR__ . '/tests',
+        __DIR__ . '/.php-cs-fixer.common.php',
+        __DIR__ . '/.php-cs-fixer.dist.php',
+        __DIR__ . '/composer-dependency-analyser.php',
+        __DIR__ . '/rector.php',
     ])
     // No argument on purpose: both the target version and the PHP sets applied are
     // read from composer.json ("php": ">=8.3"), so the next PHP bump happens there only.
@@ -89,4 +100,4 @@ return RectorConfig::configure()
         // ignore @no-named-arguments and named PHPUnit's willReturn(value: …)
         AddNamedArgumentsRector::class,
     ])
-    ;
+;
