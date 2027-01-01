@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 // Configuration shared by Galette and its plugins; each one adds its own
 // finder and cache file, see galette/docs/PLUGINS.md
 return (new PhpCsFixer\Config())

@@ -31,11 +31,17 @@ class PluginGalettePlugdbupgrade extends GalettePlugin
     /** Make the update class fail */
     public static bool $upgrade_fails = false;
 
+    /**
+     * Is plugin installed
+     */
     public function isInstalled(): bool
     {
         return true;
     }
 
+    /**
+     * Get version of tables that predate versions tracking
+     */
     public function getLegacyDbVersion(): ?float
     {
         return self::$legacy_version;

@@ -6,6 +6,8 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+declare(strict_types=1);
+
 use ShipMonk\ComposerDependencyAnalyser\Config\Configuration;
 use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
 
@@ -31,12 +33,13 @@ if (extension_loaded('sodium')) {
 
 return $config
     ->addPathsToScan([
+        'galette/cron',
         'galette/includes',
         'galette/install',
         'galette/webroot',
         'stubs',
         // 'galette/lib' Loaded from the autoloader
-    ], false)
+    ], isDev: false)
 
     ->ignoreUnknownClasses(['GalettePaypal\Paypal', 'XHProfRuns_Default'])
 
