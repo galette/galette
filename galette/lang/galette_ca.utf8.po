@@ -11,15 +11,15 @@
 # Sineline <sineline@gmail.com>, 2022.
 # Queralt Garrigos <garrigosqueralt@gmail.com>, 2022.
 # Laura Quintana Marín <2001lauraquintana@gmail.com>, 2026.
-# Johan Cwiklinski <trasher@users.noreply.hosted.weblate.org>, 2026.
+# Johan Cwiklinski <trasher@users.noreply.hosted.weblate.org>, 2026, 2027.
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-12-31 16:46+0000\n"
-"PO-Revision-Date: 2026-12-20 08:27+0000\n"
-"Last-Translator: Johan Cwiklinski "
-"<trasher@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2027-01-01 20:49+0000\n"
+"Last-Translator: Johan Cwiklinski <trasher@users.noreply.hosted.weblate.org>"
+"\n"
 "Language-Team: Catalan <https://hosted.weblate.org/projects/galette/galette/"
 "ca/>\n"
 "Language: ca\n"
@@ -5719,7 +5719,7 @@ msgid ""
 msgstr ""
 
 msgid "on"
-msgstr "activat"
+msgstr "el"
 
 msgid "from"
 msgstr "de"
