@@ -45,14 +45,15 @@
 # Johan Cwiklinski <trasher@users.noreply.hosted.weblate.org>, 2026.
 # bracodev <brayan262@gmail.com>, 2026.
 # Arka Khorchidian <arkakhorchidianbrand@gmail.com>, 2026.
+# "Fco. Javier F. Serrador" <fserrador@users.noreply.hosted.weblate.org>, 2027.
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-12-31 16:46+0000\n"
-"PO-Revision-Date: 2026-12-20 08:27+0000\n"
-"Last-Translator: Johan Cwiklinski "
-"<trasher@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2027-01-01 18:09+0000\n"
+"Last-Translator: \"Fco. Javier F. Serrador\" "
+"<fserrador@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Spanish <https://hosted.weblate.org/projects/galette/galette/"
 "es/>\n"
 "Language: es\n"
@@ -114,7 +115,7 @@ msgid "Create child members"
 msgstr "Crear miembros hijo"
 
 msgid "Invite another parent for their children"
-msgstr ""
+msgstr "Invita a otro antecesor en nombre de sus heredados"
 
 msgid "Display members"
 msgstr "Mostrar miembros"
@@ -272,11 +273,13 @@ msgstr "Miembro del personal"
 msgid "Administrator"
 msgstr "Administrador"
 
+#, fuzzy
 msgid "API token created"
-msgstr ""
+msgstr "Vale del token API creado"
 
+#, fuzzy
 msgid "API token revoked"
-msgstr ""
+msgstr "Vale de API revocado"
 
 msgid ""
 "Please set your instance URL from the advanced configuration, or define the "
@@ -302,12 +305,15 @@ msgstr "La autenticación de dos factores se ha pausado hasta %1$s"
 #, php-format
 msgid "Files are not kept when a form is displayed again: select %1$s again."
 msgstr ""
+"Los archivos no son mantenidos cuando un formulario es exhibido de nuevo: "
+"seleccione de nuevo %1$s."
 
 msgid "Delete failed"
 msgstr "Eliminación errónea"
 
 msgid "Your API tokens still work: revoke those someone else may know."
 msgstr ""
+"Sus vales de API aún funcionan: revoca aquellos que otros podrían conocer."
 
 msgid "Authentication throttled"
 msgstr "Limitación de autenticación"
@@ -395,7 +401,7 @@ msgid "An error occurred :("
 msgstr "Se ha producido un error :("
 
 msgid "All sessions have been closed, but yours."
-msgstr ""
+msgstr "Todas las sesiones han sido cerradas, excepto la tuya."
 
 #, php-format
 msgid "%1$d API access has been revoked."
@@ -419,7 +425,7 @@ msgid "Telemetry information has been sent. Thank you!"
 msgstr "Se envió la información de telemetría. ¡Gracias!"
 
 msgid "Telemetry is disabled."
-msgstr ""
+msgstr "La telemetría está desactivada."
 
 msgid "Thank you for registering!"
 msgstr "¡Gracias por registrarse!"
@@ -431,6 +437,8 @@ msgid ""
 "Galette is currently under maintenance, only the super administrator can log "
 "in."
 msgstr ""
+"Galette se encuentra actualmente en mantenimiento; solo el "
+"superadministrador puede iniciar sesión."
 
 msgid "Login"
 msgstr "Acceso"
@@ -479,6 +487,8 @@ msgstr "La suplantación terminó"
 
 msgid "Password recovery is not available. Please contact an administrator."
 msgstr ""
+"No es posible recuperar la contraseña. Ponte en contacto con un "
+"administrador."
 
 msgid "Password recovery"
 msgstr "Contraseña recuperada"
@@ -575,36 +585,37 @@ msgid "Nothing to lift; it may have expired on its own."
 msgstr "No hay nada que incrementar; puede que haya expirado por sí mismo."
 
 msgid "Connected applications"
-msgstr ""
+msgstr "Aplicaciones conectadas"
 
 msgid "Application disconnected"
-msgstr ""
+msgstr "Aplicación desconectada"
 
 #. TRANS: %1$s is the name of an application
 #, php-format
 msgid "%1$s no longer has any access to your account."
-msgstr ""
+msgstr "%1$s ya no tiene acceso a tu cuenta."
 
 msgid "An API token cannot be created while the REST API is disabled."
 msgstr ""
+"No se puede crear un vale de API mientras el API REST esté deshabilitada."
 
 msgid "An API token cannot be created on behalf of someone else."
-msgstr ""
+msgstr "No se puede crear un vale de API en nombre de otra persona."
 
 msgid "Expiration date is invalid."
-msgstr ""
+msgstr "La fecha de vencimiento no es válida."
 
 msgid "An error occurred while storing the token."
-msgstr ""
+msgstr "Se produjo un error al almacenar el vale."
 
 msgid "API tokens of all members"
-msgstr ""
+msgstr "Vales del API de todos los miembros"
 
 msgid "Active"
 msgstr "Activa"
 
 msgid "Expired"
-msgstr ""
+msgstr "Caducado"
 
 msgid "No API token was selected, please check at least one."
 msgstr ""
@@ -621,13 +632,17 @@ msgstr[1] ""
 msgid "Revoke API token %1$s"
 msgstr ""
 
+#, fuzzy
 msgid ""
 "Nothing has been revoked: some of the selected API tokens no longer exist, "
 "or cannot be revoked by you. Reload the list, and try again."
 msgstr ""
+"No se ha revocado nada: algunos de los tokens API seleccionados ya no "
+"existen o usted no puede revocarlos. Vuelva a cargar la lista e inténtelo de "
+"nuevo."
 
 msgid "API tokens"
-msgstr ""
+msgstr "Vales de API"
 
 #. TRANS: see https://www.php.net/manual/datetime.format.php
 msgid "Y-m-d"
@@ -826,7 +841,7 @@ msgid "Group name is missing!"
 msgstr "¡Falta el nombre del grupo!"
 
 msgid "The selected parent group is not allowed."
-msgstr ""
+msgstr "El grupo principal seleccionado no está concedido."
 
 msgid "Group name already exists!"
 msgstr "¡Ya existe un grupo con ese numbre!"
@@ -852,19 +867,19 @@ msgid "Requested group does not exist."
 msgstr "El grupo solicitado no existe."
 
 msgid "A group cannot be moved under itself or one of its subgroups."
-msgstr ""
+msgstr "Un grupo no puede ser trasladado bajo sí mismo o uno de sus subgrupos."
 
 #, php-format
 msgid "There is already a group named `%1$s` there."
-msgstr ""
+msgstr "Allí ya está nombrado un grupo `%1$s`."
 
 #, php-format
 msgid "Group `%1$s` has been moved under `%2$s`."
-msgstr ""
+msgstr "El grupo `%1$s` ha sido trasladado debajo de `%2$s`."
 
 #, php-format
 msgid "Group `%1$s` has been moved to the top level."
-msgstr ""
+msgstr "El grupo `%1$s` ha sido trasladado al nivel superior."
 
 #, php-format
 msgid "Remove group %1$s"
@@ -921,13 +936,13 @@ msgid "Mailing preview"
 msgstr "Previsualización de correspondencia"
 
 msgid "Mailing is now public."
-msgstr ""
+msgstr "El envío de correo ahora es público."
 
 msgid "Mailing is now private."
-msgstr ""
+msgstr "El envío de correo ahora es privado."
 
 msgid "Mailing does not exist."
-msgstr ""
+msgstr "El correo no existe."
 
 msgid "Sending mailing"
 msgstr "Enviando envío"
@@ -948,7 +963,7 @@ msgid "Registration"
 msgstr "Suscripción"
 
 msgid "Please confirm your email address first."
-msgstr ""
+msgstr "Confirme su primera dirección de correo-e."
 
 msgid "Self registration throttled"
 msgstr "La self-registration está limitada"
@@ -1030,7 +1045,7 @@ msgid "New member has been successfully added."
 msgstr "Has añadido un nuevo miembro correctamente."
 
 msgid "You can invite another parent of this child from \"My family\"."
-msgstr ""
+msgstr "Puede invitar a otro antecesor de esta heredado desde «Mi familia»."
 
 msgid "Your account has been created!"
 msgstr "¡Tu cuenta ha sido creada!"
