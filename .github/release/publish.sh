@@ -4,6 +4,7 @@
 # SPDX-FileCopyrightText: Copyright © 2003-2027 The Galette Team
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
+
 # The steps of the release workflow (.github/workflows/release.yml), one per
 # sub-command. Each one can run again: what is done already is recognised and
 # left alone, so a failed run is resumed from the step that failed.

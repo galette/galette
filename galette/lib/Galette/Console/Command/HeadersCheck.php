@@ -28,6 +28,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 use function Safe\exec;
 use function Safe\file;
 use function Safe\file_put_contents;
+use function Safe\glob;
 use function Safe\preg_grep;
 use function Safe\preg_match;
 use function Safe\realpath;
@@ -44,6 +45,13 @@ use function Safe\realpath;
 
 final class HeadersCheck extends AbstractCommand
 {
+    /** Files to check in directories that are excluded otherwise */
+    private const array EXTRA_FILES = [
+        '.github/release/publish.sh',
+        'galette/data/index.php',
+        'tests/config/*/config.inc.php',
+    ];
+
     /**
      * Header lines.
      *
@@ -623,7 +631,7 @@ final class HeadersCheck extends AbstractCommand
                 if ($file->isDir()) {
                     return true; // parse subdirectories
                 }
-                if (preg_match('/^(css|js|ts|php|pl|scss|sh|sql|twig|ya?ml)$/', $file->getExtension())) {
+                if (preg_match('/^(css|js|mjs|ts|php|pl|scss|sh|sql|twig|ya?ml)$/', $file->getExtension())) {
                     return true; // handled extensions
                 }
                 if (basename((string)$file->getPath()) === 'bin') {
@@ -657,14 +665,18 @@ final class HeadersCheck extends AbstractCommand
                 continue;
             }
 
-            if ($tracked_files !== null && !isset($tracked_files[$file->getPathname()])) {
-                continue;
-            }
-
-            $files[] = $file->getRealPath();
+            $files[] = $file->getPathname();
         }
 
-        return $files;
+        foreach (self::EXTRA_FILES as $pattern) {
+            $files = [...$files, ...glob($directory . DIRECTORY_SEPARATOR . $pattern)];
+        }
+
+        if ($tracked_files !== null) {
+            $files = array_filter($files, static fn(string $file): bool => isset($tracked_files[$file]));
+        }
+
+        return array_map(realpath(...), array_values($files));
     }
 
     /**
