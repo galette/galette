@@ -4,14 +4,14 @@
 # Jože Felicijan <joze@felicijan.com>, 2026.
 # Jože Felicijan <felicijan@users.noreply.hosted.weblate.org>, 2026, 2027.
 # Weblate Translation Memory <noreply-mt-weblate-translation-memory@weblate.org>, 2026.
-# Johan Cwiklinski <trasher@users.noreply.hosted.weblate.org>, 2026.
+# Johan Cwiklinski <trasher@users.noreply.hosted.weblate.org>, 2026, 2027.
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-12-31 16:46+0000\n"
-"PO-Revision-Date: 2027-01-01 18:09+0000\n"
-"Last-Translator: Jože Felicijan <felicijan@users.noreply.hosted.weblate.org>"
+"PO-Revision-Date: 2027-01-01 20:50+0000\n"
+"Last-Translator: Johan Cwiklinski <trasher@users.noreply.hosted.weblate.org>"
 "\n"
 "Language-Team: Slovenian <https://hosted.weblate.org/projects/galette/"
 "galette/sl/>\n"
@@ -2870,7 +2870,7 @@ msgid "Picture:"
 msgstr "Slika:"
 
 msgid "Name"
-msgstr "Ime in priimek"
+msgstr "Ime"
 
 msgid "State of dues"
 msgstr "Stanje dolgov"
@@ -7086,7 +7086,7 @@ msgid "Footer"
 msgstr "Noga"
 
 msgid "Body"
-msgstr "Vrsta vozila"
+msgstr "Telo"
 
 msgid "CSS styles"
 msgstr "Slogi CSS-ja"
