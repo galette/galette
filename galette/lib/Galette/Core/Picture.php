@@ -19,6 +19,7 @@ use Analog\Analog;
 use Galette\Exception\MissingAssetException;
 use Galette\IO\FileTrait;
 use Galette\IO\UploadSize;
+use GdImage;
 use UnhandledMatchError;
 
 use function Safe\file_get_contents;
@@ -33,6 +34,7 @@ use function Safe\imagecreatefromwebp;
 use function Safe\imagecreatetruecolor;
 use function Safe\imagesavealpha;
 use function Safe\imagecopyresampled;
+use function Safe\imageflip;
 use function Safe\mkdir;
 use function Safe\preg_match;
 use function Safe\readfile;
@@ -70,6 +72,8 @@ class Picture
     protected string $store_path = GALETTE_PHOTOS_PATH;
     protected int $max_width = 200;
     protected int $max_height = 200;
+    /** Rewrite pictures that do not need to be resized, to drop their metadata */
+    protected bool $rewrite_small = true;
     /** @var ?array<string, mixed> */
     private ?array $cropping = null;
 
@@ -442,16 +446,19 @@ class Picture
             return $result;
         }
 
+        $extension = $this->extension ?? throw new \LogicException('Stored picture has no extension.');
         // current[0] gives width; current[1] gives height
         if ($current[0] > $this->max_width || $current[1] > $this->max_height) {
             /** FIXME: what if image cannot be resized?
             Shouldn't we want to stop the process here? */
             $this->resizeImage(
                 source: $this->buildDestPath(),
-                ext: $this->extension ?? throw new \LogicException('Stored picture has no extension.'),
+                ext: $extension,
                 dest: null,
                 cropping: $this->cropping
             );
+        } elseif ($this->rewrite_small) {
+            $this->rewriteImage($this->buildDestPath(), $extension);
         }
 
         $this->has_picture = true;
@@ -497,6 +504,9 @@ class Picture
     /**
      * Resize and eventually crop the image if it exceeds max allowed sizes
      *
+     * EXIF orientation is applied when the source image is replaced, not when
+     * another file is created from it: its size must match the source's one.
+     *
      * @param string                $source     The source image
      * @param string                $ext        File's extension
      * @param ?string               $dest       The destination image.
@@ -534,20 +544,23 @@ class Picture
             return false;
         }
 
-        [$cur_width, $cur_height] = getimagesize($source);
+        $image = $this->loadImage($source, $ext);
+        // Sizes and cropping are calculated on the image as it is displayed. It
+        // is turned once resized: turning the source would need twice the memory.
+        $orientation = $ext === 'jpg' && $dest === $source ? $this->getOrientation($source) : 1;
+        $swap = $orientation >= 5;
+        $cur_width = $swap ? imagesy($image) : imagesx($image);
+        $cur_height = $swap ? imagesx($image) : imagesy($image);
 
         $ratio = $cur_width / $cur_height;
 
-        // Define cropping variables if necessary.
-        $thumb_cropped = false;
         // Cropping is based on the smallest side of the source in order to
         // provide as less focusing options as possible if the source doesn't
         // fit the final ratio (center, top, bottom, left, right).
         $min_size = min($cur_width, $cur_height);
-        // Cropping dimensions.
-        $crop_width = $min_size;
-        $crop_height = $min_size;
-        // Cropping focus.
+        // Part of the image to keep, all of it by default.
+        $crop_width = $cur_width;
+        $crop_height = $cur_height;
         $crop_x = 0;
         $crop_y = 0;
         if (isset($cropping['ratio']) && isset($cropping['focus'])) {
@@ -560,13 +573,23 @@ class Picture
                 cur_size: [$cur_width, $cur_height],
                 crop_size: [$crop_width, $crop_height]
             );
-            // Cropped image.
-            $thumb_cropped = imagecreatetruecolor((int)$crop_width, (int)$crop_height);
         } elseif ($cur_width > $cur_height) {
             // Otherwise, calculate image size according to the source's ratio.
             $h = round($w / $ratio);
         } else {
             $w = round($h * $ratio);
+        }
+
+        // Back to the source image, as it is stored.
+        [$crop_x, $crop_y] = $this->getStoredFocus(
+            orientation: $orientation,
+            focus: [$crop_x, $crop_y],
+            cur_size: [$cur_width, $cur_height],
+            crop_size: [$crop_width, $crop_height]
+        );
+        if ($swap) {
+            [$crop_width, $crop_height] = [$crop_height, $crop_width];
+            [$w, $h] = [$h, $w];
         }
 
         //fix typehints
@@ -576,19 +599,9 @@ class Picture
         $crop_y = (int)$crop_y;
         $crop_width = (int)$crop_width;
         $crop_height = (int)$crop_height;
-        $cur_width = (int)$cur_width;
-        $cur_height = (int)$cur_height;
 
         // Resized image.
         $thumb = imagecreatetruecolor($w, $h);
-
-        $image = match ($ext) {
-            'jpg' => imagecreatefromjpeg($source),
-            'png' => imagecreatefrompng($source),
-            'gif' => imagecreatefromgif($source),
-            'webp' => imagecreatefromwebp($source),
-            default => throw new UnhandledMatchError($ext),
-        };
 
         // Turn off alpha blending and set alpha flag. That prevent alpha
         // transparency to be saved as an arbitrary color (black in my tests)
@@ -596,55 +609,29 @@ class Picture
         imagesavealpha($image, enable: true);
         imagealphablending($thumb, enable: false);
         imagesavealpha($thumb, enable: true);
-        if ($thumb_cropped !== false) { // Crop
-            imagealphablending($thumb_cropped, enable: false);
-            imagesavealpha($thumb_cropped, enable: true);
-            // First, crop.
-            imagecopyresampled(
-                dst_image: $thumb_cropped,
-                src_image: $image,
-                dst_x: 0,
-                dst_y: 0,
-                src_x: $crop_x,
-                src_y: $crop_y,
-                dst_width: $cur_width,
-                dst_height: $cur_height,
-                src_width: $cur_width,
-                src_height: $cur_height
-            );
-            // Then, resize.
-            imagecopyresampled(
-                dst_image: $thumb,
-                src_image: $thumb_cropped,
-                dst_x: 0,
-                dst_y: 0,
-                src_x: 0,
-                src_y: 0,
-                dst_width: $w,
-                dst_height: $h,
-                src_width: $crop_width,
-                src_height: $crop_height
-            );
-        } else { // Resize
-            imagecopyresampled(
-                dst_image: $thumb,
-                src_image: $image,
-                dst_x: 0,
-                dst_y: 0,
-                src_x: 0,
-                src_y: 0,
-                dst_width: $w,
-                dst_height: $h,
-                src_width: $cur_width,
-                src_height: $cur_height
-            );
+        // Crop and resize at once: a cropped copy would need twice the memory.
+        imagecopyresampled(
+            dst_image: $thumb,
+            src_image: $image,
+            dst_x: 0,
+            dst_y: 0,
+            src_x: $crop_x,
+            src_y: $crop_y,
+            dst_width: $w,
+            dst_height: $h,
+            src_width: $crop_width,
+            src_height: $crop_height
+        );
+
+        if ($orientation !== 1) {
+            $thumb = $this->applyOrientation($thumb, $orientation);
         }
 
         return match ($ext) {
             'jpg' => imagejpeg($thumb, $dest), // @phpstan-ignore theCodingMachineSafe.function
             'png' => imagepng($thumb, $dest), // @phpstan-ignore theCodingMachineSafe.function
             'gif' => imagegif($thumb, $dest), // @phpstan-ignore theCodingMachineSafe.function
-            'webp' => imagewebp($thumb, $dest), // @phpstan-ignore theCodingMachineSafe.function, match.alwaysTrue
+            'webp' => imagewebp($thumb, $dest), // @phpstan-ignore theCodingMachineSafe.function
             default => false
         };
     }
@@ -758,6 +745,158 @@ class Picture
                 break;
         }
         return [$crop_x, $crop_y];
+    }
+
+    /**
+     * Get cropping focus coordinates in the image as it is stored
+     *
+     * @param int                         $orientation EXIF orientation
+     * @param array{float|int, float|int} $focus       Cropping x and y, in the displayed image
+     * @param array{int, int}             $cur_size    Displayed width and height
+     * @param array{float|int, float|int} $crop_size   Cropping width and height, in the displayed image
+     *
+     * @return array{float|int, float|int} Cropping x and y
+     */
+    private function getStoredFocus(int $orientation, array $focus, array $cur_size, array $crop_size): array
+    {
+        [$crop_x, $crop_y] = $focus;
+        if (in_array($orientation, [2, 3, 6, 7], strict: true)) {
+            $crop_x = $cur_size[0] - $crop_size[0] - $crop_x;
+        }
+        if (in_array($orientation, [3, 4, 7, 8], strict: true)) {
+            $crop_y = $cur_size[1] - $crop_size[1] - $crop_y;
+        }
+        return $orientation >= 5 ? [$crop_y, $crop_x] : [$crop_x, $crop_y];
+    }
+
+    /**
+     * Load an image
+     *
+     * @param string $source Image path
+     * @param string $ext    File's extension
+     */
+    private function loadImage(string $source, string $ext): GdImage
+    {
+        return match ($ext) {
+            'jpg' => imagecreatefromjpeg($source),
+            'png' => imagecreatefrompng($source),
+            'gif' => imagecreatefromgif($source),
+            'webp' => imagecreatefromwebp($source),
+            default => throw new UnhandledMatchError($ext),
+        };
+    }
+
+    /**
+     * Get EXIF orientation of a JPEG file
+     *
+     * @param string $source Image path
+     *
+     * @return int EXIF value, from 1 (nothing to do) to 8
+     */
+    private function getOrientation(string $source): int
+    {
+        if (!$this->canReadOrientation()) {
+            return 1;
+        }
+
+        try {
+            $exif = @exif_read_data($source);
+        } catch (Throwable) {
+            // no log: missing or malformed metadata, picture is used as is
+            return 1;
+        }
+
+        $orientation = (int)($exif['Orientation'] ?? 1);
+        return $orientation >= 1 && $orientation <= 8 ? $orientation : 1;
+    }
+
+    /**
+     * Can EXIF orientation be read? The extension is optional.
+     */
+    protected function canReadOrientation(): bool
+    {
+        return function_exists('exif_read_data');
+    }
+
+    /**
+     * Turn an image according to its EXIF orientation
+     *
+     * @param GdImage $image       Image
+     * @param int     $orientation EXIF orientation
+     */
+    private function applyOrientation(GdImage $image, int $orientation): GdImage
+    {
+        //imagerotate() turns counterclockwise
+        $angle = match ($orientation) {
+            3 => 180,
+            5, 6 => 270,
+            7, 8 => 90,
+            default => 0
+        };
+        if ($angle !== 0) {
+            //Safe version gives an argument PHP 8.3 no longer accepts
+            $image = imagerotate($image, $angle, 0); // @phpstan-ignore theCodingMachineSafe.function
+            if ($image === false) {
+                throw new \RuntimeException('Unable to turn picture');
+            }
+        }
+
+        if (in_array($orientation, [2, 5, 7], strict: true)) {
+            imageflip($image, IMG_FLIP_HORIZONTAL);
+        } elseif ($orientation === 4) {
+            imageflip($image, IMG_FLIP_VERTICAL);
+        }
+
+        return $image;
+    }
+
+    /**
+     * Rewrite an image without resizing it, to drop its metadata.
+     *
+     * The original file is kept when it cannot be rewritten safely.
+     *
+     * @param string $path Image path
+     * @param string $ext  File's extension
+     */
+    private function rewriteImage(string $path, string $ext): void
+    {
+        //GIF files have no EXIF metadata, and would lose their animation
+        if ($ext === 'gif') {
+            return;
+        }
+
+        //without its metadata, the picture could be displayed sideways
+        if ($ext === 'jpg' && !$this->canReadOrientation()) {
+            Analog::log(
+                '[' . static::class . '] EXIF extension is missing, picture metadata are kept.',
+                Analog::WARNING
+            );
+            return;
+        }
+
+        try {
+            $image = $this->loadImage($path, $ext);
+            if ($ext === 'jpg') {
+                $image = $this->applyOrientation($image, $this->getOrientation($path));
+            }
+            imagealphablending($image, enable: false);
+            imagesavealpha($image, enable: true);
+            $written = match ($ext) {
+                'jpg' => imagejpeg($image, $path, 90), // @phpstan-ignore theCodingMachineSafe.function
+                'png' => imagepng($image, $path), // @phpstan-ignore theCodingMachineSafe.function
+                'webp' => imagewebp($image, $path, 90), // @phpstan-ignore theCodingMachineSafe.function
+                default => throw new UnhandledMatchError($ext),
+            };
+            if (!$written) {
+                throw new \RuntimeException('Unable to write ' . $path);
+            }
+        } catch (Throwable $e) {
+            Logs::exception(
+                $e,
+                '[' . static::class . '] Unable to rewrite picture, its metadata are kept',
+                Analog::WARNING
+            );
+        }
     }
 
     /**

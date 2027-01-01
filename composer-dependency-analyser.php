@@ -18,6 +18,9 @@ $config = new Configuration();
 if (extension_loaded('Zend OPcache')) {
     $config->ignoreErrorsOnExtension('ext-zend-opcache', [ErrorType::SHADOW_DEPENDENCY]);
 }
+if (extension_loaded('exif')) {
+    $config->ignoreErrorsOnExtension('ext-exif', [ErrorType::SHADOW_DEPENDENCY]);
+}
 
 // Optional, checked before use: OAuth 2 applications and signing in on other
 // sites only exist with it

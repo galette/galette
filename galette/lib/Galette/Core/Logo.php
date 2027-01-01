@@ -22,6 +22,8 @@ class Logo extends Picture
 {
     protected string|int $id = 'custom_logo';
     protected bool $custom = true;
+    //chosen by an administrator: kept as is
+    protected bool $rewrite_small = false;
 
     /**
      * Default constructor.
