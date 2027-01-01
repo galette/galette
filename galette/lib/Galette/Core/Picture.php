@@ -911,9 +911,12 @@ class Picture
             switch ($cropping['ratio']) {
                 case 'portrait_ratio':
                     // Calculate cropping dimensions
-                    if ($ratio < 1) {
+                    if ($cur_width * 4 < $cur_height * 3) {
                         $crop_height = ceil($crop_width * 4 / 3);
                     } else {
+                        // Source is not as tall as the ratio: all its height is kept,
+                        // a taller area would not fit in.
+                        $crop_height = $cur_height;
                         $crop_width = ceil($crop_height * 3 / 4);
                     }
                     // Calculate resizing dimensions
@@ -921,9 +924,12 @@ class Picture
                     break;
                 case 'landscape_ratio':
                     // Calculate cropping dimensions
-                    if ($ratio > 1) {
+                    if ($cur_width * 3 > $cur_height * 4) {
                         $crop_width = ceil($crop_height * 4 / 3);
                     } else {
+                        // Source is not as wide as the ratio: all its width is kept,
+                        // a wider area would not fit in.
+                        $crop_width = $cur_width;
                         $crop_height = ceil($crop_width * 3 / 4);
                     }
                     // Calculate resizing dimensions
@@ -933,14 +939,8 @@ class Picture
             // Calculate focus coordinates
             switch ($cropping['focus']) {
                 case 'center':
-                    if ($ratio > 1) {
-                        $crop_x = ceil(($cur_width - $crop_width) / 2);
-                    } elseif ($ratio == 1) {
-                        $crop_x = ceil(($cur_width - $crop_width) / 2);
-                        $crop_y = ceil(($cur_height - $crop_height) / 2);
-                    } else {
-                        $crop_y = ceil(($cur_height - $crop_height) / 2);
-                    }
+                    $crop_x = ceil(($cur_width - $crop_width) / 2);
+                    $crop_y = ceil(($cur_height - $crop_height) / 2);
                     break;
                 case 'top':
                     $crop_x = ceil(($cur_width - $crop_width) / 2);

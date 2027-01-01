@@ -405,6 +405,65 @@ class Picture extends GaletteTestCase
     }
 
     /**
+     * Nearly square pictures provider
+     *
+     * @return iterable<string, array{string, string, int, int, int, int}>
+     */
+    public static function nearlySquareProvider(): iterable
+    {
+        foreach (['center', 'top', 'bottom', 'left', 'right'] as $focus) {
+            yield 'landscape_ratio, ' . $focus => ['landscape_ratio', $focus, 420, 400, 200, 150];
+            yield 'portrait_ratio, ' . $focus => ['portrait_ratio', $focus, 400, 420, 150, 200];
+        }
+    }
+
+    /**
+     * Test the kept part of a picture fits in it, when it is closer to a square than the requested ratio
+     *
+     * @param string $ratio           Cropping ratio
+     * @param string $focus           Cropping focus
+     * @param int    $width           Source width
+     * @param int    $height          Source height
+     * @param int    $expected_width  Stored width
+     * @param int    $expected_height Stored height
+     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('nearlySquareProvider')]
+    public function testCroppingNearlySquare(
+        string $ratio,
+        string $focus,
+        int $width,
+        int $height,
+        int $expected_width,
+        int $expected_height
+    ): void {
+        $stored = $this->store(
+            $this->getStorablePicture(),
+            $this->getJpegWithExif(1, $width, $height),
+            ['ratio' => $ratio, 'focus' => $focus]
+        );
+        $this->expectLogEntry(\Analog\Analog::ERROR, 'Unable to remove picture database entry for 999999');
+
+        $image = imagecreatefromjpeg($stored);
+        $this->assertSame([$expected_width, $expected_height], [imagesx($image), imagesy($image)]);
+
+        //source has no dark pixel: one on a side was taken out of it
+        $sides = [];
+        for ($x = 2; $x < $expected_width; $x += 10) {
+            $sides[] = [$x, 2];
+            $sides[] = [$x, $expected_height - 3];
+        }
+        for ($y = 2; $y < $expected_height; $y += 10) {
+            $sides[] = [2, $y];
+            $sides[] = [$expected_width - 3, $y];
+        }
+        foreach ($sides as [$x, $y]) {
+            $colors = imagecolorsforindex($image, imagecolorat($image, $x, $y));
+            unset($colors['alpha']);
+            $this->assertGreaterThan(100, max($colors), sprintf('Dark pixel at %d,%d', $x, $y));
+        }
+    }
+
+    /**
      * Test a thumbnail has the proportions of its source: plugins rely on them
      */
     public function testThumbnailIsNotTurned(): void
