@@ -41,7 +41,7 @@
 # Wrapty <wrapty@gmail.com>, 2026.
 # Academion <m.holzhausen@tutamail.com>, 2026.
 # Poly <robloxlucak@gmail.com>, 2026.
-# Johan Cwiklinski <trasher@users.noreply.hosted.weblate.org>, 2026.
+# Johan Cwiklinski <trasher@users.noreply.hosted.weblate.org>, 2026, 2027.
 # TwentyE <twentye@users.noreply.hosted.weblate.org>, 2026.
 # Tobias Macher <psswitchg@users.noreply.hosted.weblate.org>, 2026.
 msgid ""
@@ -49,9 +49,9 @@ msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-12-31 16:46+0000\n"
-"PO-Revision-Date: 2026-12-20 08:27+0000\n"
-"Last-Translator: Johan Cwiklinski "
-"<trasher@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2027-01-01 20:49+0000\n"
+"Last-Translator: Johan Cwiklinski <trasher@users.noreply.hosted.weblate.org>"
+"\n"
 "Language-Team: German <https://hosted.weblate.org/projects/galette/galette/"
 "de/>\n"
 "Language: de_DE\n"
@@ -3726,7 +3726,7 @@ msgid "Unknown type %1$s!"
 msgstr "Unbekannter Typ %1$s!"
 
 msgid "Title"
-msgstr "Anrede"
+msgstr "Titel"
 
 msgid "Subtitle"
 msgstr "Untertitel"
@@ -5867,7 +5867,7 @@ msgid "from"
 msgstr "von"
 
 msgid "to"
-msgstr "an"
+msgstr "bis"
 
 #. TRANS: parameter is the path
 #, php-format
@@ -6842,7 +6842,7 @@ msgid "Footer"
 msgstr "Fußzeile"
 
 msgid "Body"
-msgstr "Körper"
+msgstr "Hauptteil"
 
 msgid "CSS styles"
 msgstr "CSS Styles"
