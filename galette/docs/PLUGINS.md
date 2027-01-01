@@ -1396,7 +1396,7 @@ in each PHP file:
 ```php
 /**
  * This file is part of Galette My Plugin (https://galette.eu).
- * SPDX-FileCopyrightText: Copyright © 2026 The Galette Team
+ * SPDX-FileCopyrightText: Copyright © 2027 The Galette Team
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 ```

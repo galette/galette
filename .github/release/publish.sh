@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # This file is part of Galette (https://galette.eu).
-# SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+# SPDX-FileCopyrightText: Copyright © 2003-2027 The Galette Team
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 # The steps of the release workflow (.github/workflows/release.yml), one per

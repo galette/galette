@@ -2,7 +2,7 @@
 
 /**
  * This file is part of Galette (https://galette.eu).
- * SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ * SPDX-FileCopyrightText: Copyright © 2003-2027 The Galette Team
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -48,7 +48,7 @@ use function Safe\preg_replace;
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  * @copyright 2017 GLPI and Contributors
- * @copyright 2017-2026 The Galette Team
+ * @copyright 2017-2027 The Galette Team
  */
 class Telemetry
 {
