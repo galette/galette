@@ -87,25 +87,27 @@ class PrintLogo extends Logo
     }
 
     /**
-     * Returns current file full path
+     * Returns full path of the logo, at the requested size
+     *
+     * @param PictureSize $size Requested size; the stored logo by default
      *
      * @return string full file path
      */
-    public function getPath(): string
+    public function getPath(PictureSize $size = PictureSize::Full): string
     {
-        $this->checkAvailable();
+        $path = parent::getPath($size);
         if (!$this->isConverted()) {
-            return $this->file_path;
+            return $path;
         }
 
         //named after the contents of the logo, to be converted again once the logo has changed
         $converted_logo_path = sprintf(
             '%s/galette_printlogo_converted.%s.png',
             GALETTE_CACHE_DIR,
-            hash_file('xxh128', $this->file_path)
+            hash_file('xxh128', $path)
         );
         if (!file_exists($converted_logo_path)) {
-            $print_logo = imagecreatefromwebp($this->file_path);
+            $print_logo = imagecreatefromwebp($path);
             imagepng($print_logo, $converted_logo_path);
         }
         return $converted_logo_path;

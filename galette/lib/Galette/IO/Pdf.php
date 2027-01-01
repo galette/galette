@@ -13,6 +13,7 @@ namespace Galette\IO;
 use Com\Tecnick\Pdf\Tcpdf;
 use Galette\Core\I18n;
 use Galette\Core\Logo;
+use Galette\Core\PictureSize;
 use Galette\Core\Preferences;
 use Galette\Core\PrintLogo;
 use Galette\Entity\PdfModel;
@@ -897,7 +898,7 @@ abstract class Pdf extends Tcpdf
     {
         //default header; the shared print logo is not used, getPath() changes it
         $print_logo = new PrintLogo($this->logo);
-        $logofile = $print_logo->getPath();
+        $logofile = $print_logo->getPath(PictureSize::Thumb);
 
         // Set logo size to max width 30 mm or max height 25 mm
         $ratio = $print_logo->getWidth() / $print_logo->getHeight();

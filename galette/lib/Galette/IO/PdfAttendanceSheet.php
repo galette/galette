@@ -14,6 +14,7 @@ use Analog\Analog;
 use DateTime;
 use Galette\Core\ObjectFactory;
 use Galette\Core\Logo;
+use Galette\Core\PictureSize;
 use Galette\Core\I18n;
 use Galette\Core\Preferences;
 use Galette\Entity\Adherent;
@@ -212,7 +213,7 @@ class PdfAttendanceSheet extends Pdf
         $hphoto = $ratio < 1 ? 14 : 14 / $ratio;
         return sprintf(
             '<img src="%1$s" style="width:%2$.2Fmm;height:%3$.2Fmm;"/>',
-            self::getDataUri($picture->getPath()),
+            self::getDataUri($picture->getPath(PictureSize::Thumb)),
             $wphoto,
             $hphoto
         );
