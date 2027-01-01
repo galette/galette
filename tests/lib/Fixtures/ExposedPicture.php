@@ -19,6 +19,8 @@ use Galette\Core\Picture;
  */
 class ExposedPicture extends Picture
 {
+    private bool $exif = true;
+
     /**
      * Constructor
      *
@@ -37,6 +39,23 @@ class ExposedPicture extends Picture
     public function publicEnsureStorePath(): bool
     {
         return $this->ensureStorePath();
+    }
+
+    /**
+     * Pretend EXIF extension is missing
+     */
+    public function withoutExif(): self
+    {
+        $this->exif = false;
+        return $this;
+    }
+
+    /**
+     * Can EXIF orientation be read?
+     */
+    protected function canReadOrientation(): bool
+    {
+        return $this->exif && parent::canReadOrientation();
     }
 
     /**

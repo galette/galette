@@ -14,10 +14,25 @@ use Galette\Tests\Fixtures\ExposedPicture;
 use Galette\Tests\GaletteTestCase;
 
 use function Safe\copy;
+use function Safe\file_get_contents;
 use function Safe\file_put_contents;
 use function Safe\filesize;
 use function Safe\getimagesize;
 use function Safe\glob;
+use function Safe\imagealphablending;
+use function Safe\imagecolorat;
+use function Safe\imagecreatefromjpeg;
+use function Safe\imagecreatefrompng;
+use function Safe\imagecreatetruecolor;
+use function Safe\imagefill;
+use function Safe\imagegif;
+use function Safe\imagejpeg;
+use function Safe\imagepng;
+use function Safe\imagesavealpha;
+use function Safe\imagesetpixel;
+use function Safe\ob_get_clean;
+use function Safe\ob_start;
+use function Safe\pack;
 use function Safe\realpath;
 use function Safe\rmdir;
 use function Safe\unlink;
@@ -187,6 +202,321 @@ class Picture extends GaletteTestCase
             max_width: 100,
             max_height: 100
         ));
+    }
+
+    /**
+     * Write a JPEG file with EXIF metadata. Displayed, its top left corner is
+     * red, the top right one is green, and the bottom ones are blue.
+     *
+     * @param int $orientation EXIF orientation
+     * @param int $width       Displayed width
+     * @param int $height      Displayed height
+     */
+    private function getJpegWithExif(int $orientation, int $width, int $height): string
+    {
+        $swap = $orientation >= 5;
+        $stored_width = $swap ? $height : $width;
+        $stored_height = $swap ? $width : $height;
+        $image = imagecreatetruecolor($stored_width, $stored_height);
+        for ($x = 0; $x < $stored_width; ++$x) {
+            for ($y = 0; $y < $stored_height; ++$y) {
+                //displayed position of a stored pixel, from EXIF specification
+                $mirror_x = $stored_width - 1 - $x;
+                $mirror_y = $stored_height - 1 - $y;
+                [$shown_x, $shown_y] = match ($orientation) {
+                    1 => [$x, $y],
+                    2 => [$mirror_x, $y],
+                    3 => [$mirror_x, $mirror_y],
+                    4 => [$x, $mirror_y],
+                    5 => [$y, $x],
+                    6 => [$mirror_y, $x],
+                    7 => [$mirror_y, $mirror_x],
+                    default => [$y, $mirror_x],
+                };
+                $color = $shown_y >= $height / 2 ? 0x0000ff : ($shown_x < $width / 2 ? 0xff0000 : 0x00ff00);
+                imagesetpixel(image: $image, x: $x, y: $y, color: $color);
+            }
+        }
+        ob_start();
+        imagejpeg($image, file: null, quality: 95);
+        $jpeg = ob_get_clean();
+
+        $exif = "Exif\0\0II*\0" . pack('Vv', 8, 2)
+            . pack('vvVV', 0x010e, 2, 14, 38) //description
+            . pack('vvVvv', 0x0112, 3, 1, $orientation, 0)
+            . pack('V', 0) . "SECRET-PLACE!\0";
+
+        $path = sys_get_temp_dir() . '/galette-upload-' . uniqid() . '.jpg';
+        file_put_contents(
+            $path,
+            substr($jpeg, 0, 2) . "\xFF\xE1" . pack('n', strlen($exif) + 2) . $exif . substr($jpeg, 2)
+        );
+        return $path;
+    }
+
+    /**
+     * Store a picture
+     *
+     * @param ExposedPicture         $picture  Picture
+     * @param string                 $source   File path
+     * @param ?array<string, string> $cropping Cropping properties
+     *
+     * @return string Stored file path
+     */
+    private function store(ExposedPicture $picture, string $source, ?array $cropping = null): string
+    {
+        $name = 'photo.' . pathinfo($source, PATHINFO_EXTENSION);
+        $file = new \Slim\Psr7\UploadedFile(
+            fileNameOrStream: $source,
+            name: $name,
+            size: filesize($source),
+            error: UPLOAD_ERR_OK
+        );
+        $this->assertTrue($picture->storeFile($file, $cropping));
+        return $this->tmp_dir . '999999.' . pathinfo($source, PATHINFO_EXTENSION);
+    }
+
+    /**
+     * Get a picture that can be stored
+     */
+    private function getStorablePicture(): ExposedPicture
+    {
+        $picture = new ExposedPicture($this->tmp_dir, 999999);
+        $this->assertTrue($picture->publicEnsureStorePath());
+        $this->expectLogEntry(\Analog\Analog::INFO, 'has been created');
+        return $picture;
+    }
+
+    /**
+     * Orientations and sizes provider
+     *
+     * @return iterable<string, array{int, int, int, int, int}>
+     */
+    public static function orientationProvider(): iterable
+    {
+        for ($orientation = 1; $orientation <= 8; ++$orientation) {
+            yield 'small, orientation ' . $orientation => [$orientation, 64, 128, 64, 128];
+            yield 'large, orientation ' . $orientation => [$orientation, 320, 640, 100, 200];
+        }
+    }
+
+    /**
+     * Test metadata are removed, once orientation has been applied
+     *
+     * @param int $orientation     EXIF orientation
+     * @param int $width           Displayed width
+     * @param int $height          Displayed height
+     * @param int $expected_width  Stored width
+     * @param int $expected_height Stored height
+     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('orientationProvider')]
+    public function testMetadataRemoved(
+        int $orientation,
+        int $width,
+        int $height,
+        int $expected_width,
+        int $expected_height
+    ): void {
+        if (!function_exists('exif_read_data')) {
+            $this->markTestSkipped('EXIF extension is missing');
+        }
+
+        $source = $this->getJpegWithExif($orientation, $width, $height);
+        $this->assertStringContainsString('SECRET-PLACE!', file_get_contents($source));
+        $stored = $this->store($this->getStorablePicture(), $source);
+        $this->expectLogEntry(\Analog\Analog::ERROR, 'Unable to remove picture database entry for 999999');
+
+        $this->assertStringNotContainsString('SECRET-PLACE!', file_get_contents($stored));
+        [$stored_width, $stored_height] = getimagesize($stored);
+        $this->assertSame([$expected_width, $expected_height], [$stored_width, $stored_height]);
+
+        $image = imagecreatefromjpeg($stored);
+        $corners = [
+            'red' => [10, 10],
+            'green' => [$stored_width - 10, 10],
+            'blue' => [10, $stored_height - 10],
+        ];
+        foreach ($corners as $expected => [$x, $y]) {
+            $colors = imagecolorsforindex($image, imagecolorat($image, $x, $y));
+            unset($colors['alpha']);
+            $this->assertSame($expected, array_search(max($colors), $colors, strict: true));
+        }
+    }
+
+    /**
+     * Cropping provider
+     *
+     * @return iterable<string, array{string, string, int, int}>
+     */
+    public static function croppingProvider(): iterable
+    {
+        foreach (['portrait_ratio', 'landscape_ratio', 'square_ratio'] as $ratio) {
+            foreach (['center', 'top', 'bottom'] as $focus) {
+                yield $ratio . ', ' . $focus => [$ratio, $focus, 300, 600];
+            }
+            foreach (['center', 'left', 'right'] as $focus) {
+                yield $ratio . ', wide, ' . $focus => [$ratio, $focus, 600, 300];
+            }
+        }
+    }
+
+    /**
+     * Test the same part of a picture is kept, whatever its orientation
+     *
+     * @param string $ratio  Cropping ratio
+     * @param string $focus  Cropping focus
+     * @param int    $width  Displayed width
+     * @param int    $height Displayed height
+     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('croppingProvider')]
+    public function testCroppingWithOrientation(string $ratio, string $focus, int $width, int $height): void
+    {
+        if (!function_exists('exif_read_data')) {
+            $this->markTestSkipped('EXIF extension is missing');
+        }
+
+        $picture = $this->getStorablePicture();
+        $cropping = ['ratio' => $ratio, 'focus' => $focus];
+        $expected = null;
+        for ($orientation = 1; $orientation <= 8; ++$orientation) {
+            $stored = $this->store($picture, $this->getJpegWithExif($orientation, $width, $height), $cropping);
+            $image = imagecreatefromjpeg($stored);
+            //upright picture is the reference
+            $expected ??= $image;
+            $size = [imagesx($expected), imagesy($expected)];
+            $this->assertSame($size, [imagesx($image), imagesy($image)], 'Orientation ' . $orientation);
+
+            for ($x = 5; $x < $size[0]; $x += 10) {
+                for ($y = 5; $y < $size[1]; $y += 10) {
+                    $wanted = imagecolorsforindex($expected, imagecolorat($expected, $x, $y));
+                    $actual = imagecolorsforindex($image, imagecolorat($image, $x, $y));
+                    foreach ($wanted as $channel => $value) {
+                        $this->assertEqualsWithDelta(
+                            $value,
+                            $actual[$channel],
+                            40,
+                            sprintf('Orientation %d, %s at %d,%d', $orientation, $channel, $x, $y)
+                        );
+                    }
+                }
+            }
+        }
+        $this->expectLogEntry(\Analog\Analog::ERROR, 'Unable to remove picture database entry for 999999');
+    }
+
+    /**
+     * Test a thumbnail has the proportions of its source: plugins rely on them
+     */
+    public function testThumbnailIsNotTurned(): void
+    {
+        $source = $this->getJpegWithExif(6, 48, 64);
+        $thumb = $this->tmp_dir . 'thumb.jpg';
+        $picture = $this->getStorablePicture();
+        $this->assertTrue($picture->publicResizeImage(
+            source: $source,
+            ext: 'jpg',
+            dest: $thumb,
+            max_width: 32,
+            max_height: 32
+        ));
+        [$width, $height] = getimagesize($thumb);
+        unlink($source);
+        $this->assertSame([32, 24], [$width, $height]);
+    }
+
+    /**
+     * Test small JPEG is kept as is when its orientation cannot be read
+     */
+    public function testSmallPictureWithoutExifExtension(): void
+    {
+        $source = $this->getJpegWithExif(6, 64, 128);
+        $contents = file_get_contents($source);
+        $stored = $this->store($this->getStorablePicture()->withoutExif(), $source);
+        $this->assertSame($contents, file_get_contents($stored));
+        $this->expectLogEntry(\Analog\Analog::WARNING, 'EXIF extension is missing');
+        $this->expectLogEntry(\Analog\Analog::ERROR, 'Unable to remove picture database entry for 999999');
+    }
+
+    /**
+     * Test transparency of a small PNG survives, and a GIF is not rewritten
+     */
+    public function testSmallPngAndGif(): void
+    {
+        $image = imagecreatetruecolor(50, 40);
+        imagealphablending($image, enable: false);
+        imagesavealpha($image, enable: true);
+        imagefill(image: $image, x: 0, y: 0, color: imagecolorallocatealpha(image: $image, red: 255, green: 0, blue: 0, alpha: 127));
+        $source = sys_get_temp_dir() . '/galette-upload-' . uniqid() . '.png';
+        imagepng($image, $source);
+        //text chunk, right after the header
+        $png = file_get_contents($source);
+        $chunk = "tEXtComment\0SECRET-PLACE!";
+        $chunk = pack('N', strlen($chunk) - 4) . $chunk . pack('N', crc32($chunk));
+        file_put_contents($source, substr($png, 0, 33) . $chunk . substr($png, 33));
+
+        $picture = $this->getStorablePicture();
+        $stored = $this->store($picture, $source);
+        $this->expectLogEntry(\Analog\Analog::ERROR, 'Unable to remove picture database entry for 999999');
+        $this->assertStringNotContainsString('SECRET-PLACE!', file_get_contents($stored));
+        $image = imagecreatefrompng($stored);
+        $this->assertSame([50, 40], [imagesx($image), imagesy($image)]);
+        $this->assertSame(127, imagecolorsforindex($image, imagecolorat($image, 5, 5))['alpha']);
+
+        $image = imagecreatetruecolor(20, 20);
+        $source = sys_get_temp_dir() . '/galette-upload-' . uniqid() . '.gif';
+        imagegif($image, $source);
+        $gif = file_get_contents($source) . 'trailing data';
+        file_put_contents($source, $gif);
+        $this->assertSame($gif, file_get_contents($this->store($picture, $source)));
+    }
+
+    /**
+     * Test a file that cannot be decoded is kept as is
+     */
+    public function testSmallUnreadablePicture(): void
+    {
+        $source = sys_get_temp_dir() . '/galette-upload-' . uniqid() . '.png';
+        $image = imagecreatetruecolor(20, 20);
+        imagepng($image, $source);
+        //header is valid, but there is no image data
+        $contents = substr(file_get_contents($source), 0, 40);
+        file_put_contents($source, $contents);
+
+        $stored = $this->store($this->getStorablePicture(), $source);
+        $this->assertSame($contents, file_get_contents($stored));
+        $this->expectLogEntry(\Analog\Analog::WARNING, 'Unable to rewrite picture');
+        $this->expectLogEntry(\Analog\Analog::ERROR, 'Unable to remove picture database entry for 999999');
+    }
+
+    /**
+     * Test small logo is kept as is
+     */
+    public function testSmallLogo(): void
+    {
+        $logo = new class ($this->tmp_dir) extends \Galette\Core\Logo {
+            /**
+             * Constructor
+             *
+             * @param string $store_path Storage path
+             */
+            public function __construct(string $store_path)
+            {
+                $this->store_path = $store_path;
+                parent::__construct();
+            }
+        };
+        $source = $this->getJpegWithExif(1, 64, 128);
+        $contents = file_get_contents($source);
+        $this->assertTrue($logo->storeFile(new \Slim\Psr7\UploadedFile(
+            fileNameOrStream: $source,
+            name: 'logo.jpg',
+            size: filesize($source),
+            error: UPLOAD_ERR_OK
+        )));
+        $this->assertSame($contents, file_get_contents($this->tmp_dir . 'custom_logo.jpg'));
+        $this->expectLogEntry(\Analog\Analog::INFO, 'has been created');
+        $this->expectLogEntry(\Analog\Analog::ERROR, 'Unable to remove picture database entry for 0');
+        $this->assertTrue($logo->delete());
     }
 
     /**
