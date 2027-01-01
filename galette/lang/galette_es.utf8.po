@@ -42,7 +42,7 @@
 # Francisco Serrador <fserrador@gmail.com>, 2025, 2026.
 # Libre <6n0n1m0s@proton.me>, 2026.
 # Brayan Rincon <brayan262@gmail.com>, 2026.
-# Johan Cwiklinski <trasher@users.noreply.hosted.weblate.org>, 2026.
+# Johan Cwiklinski <trasher@users.noreply.hosted.weblate.org>, 2026, 2027.
 # bracodev <brayan262@gmail.com>, 2026.
 # Arka Khorchidian <arkakhorchidianbrand@gmail.com>, 2026.
 # "Fco. Javier F. Serrador" <fserrador@users.noreply.hosted.weblate.org>, 2027.
@@ -52,8 +52,8 @@ msgstr ""
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-12-31 16:46+0000\n"
 "PO-Revision-Date: 2027-01-01 20:49+0000\n"
-"Last-Translator: \"Fco. Javier F. Serrador\" "
-"<fserrador@users.noreply.hosted.weblate.org>\n"
+"Last-Translator: Johan Cwiklinski <trasher@users.noreply.hosted.weblate.org>"
+"\n"
 "Language-Team: Spanish <https://hosted.weblate.org/projects/galette/galette/"
 "es/>\n"
 "Language: es\n"
@@ -7059,7 +7059,7 @@ msgid "Footer"
 msgstr "Pie de página"
 
 msgid "Body"
-msgstr "Carrocería"
+msgstr "Cuerpo"
 
 msgid "CSS styles"
 msgstr "Estilos CSS"
