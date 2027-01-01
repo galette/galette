@@ -373,7 +373,8 @@ class PdfMembersCards extends Pdf
     private function drawPhotoAndLogo(Adherent $member, float $x0, float $y0, float $xl): void
     {
         $photo = $member->canShowField('photo') ? $member->getPicture() : new Picture();
-        $photofile = $photo->getPath(PictureSize::Thumb);
+        //printed: twice the size it is displayed at in pages
+        $photofile = $photo->getPath(PictureSize::Thumb2x);
 
         // Photo 100x130 (Add a mask to crop 1/1.3)
         $this->hphoto = round($this->he * 0.75);
