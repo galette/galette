@@ -236,7 +236,7 @@ trait Replacements
         $dynamic_patterns = $this->getDynamicPatterns('adh');
         $m_patterns = [
             'adh_title'         => [
-                'title'     => _('Title'),
+                'title'     => _T('Title'),
                 'pattern'   => '/{TITLE_ADH}/',
             ],
             'adh_id'            =>  [
@@ -320,7 +320,7 @@ trait Replacements
                 'pattern'   => '/{EMAIL_ADH}/',
             ],
             'adh_login'         =>  [
-                'title'     => _T('Login'),
+                'title'     => _T('Username'),
                 'pattern'   => '/{LOGIN_ADH}/',
             ],
             'adh_main_group'    =>  [
@@ -360,7 +360,7 @@ trait Replacements
                     'pattern'   => '/{FIRSTNAME_ADH}/',
                 ],
                 '_adh_login'         =>  [
-                    'title'     => _T('Login'),
+                    'title'     => _T('Username'),
                     'pattern'   => '/{LOGIN}/',
                 ],
                 '_adh_email'         =>  [
