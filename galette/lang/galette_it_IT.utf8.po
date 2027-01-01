@@ -32,12 +32,13 @@
 # Demis Palma <demis.palma@gmail.com>, 2026.
 # Johan Cwiklinski <trasher@users.noreply.hosted.weblate.org>, 2026.
 # raviolo <raviolo@users.noreply.hosted.weblate.org>, 2026.
+# Demis Palma <colesterolo@users.noreply.hosted.weblate.org>, 2027.
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-12-31 16:46+0000\n"
-"PO-Revision-Date: 2026-12-31 17:16+0000\n"
-"Last-Translator: raviolo <raviolo@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2027-01-01 18:09+0000\n"
+"Last-Translator: Demis Palma <colesterolo@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Italian <https://hosted.weblate.org/projects/galette/galette/"
 "it/>\n"
 "Language: it_IT\n"
@@ -122,7 +123,7 @@ msgstr "Modifica o rimuovi più membri"
 
 msgid "Send members new password links, reset their two-factor authentication"
 msgstr ""
-"Invia ai membri nuovi link per il cambio password, resetta la loro "
+"Invia ai membri un collegamento per il cambio password e resetta la loro "
 "autenticazione a due fattori"
 
 msgid "Import members"
@@ -948,7 +949,7 @@ msgid "Edit profile"
 msgstr ""
 
 msgid "New member"
-msgstr ""
+msgstr "Nuovo socio"
 
 #, php-format
 msgid "Mass change %1$s members"
@@ -5891,7 +5892,7 @@ msgid "Please chose the parameters of the admin account on Galette"
 msgstr "Prego scegliere i parametri dell'account admin su Galette"
 
 msgid "Retype password:"
-msgstr "Re-inserire la password:"
+msgstr "Reinserire la password:"
 
 #, php-format
 msgid "(at least %1$s characters)"
@@ -6444,7 +6445,7 @@ msgid "Is company?"
 msgstr "È una società?"
 
 msgid "Is member a company?"
-msgstr "È membro di una società?"
+msgstr "Il membro è una società?"
 
 msgid ""
 "Do you manage a non profit organization, or a company? If you do so, check "
@@ -7782,7 +7783,7 @@ msgid "SMTP password:"
 msgstr "password SMTP:"
 
 msgid "Leave empty to keep the current one"
-msgstr ""
+msgstr "Lascia vuoto per mantenere quella attuale"
 
 msgid "Emailing is disabled: pick a sending method to run a test."
 msgstr ""
@@ -8134,7 +8135,7 @@ msgid "Trace"
 msgstr "Traccia"
 
 msgid "Current password:"
-msgstr ""
+msgstr "Password attuale:"
 
 msgid ""
 "Make sure you've done a backup of the database before using any of the "
