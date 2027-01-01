@@ -16,6 +16,7 @@ use RecursiveDirectoryIterator;
 use RecursiveFilterIterator;
 use RecursiveIterator;
 use RecursiveIteratorIterator;
+use Safe\Exceptions\ExecException;
 use Safe\Exceptions\FilesystemException;
 use SplFileInfo;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -24,6 +25,7 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 
+use function Safe\exec;
 use function Safe\file;
 use function Safe\file_put_contents;
 use function Safe\preg_grep;
@@ -37,7 +39,7 @@ use function Safe\realpath;
  */
 #[AsCommand(
     name: 'dev:headers',
-    description: 'Check Galette files headers'
+    description: 'Check headers of Galette files tracked by git'
 )]
 
 final class HeadersCheck extends AbstractCommand
@@ -647,6 +649,7 @@ final class HeadersCheck extends AbstractCommand
         );
 
         $files = [];
+        $tracked_files = $this->getTrackedFiles($directory);
 
         /** @var SplFileInfo $file */
         foreach ($recursive_iterator as $file) {
@@ -654,10 +657,48 @@ final class HeadersCheck extends AbstractCommand
                 continue;
             }
 
+            if ($tracked_files !== null && !isset($tracked_files[$file->getPathname()])) {
+                continue;
+            }
+
             $files[] = $file->getRealPath();
         }
 
         return $files;
+    }
+
+    /**
+     * Get files tracked by git in a directory
+     *
+     * @param string $directory Directory real path
+     *
+     * @return ?array<string, int> Files paths as keys, null if git does not know any
+     */
+    private function getTrackedFiles(string $directory): ?array
+    {
+        $output = [];
+        $result = 0;
+        try {
+            exec(
+                sprintf('git -C %s -c core.quotePath=false ls-files 2>/dev/null', escapeshellarg($directory)),
+                $output,
+                $result
+            );
+        } catch (ExecException) {
+            // no log: git is not available, all files are checked
+            return null;
+        }
+
+        if ($result !== 0 || $output === null || $output === []) {
+            return null;
+        }
+
+        return array_flip(
+            array_map(
+                static fn(string $file): string => $directory . DIRECTORY_SEPARATOR . $file,
+                $output
+            )
+        );
     }
 
     /**

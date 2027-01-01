@@ -16,6 +16,7 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Tester\CommandTester;
 
+use function Safe\exec;
 use function Safe\file_get_contents;
 use function Safe\file_put_contents;
 use function Safe\mkdir;
@@ -311,6 +312,36 @@ class HeadersCheck extends TestCase
                 $this->readFile($filename)
             );
         }
+    }
+
+    /**
+     * Test files unknown to git are ignored in a repository
+     */
+    public function testIgnoresUntrackedFiles(): void
+    {
+        $directory = $this->makeTempDir();
+        $tracked = $directory . '/src/Tracked.php';
+        $untracked = $directory . '/src/Untracked.php';
+        foreach ([$tracked, $untracked] as $filename) {
+            $this->writeFile($filename, "<?php\n\necho 'test';\n");
+        }
+        $git = 'git -C ' . escapeshellarg($directory);
+        exec($git . ' init --quiet 2>&1');
+        exec($git . ' add src/Tracked.php 2>&1');
+
+        $tester = $this->runCommand($directory, ['--fix' => true]);
+
+        $this->assertSame(Command::SUCCESS, $tester->getStatusCode());
+        $this->assertStringContainsString('Fixed 1 file without header.', $tester->getDisplay());
+        $this->assertStringContainsString('SPDX-FileCopyrightText', $this->readFile($tracked));
+        $this->assertSame("<?php\n\necho 'test';\n", $this->readFile($untracked));
+
+        // nothing is tracked in this directory: all its files are checked
+        $plugin = $directory . '/plugin/Plugin.php';
+        $this->writeFile($plugin, "<?php\n\necho 'test';\n");
+        $tester = $this->runCommand($directory . '/plugin');
+        $this->assertSame(Command::FAILURE, $tester->getStatusCode());
+        $this->assertStringContainsString(sprintf('Missing licence header in file "%s".', $plugin), $tester->getDisplay());
     }
 
     /**

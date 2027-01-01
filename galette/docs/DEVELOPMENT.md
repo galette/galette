@@ -312,7 +312,7 @@ galette/vendor/bin/phpcs                   # checks the code style
 galette/vendor/bin/phpstan analyse         # finds errors without running the code
 galette/vendor/bin/twigcs galette/templates/default --severity error
 npm run lint:js                            # checks scripts of ui/js
-bin/console dev:headers                    # checks files headers; --fix adds them
+bin/console dev:headers                    # checks headers of files tracked by git; --fix adds them
 bin/console dev:routes                     # checks names and addresses of routes
 ```
 
