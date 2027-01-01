@@ -653,6 +653,21 @@ class PdfModel extends GaletteTestCase
     }
 
     /**
+     * Test labels of member variables are translated
+     */
+    public function testMemberVariablesLabels(): void
+    {
+        $this->i18n->changeLanguage('fr_FR');
+        $model = $this->container->make(\Galette\Entity\PdfAdhesionFormModel::class);
+        $patterns = $model->getLegend()['member']['patterns'];
+        $this->assertIsArray($patterns);
+
+        $this->assertSame('Titre', $patterns['adh_title']['title']);
+        $this->assertSame('Identifiant', $patterns['adh_login']['title']);
+        $this->assertSame('Identifiant', $patterns['_adh_login']['title']);
+    }
+
+    /**
      * Test model storage in db
      */
     public function testStorage(): void
