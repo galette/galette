@@ -51,7 +51,7 @@ msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-12-31 16:46+0000\n"
-"PO-Revision-Date: 2027-01-01 18:09+0000\n"
+"PO-Revision-Date: 2027-01-01 19:01+0000\n"
 "Last-Translator: \"Fco. Javier F. Serrador\" "
 "<fserrador@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Spanish <https://hosted.weblate.org/projects/galette/galette/"
@@ -106,7 +106,7 @@ msgid "Webhooks"
 msgstr "Webhooks"
 
 msgid "API"
-msgstr ""
+msgstr "API"
 
 msgid "Create members"
 msgstr "Crear miembro"
@@ -253,7 +253,7 @@ msgid "Manage webhooks"
 msgstr "Administra los webhooks"
 
 msgid "Manage API applications, and the tokens of all members"
-msgstr ""
+msgstr "Gestione API de aplicaciones, y los vales de todos los miembros"
 
 msgid "Manage roles and their permissions"
 msgstr "Administrar roles y sus permisos"
@@ -273,11 +273,9 @@ msgstr "Miembro del personal"
 msgid "Administrator"
 msgstr "Administrador"
 
-#, fuzzy
 msgid "API token created"
-msgstr "Vale del token API creado"
+msgstr "Vale del API creado"
 
-#, fuzzy
 msgid "API token revoked"
 msgstr "Vale de API revocado"
 
@@ -406,8 +404,8 @@ msgstr "Todas las sesiones han sido cerradas, excepto la tuya."
 #, php-format
 msgid "%1$d API access has been revoked."
 msgid_plural "%1$d API accesses have been revoked."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Ha sido revocado %1$d acceso al API."
+msgstr[1] "Han sido revocados %1$d accesos al API."
 
 msgid ""
 "Application runs under demo mode. This functionnality is not enabled, sorry."
@@ -463,8 +461,8 @@ msgstr "Estás usando Galette %1$s, y %2$s está disponible."
 #, php-format
 msgid "%1$d plugin has a new release available"
 msgid_plural "%1$d plugins have a new release available"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%1$d complemento tiene disponible una liberación nueva"
+msgstr[1] "%1$d complementos tienen disponible una liberación nueva"
 
 msgid "Log off"
 msgstr "Cerrar la sesión"
@@ -618,28 +616,26 @@ msgid "Expired"
 msgstr "Caducado"
 
 msgid "No API token was selected, please check at least one."
-msgstr ""
+msgstr "Ningún vale de API fue seleccionado, compruebe al menos uno."
 
 #. TRANS: %1$d is the number of API tokens
 #, php-format
 msgid "You are about to revoke %1$d API token."
 msgid_plural "You are about to revoke %1$d API tokens."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Es sobre revocación de %1$d vale de API."
+msgstr[1] "Es sobre revocación de %1$d vales de API."
 
 #. TRANS: %1$s is the name of an API token
 #, php-format
 msgid "Revoke API token %1$s"
-msgstr ""
+msgstr "Revoca vale API %1$s"
 
-#, fuzzy
 msgid ""
 "Nothing has been revoked: some of the selected API tokens no longer exist, "
 "or cannot be revoked by you. Reload the list, and try again."
 msgstr ""
-"No se ha revocado nada: algunos de los tokens API seleccionados ya no "
-"existen o usted no puede revocarlos. Vuelva a cargar la lista e inténtelo de "
-"nuevo."
+"No se ha revocado nada: algunos de los vales de API seleccionados ya no "
+"existen o no puede revocarlos. Recargue el listado e inténtelo otra vez."
 
 msgid "API tokens"
 msgstr "Vales de API"
@@ -724,8 +720,8 @@ msgstr "¡No queda nada que hacer!"
 #, php-format
 msgid "%1$s contribution has been changed successfully!"
 msgid_plural "%1$s contributions have been changed successfully!"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "¡%1$s contribución ha sido modificada correctamente!"
+msgstr[1] "¡%1$s contribuciones han sido modificadas correctamente!"
 
 #. TRANS: %1$s is the contribution id, %2$s the error message
 #, php-format
@@ -1045,7 +1041,7 @@ msgid "New member has been successfully added."
 msgstr "Has añadido un nuevo miembro correctamente."
 
 msgid "You can invite another parent of this child from \"My family\"."
-msgstr "Puede invitar a otro antecesor de esta heredado desde «Mi familia»."
+msgstr "Puede invitar a otro antecesor de este heredado desde «Mi familia»."
 
 msgid "Your account has been created!"
 msgstr "¡Tu cuenta ha sido creada!"
@@ -1069,7 +1065,7 @@ msgstr "Está por remover %1$s miembros."
 #. TRANS: parameter is the member name
 #, php-format
 msgid "You are not allowed to remove %1$s."
-msgstr ""
+msgstr "No se le concede retirar %1$s."
 
 #. TRANS: parameter is the member identifier
 #, php-format
@@ -1077,52 +1073,52 @@ msgid "No member #%1$s."
 msgstr "Sin miembro n.º%1$s."
 
 msgid "New application"
-msgstr ""
+msgstr "Aplicación nueva"
 
 msgid "Applications"
-msgstr ""
+msgstr "Aplicaciones"
 
 msgid "Import applications of the OAuth2 plugin"
-msgstr ""
+msgstr "Importar aplicaciones del complemento OAuth2"
 
 #. TRANS: %1$d is the number of applications
 #, php-format
 msgid "%1$d application has been imported."
 msgid_plural "%1$d applications have been imported."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Ha sido importada %1$d aplicación."
+msgstr[1] "Han sido importadas %1$d aplicaciones."
 
 msgid "Confirm that you can change the settings of the application."
-msgstr ""
+msgstr "Confirme que pueda modificar los ajustes de la aplicación."
 
 msgid "Secret of an application replaced"
-msgstr ""
+msgstr "Secreto de una aplicación remplazada"
 
 msgid "New secret"
-msgstr ""
+msgstr "Secreto nuevo"
 
 #. TRANS: %1$s is the name of an application
 #, php-format
 msgid "Remove application %1$s, and revoke all its accesses"
-msgstr ""
+msgstr "Retire la aplicación %1$s, y revoque todos sus accesos"
 
 msgid "Application removed"
-msgstr ""
+msgstr "Aplicación retirada"
 
 msgid "An error occurred while storing the application."
-msgstr ""
+msgstr "Ocurrió un error mientras almacenaba la aplicación."
 
 msgid "Application added"
-msgstr ""
+msgstr "Aplicación agregada"
 
 msgid "Application changed"
-msgstr ""
+msgstr "Aplicación modificada"
 
 msgid "Application has been stored."
-msgstr ""
+msgstr "La aplicación ha sido almacenada."
 
 msgid "Edit application"
-msgstr ""
+msgstr "Editar aplicación"
 
 msgid "Payment types"
 msgstr "Tipos de pago"
@@ -1401,7 +1397,7 @@ msgid "Deliveries of webhook %1$s"
 msgstr "Entregas de webhook %1$s"
 
 msgid "Webhooks are disabled, nothing has been sent."
-msgstr ""
+msgstr "Los webhooks están deshabilitados, no se ha enviado nada."
 
 msgid "This delivery is being sent already."
 msgstr "Esta entrega se está enviando actualmente."
@@ -1488,8 +1484,8 @@ msgstr ""
 #, php-format
 msgid "%1$d row has been skipped."
 msgid_plural "%1$d rows have been skipped."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%1$d fila ha sido omitida."
+msgstr[1] "%1$d filas han sido omitidas."
 
 msgid "An error occurred importing the file :("
 msgstr "Se ha producido un error al importar el archivo :("
@@ -1507,8 +1503,8 @@ msgstr "El archivo '%1$s' ha sido importado con éxito :)"
 #, php-format
 msgid "... and %1$s more error."
 msgid_plural "... and %1$s more errors."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "… y %1$s error más."
+msgstr[1] "… y %1$s errores más."
 
 #, php-format
 msgid ""
@@ -1556,7 +1552,7 @@ msgid "Managed groups"
 msgstr "Grupos administrados"
 
 msgid "Parents"
-msgstr ""
+msgstr "Antecesores"
 
 msgid "CSV import model"
 msgstr "Importación de modelo CSV"
@@ -1565,7 +1561,7 @@ msgid "galette_import_model.csv"
 msgstr "galette_import_model.csv"
 
 msgid "Import model has been successfully stored :)"
-msgstr "El modelo importado ha sido almacenado con éxito :)"
+msgstr "El modelo importado ha sido almacenado correctamente :)"
 
 msgid "Import model has not been stored :("
 msgstr "El modelo importado no ha sido almacenado :("
@@ -1592,37 +1588,40 @@ msgstr ""
 "Se ha producido un error guardando la etiqueta `%1$s` para el idioma `%2$s`"
 
 msgid "Confirm the email address"
-msgstr ""
+msgstr "Confirma la dirección del correo-e"
 
 msgid "Too many wrong codes. Please ask for a new one."
-msgstr ""
+msgstr "Demasiados códigos incorrectos. Por favor solicite uno nuevo."
 
 msgid "This is not the code we have sent. Please check it."
-msgstr ""
+msgstr "Este no es el código que le hemos enviado. Por favor compruébalo."
 
 msgid "- This E-Mail address is already used by another member!"
-msgstr "- ¡Este correo electrónico ya está siendo usado por otro miembro!"
+msgstr "- ¡Este correo-e ya está siendo usado por otro miembro!"
 
 msgid "The email address has been confirmed."
-msgstr ""
+msgstr "La dirección de correo-e ha sido confirmada."
 
 msgid "This code is no longer valid. Please start again."
-msgstr ""
+msgstr "Este código ya no es válido. Por favor, empieza de nuevo."
 
 msgid "My family"
-msgstr ""
+msgstr "Mi familia"
 
 msgid "Please enter the email address of the member to invite."
 msgstr ""
+"Por favor ingrese la dirección de correo-e del miembro al que desea invitar."
 
 #. TRANS: %1$s is the name of a member
 #, php-format
 msgid ""
 "Too many invitations are waiting for %1$s. Cancel one, or wait for an answer."
 msgstr ""
+"Hay demasiadas invitaciones esperando a %1$s. Cancele uno o espere una "
+"respuesta."
 
 msgid "Invitation to become a parent sent"
-msgstr ""
+msgstr "Se ha enviado la invitación para convertirse en progenitor"
 
 #. TRANS: %1$s is an email address, %2$s the name of a member
 #, php-format
@@ -1630,29 +1629,31 @@ msgid ""
 "If %1$s is the email address of a member, they are now invited to become a "
 "parent of %2$s."
 msgstr ""
+"Si %1$s es la dirección de correo-e de un miembro, ahora está invitado para "
+"convertirse en un antecesor de %2$s."
 
 msgid "Invitation to become a parent accepted"
-msgstr ""
+msgstr "Invitación a convertirse en progenitor aceptado"
 
 #. TRANS: %1$s is the name of a member
 #, php-format
 msgid "You are now a parent of %1$s."
-msgstr ""
+msgstr "Ahora es un progenitor de %1$s."
 
 msgid "The invitation has been refused."
-msgstr ""
+msgstr "La invitación ha sido rechazada."
 
 msgid "The invitation has been cancelled."
-msgstr ""
+msgstr "La invitación ha sido cancelada."
 
 msgid "Invitation to become a parent could not be sent by email"
-msgstr ""
+msgstr "La invitación para ser antecesor no se pudo enviar por correo-e"
 
 msgid "This invitation is no longer valid."
-msgstr ""
+msgstr "Esta invitación ya no es válida."
 
 msgid "Set up Galette"
-msgstr ""
+msgstr "Instalar Galette"
 
 msgid ""
 "An SQL error has occurred while saving preferences. Please try again, and "
@@ -1672,27 +1673,29 @@ msgid "Galette base URL"
 msgstr "Dirección URL base de Galette"
 
 msgid "- Invalid Galette base URL, it must start with http:// or https://."
-msgstr ""
+msgstr "- URL base de Galette inválida, debe iniciar con http:// o https://."
 
 msgid ""
 "The setup assistant is closed. You can run it again from \"Set up Galette\" "
 "in the configuration menu."
 msgstr ""
+"El asistente de configuración está cerrado. Puede ejecutarlo de nuevo desde «"
+"Instalar Galette» dentro del menú de configuración."
 
 msgid "An error occurred closing the setup assistant :("
-msgstr ""
+msgstr "Ha sucedido un error el cerrar el asistente de instalación :("
 
 msgid "Association"
 msgstr "Organización"
 
 msgid "Emails"
-msgstr ""
+msgstr "Correos-e"
 
 msgid "Memberships"
-msgstr ""
+msgstr "Membresías"
 
 msgid "Membership fees"
-msgstr ""
+msgstr "Comisiones de membresía"
 
 msgid "Public pages"
 msgstr "Páginas públicas"
@@ -1701,7 +1704,7 @@ msgid "Appearance"
 msgstr "Apariencia"
 
 msgid "Site map"
-msgstr ""
+msgstr "Mapa del sitio"
 
 msgid "Dashboard"
 msgstr "Panel de control"
@@ -1728,13 +1731,13 @@ msgid "All accounts"
 msgstr "Todas las cuentas"
 
 msgid "Active accounts"
-msgstr "Activar cuentas"
+msgstr "Cuentas activas"
 
 msgid "Inactive accounts"
 msgstr "Cuentas inactivas"
 
 msgid "The theme has been changed."
-msgstr ""
+msgstr "El tema ha sido modificado."
 
 msgid "Preferences has been saved."
 msgstr "Las preferencias han sido guardadas."
@@ -1770,10 +1773,10 @@ msgstr "Un correo ha sido enviado a %1$s"
 
 #, php-format
 msgid "No email sent to %1$s"
-msgstr "Ningún correo enviado a %1$s"
+msgstr "Ningún correo-e enviado a %1$s"
 
 msgid "Invalid email adress!"
-msgstr "Correo electrónico invalido!"
+msgstr "¡Dirección de correo-e invalida!"
 
 msgid "Those emailing settings work."
 msgstr "Estos ajustes de envío funcionan."
@@ -1782,7 +1785,7 @@ msgid "Those emailing settings do not work."
 msgstr "Estos ajustes de envío no funcionan."
 
 msgid "Charts"
-msgstr "Gráficos"
+msgstr "Diagramas"
 
 msgid "Core fields"
 msgstr "Campos principales"
@@ -1828,7 +1831,7 @@ msgid "An error occurred trying to flush logs :("
 msgstr "Se ha producido un error al intentar limpiar los registros :("
 
 msgid "Flush the logs"
-msgstr "Limpiar los registros"
+msgstr "Purga las bitácoras"
 
 msgid "Maps are not enabled."
 msgstr "Las mapas no están habilitados."
@@ -1894,60 +1897,71 @@ msgid "Coordinates have not been stored :("
 msgstr "No se han almacenado las coordenadas :("
 
 msgid "Authorize an application"
-msgstr ""
+msgstr "Autorizar una aplicación"
 
 msgid ""
 "You are not logged in with the account this page was displayed for. Please "
 "answer again."
 msgstr ""
+"No ha iniciado sesión con la cuenta para la cual fue exhibida esta página. "
+"Responda otra vez."
 
 msgid "Application authorized"
-msgstr ""
+msgstr "Aplicación autorizada"
 
 msgid ""
 "Nobody can sign in with Galette until its address is set in the preferences. "
 "It must start with https."
 msgstr ""
+"Nadie puede iniciar sesión con Galette hasta que su dirección está puesta en "
+"las preferencias. Debe iniciar con https."
 
 msgid ""
 "The request of the application is not valid, or the application is not known "
 "here."
 msgstr ""
+"La solicitud de la aplicación no es válida, o la aplicación no es conocida "
+"aquí."
 
 msgid ""
 "The super administrator is not a member and cannot give an access to an "
 "application."
 msgstr ""
+"El super administrador no es un miembro y no puede otorgar un acceso a una "
+"aplicación."
 
 msgid "An access cannot be given to an application on behalf of someone else."
-msgstr ""
+msgstr "Un acceso no puede ser dado a una aplicación en medio de algo más."
 
 msgid ""
 "The REST API is disabled on this instance: no access can be given to an "
 "application for now."
 msgstr ""
+"El API REST está inhabilitado en esta instancia: ningún acceso puede ser "
+"dado a una aplicación por ahora."
 
 msgid "Signing in on other sites is disabled on this instance for now."
 msgstr ""
+"Inicio de sesión en otros sitios está inhabilitado en esta instancia por "
+"ahora."
 
 msgid "Access to an application refused"
-msgstr ""
+msgstr "Acceso a una aplicación rechazado"
 
 msgid "Access refused"
-msgstr ""
+msgstr "Acceso rechazado"
 
 msgid "Unable to generate PDF file."
-msgstr "No se puede generar el archivo PDF."
+msgstr "No es posible generar el archivo PDF."
 
 msgid "Unable to get members list."
-msgstr "No se puede obtener la lista de elementos."
+msgstr "No es posible obtener la lista de miembros."
 
 msgid "Attendance sheet configuration"
-msgstr "Configuración de la lista de asistencia"
+msgstr "Configuración de la hoja de asistencia"
 
 msgid "No member selected to generate attendance sheet"
-msgstr ""
-"Ningún elemento ha sido seleccionado para generar la lista de asistencia"
+msgstr "Ningún elemento ha sido seleccionado para generar la hoja de asistencia"
 
 msgid "Attendance sheet"
 msgstr "Hoja de asistencia"
@@ -1968,49 +1982,55 @@ msgid "Model has not been stored :("
 msgstr "No se ha almacenado el modelo :("
 
 msgid "Invalid link!"
-msgstr "¡El enlace no es válido!"
+msgstr "¡Enlace no válido!"
 
 #, php-format
 msgid "Plugin %1$s has been enabled"
-msgstr "El complemento %1$s ha sido activado"
+msgstr "El complemento %1$s ha sido habilitado"
 
 #, php-format
 msgid "Plugin %1$s has been disabled"
-msgstr "El complemento %1$s ha sido desactivado"
+msgstr "El complemento %1$s ha sido inhabilitado"
 
 #, php-format
 msgid "Plugin %1$s database must be installed before it can be used."
 msgstr ""
+"La base de datos del complemento %1$s debe ser instalado antes que pueda ser "
+"utilizada."
 
 #, php-format
 msgid "Plugin %1$s database must be updated before it can be used."
 msgstr ""
+"La base de datos del complemento %1$s debe ser actualizada antes que pueda "
+"ser utilizada."
 
 #, php-format
 msgid "Plugin database initialization: %1$s"
-msgstr "Inicialización de base de datos de plugin: '%1$s'"
+msgstr "Inicialización de base de datos del complemento: %1$s"
 
 msgid "Plugins database update"
-msgstr ""
+msgstr "Actualizar base de datos del complemento"
 
 msgid "- Non-valid E-Mail address!"
-msgstr "- ¡La dirección de correo no es válida!"
+msgstr "- ¡La dirección de correo-e no es válida!"
 
 msgid "Emails content"
-msgstr "Contenido de los correos electrónicos"
+msgstr "Contenido de correos-e"
 
 #. TRANS: %1$s is the label of an email
 #, php-format
 msgid ""
 "Email '%1$s' is the same as the default one, and will follow its updates."
 msgstr ""
+"El correo-e '%1$s' es el mismo que el predeterminado, y seguirá sus "
+"actualizaciones."
 
 #, php-format
 msgid "Email: '%1$s' has been successfully modified."
-msgstr "Correo: '%1$s' ha sido modificado con éxito."
+msgstr "Correo-e: '%1$s' ha sido modificado correctamente."
 
 msgid "Back to the default text"
-msgstr ""
+msgstr "Vuelva al texto por defecto"
 
 #. TRANS: %1$s is the label of an email, %2$s the name of a language
 #, php-format
