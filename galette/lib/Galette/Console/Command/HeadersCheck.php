@@ -219,6 +219,11 @@ final class HeadersCheck extends AbstractCommand
             //$preserved_tagged_data
         );
 
+        if (rtrim($current_header_lines[0] ?? '') === '/*!') {
+            // minifiers keep these comments, do not turn them into standard ones
+            $updated_header_lines[0] = $current_header_lines[0];
+        }
+
         $sliced_header_lines = array_slice($updated_header_lines, 1, -1);
         $header_outdated = $sliced_header_lines !== array_slice($current_header_lines, 1, -1);
 
@@ -240,7 +245,8 @@ final class HeadersCheck extends AbstractCommand
                 filename: $filename,
                 pre_header_lines: $pre_header_lines,
                 header_lines: $updated_header_lines,
-                post_header_lines: $post_header_lines
+                post_header_lines: $post_header_lines,
+                normalize_spacing: $header_missing
             )
         ) {
             $counts[$header_missing ? 'missing_errors' : 'outdated_errors']++;
@@ -430,13 +436,22 @@ final class HeadersCheck extends AbstractCommand
      * @param array<string> $pre_header_lines  Lines before header
      * @param array<string> $header_lines      Header lines
      * @param array<string> $post_header_lines Lines after header
+     * @param bool          $normalize_spacing Surround header with empty lines; spacing is kept as is otherwise
      */
     private function writeHeader(
         string $filename,
         array $pre_header_lines,
         array $header_lines,
-        array $post_header_lines
+        array $post_header_lines,
+        bool $normalize_spacing
     ): bool {
+        if (!$normalize_spacing) {
+            return $this->writeFile(
+                $filename,
+                implode('', [...$pre_header_lines, ...$header_lines, ...$post_header_lines])
+            );
+        }
+
         $pre_header_lines  = $this->stripEmptyLines($pre_header_lines, strip_top_lines: false, strip_bottom_lines: true);
         $post_header_lines = $this->stripEmptyLines($post_header_lines, strip_top_lines: true, strip_bottom_lines: false);
 
@@ -449,6 +464,17 @@ final class HeadersCheck extends AbstractCommand
             $file_contents .= "\n" . implode('', $post_header_lines);
         }
 
+        return $this->writeFile($filename, $file_contents);
+    }
+
+    /**
+     * Write file contents
+     *
+     * @param string $filename      File name
+     * @param string $file_contents File contents
+     */
+    private function writeFile(string $filename, string $file_contents): bool
+    {
         if (strlen($file_contents) !== file_put_contents($filename, $file_contents)) {
             $this->io->error(sprintf('Unable to update licence header in file "%s".', $filename));
             return false;

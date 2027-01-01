@@ -280,6 +280,40 @@ class HeadersCheck extends TestCase
     }
 
     /**
+     * Test fixing an outdated header only changes its lines
+     */
+    public function testFixOnlyChangesOutdatedHeader(): void
+    {
+        $directory = $this->makeTempDir();
+        $header = "This file is part of Test Project (https://example.org).\n"
+            . "%1\$sSPDX-FileCopyrightText: Copyright © 2020-%2\$s Test Owner\n"
+            . "%1\$sSPDX-License-Identifier: GPL-3.0-or-later\n";
+        $files = [
+            // no empty line after header
+            $directory . '/page.html.twig' => ["{#\n # " . $header . " #}\n{% block content %}{% endblock %}\n", ' # '],
+            // comment kept by minifiers
+            $directory . '/script.js' => ["/*!\n * " . $header . " */\n\nlet a;\n", ' * '],
+            // no empty line before header, several ones after
+            $directory . '/Spaces.php' => ["<?php\n/**\n * " . $header . " */\n\n\necho 'a';\n", ' * '],
+            $directory . '/conf.yaml' => ["#\n# " . $header . "#\nkey: value\n", '# '],
+        ];
+        foreach ($files as $filename => [$contents, $prefix]) {
+            $this->writeFile($filename, str_replace(['%1$s', '%2$s'], [$prefix, '2025'], $contents));
+        }
+
+        $tester = $this->runCommand($directory, ['--fix' => true]);
+        $this->assertSame(Command::SUCCESS, $tester->getStatusCode());
+        $this->assertStringContainsString('Fixed 4 files with outdated header.', $tester->getDisplay());
+
+        foreach ($files as $filename => [$contents, $prefix]) {
+            $this->assertSame(
+                str_replace(['%1$s', '%2$s'], [$prefix, '2026'], $contents),
+                $this->readFile($filename)
+            );
+        }
+    }
+
+    /**
      * Run the headers check command on a temporary directory.
      *
      * @param string                     $directory Directory to inspect
