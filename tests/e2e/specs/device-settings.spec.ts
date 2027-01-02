@@ -12,6 +12,7 @@
  */
 
 import { test, expect } from '@playwright/test';
+import { logIn } from '../fixtures/auth.fixture';
 
 test.describe('Settings of the device', () => {
   test.use({ storageState: { cookies: [], origins: [] } });
@@ -88,5 +89,36 @@ test.describe('Settings of the device', () => {
     await expect(login).toHaveCSS('outline-width', '2px');
     await button.focus();
     await expect(button).toHaveCSS('outline-width', '2px');
+  });
+
+  test('Device - Current page and tab stand out when colors are forced', async ({ page }) => {
+    await logIn(page, 'superadmin');
+    await page.emulateMedia({ forcedColors: 'active' });
+    await page.goto('/preferences');
+
+    // system colors depend on the platform
+    const [highlight, highlightText] = await page.evaluate(() => {
+      const element = document.createElement('div');
+      element.style.cssText = 'forced-color-adjust: none; background: Highlight; color: HighlightText';
+      document.body.append(element);
+      const style = getComputedStyle(element);
+      return [style.backgroundColor, style.color];
+    });
+
+    const tabs = page.locator('.ui.tabbed.menu');
+    const current = [
+      tabs.locator('.item[data-tab="general"]'),
+      page.locator('#sidemenu .content > a.active.item:visible'),
+    ];
+    for (const item of current) {
+      await expect(item).toHaveCSS('background-color', highlight);
+      await expect(item).toHaveCSS('color', highlightText);
+    }
+
+    const other = tabs.locator('.item[data-tab="social"]');
+    await expect(other).not.toHaveCSS('background-color', highlight);
+    await other.click();
+    await expect(other).toHaveCSS('background-color', highlight);
+    await expect(current[0]).not.toHaveCSS('background-color', highlight);
   });
 });
