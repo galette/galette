@@ -58,6 +58,22 @@ info:
     Lists are paginated with `page` (from 1) and `per_page` (from 1 to 100, 20 by default).
     A page past the last one is empty.
 
+    Most of them can be sorted with `sort`, and every answer can be limited to some fields
+    with `fields`: `/members?fields=family_name,given_name&sort=-modification_date`.
+
+    ## Names and values
+
+    Names are in snake_case. Where OpenID Connect has a claim for some data, the API uses
+    its name: `/members` and `/oauth/userinfo` say `given_name`, `family_name`, `locale`
+    and `address` the same way.
+
+    - A reference to another object is `<object>_id` when only its identifier is sent,
+      `<object>` when the object is embedded; lists are plural.
+    - A day is `<name>_date`, as `YYYY-MM-DD`; a point in time is `<verb>_at`, with its
+      time zone (RFC 3339).
+    - Booleans are `true` or `false`, never `null`.
+    - Coded values come with what to display: their original label, and the translated one.
+
     ## Plugins
 
     Plugins may add their own endpoints, served under `/plugins/{plugin}`. `/plugins` lists the
@@ -110,8 +126,10 @@ paths:
       description: |
         The member who owns the token, and the token itself.
 
-        `due_date` and `due_free` are always sent, even when the configuration of the
+        `due_date` and `dues_exempt` are always sent, even when the configuration of the
         instance hides them: members see the state of their dues on their own card.
+      parameters:
+        - $ref: '#/components/parameters/fields'
       responses:
         '200':
           description: Token owner
@@ -126,11 +144,27 @@ paths:
                     $ref: '#/components/schemas/Member'
                   meta:
                     type: object
-                    required: [token]
+                    required: [token, roles, permissions]
                     additionalProperties: false
                     properties:
                       token:
                         $ref: '#/components/schemas/Token'
+                      roles:
+                        description: Roles of the token owner, none for a simple member
+                        type: array
+                        items:
+                          type: string
+                          enum: [admin, staff, groupmanager]
+                      permissions:
+                        description: |
+                          What the token owner is allowed to do in Galette, beyond what they own:
+                          their own card and contributions, and the ones of their children, can always be read.
+                          Permissions of active plugins are listed as well. The token itself only reads.
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Permission'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -146,10 +180,10 @@ paths:
       tags: [account]
       summary: Children of the token owner
       description: |
-        Members attached to the token owner, as their children, sorted by name, surname
+        Members attached to the token owner, as their children, sorted by family name, given name
         and identifier. A member without any child gets an empty list.
 
-        As on the token owner card, `due_date` and `due_free` are always sent, even when
+        As on the token owner card, `due_date` and `dues_exempt` are always sent, even when
         the configuration of the instance hides them: members see the state of the dues
         of their children on their cards.
 
@@ -157,6 +191,7 @@ paths:
       parameters:
         - $ref: '#/components/parameters/page'
         - $ref: '#/components/parameters/per_page'
+        - $ref: '#/components/parameters/fields'
       responses:
         '200':
           description: A page of children
@@ -198,6 +233,15 @@ paths:
       parameters:
         - $ref: '#/components/parameters/page'
         - $ref: '#/components/parameters/per_page'
+        - $ref: '#/components/parameters/fields'
+        - name: sort
+          in: query
+          description: |
+            What the list is sorted on, with a leading `-` for the descending order.
+            `due_date` puts members exempt from fees apart. Without it, the list is sorted by family name.
+          schema:
+            type: string
+            enum: [family_name, '-family_name', nickname, '-nickname', status, '-status', due_date, '-due_date', modification_date, '-modification_date', id, '-id']
         - name: q
           in: query
           description: |
@@ -208,11 +252,11 @@ paths:
         - name: field
           in: query
           description: |
-            Where `q` is searched: `name` is the name, surname and nickname, `email` also
-            finds social networks, `infos` the information fields the token owner sees.
+            Where `q` is searched: `name` is the family name, given name and nickname, `email` also
+            finds social networks, `info` the information fields the token owner sees.
           schema:
             type: string
-            enum: [name, number, company_name, address, email, job, infos, id]
+            enum: [name, number, company_name, address, email, job, info, id]
             default: name
         - name: membership
           in: query
@@ -276,6 +320,40 @@ paths:
         '429':
           $ref: '#/components/responses/TooManyRequests'
 
+  /members/fields:
+    get:
+      operationId: listMembersFields
+      tags: [members]
+      summary: List fields of members
+      description: |
+        Fields the token owner may be sent about a member, as the member card of the web interface
+        orders them, with what is needed to display them. Which ones are listed depends on the
+        fields configuration of Galette and on the token owner.
+
+        `due_date` and `dues_exempt` are always listed: `/me` and `/me/children` always send them.
+      responses:
+        '200':
+          description: Fields
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                additionalProperties: false
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/MemberField'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
   /members/{id}:
     get:
       operationId: getMember
@@ -283,6 +361,7 @@ paths:
       summary: Get a member
       parameters:
         - $ref: '#/components/parameters/id'
+        - $ref: '#/components/parameters/fields'
       responses:
         '200':
           description: Member
@@ -295,6 +374,8 @@ paths:
                 properties:
                   data:
                     $ref: '#/components/schemas/Member'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -316,6 +397,15 @@ paths:
         - $ref: '#/components/parameters/page'
         - $ref: '#/components/parameters/per_page'
         - $ref: '#/components/parameters/member'
+        - $ref: '#/components/parameters/fields'
+        - name: sort
+          in: query
+          description: |
+            What the list is sorted on, with a leading `-` for the descending order.
+            Without it, the latest membership comes first.
+          schema:
+            type: string
+            enum: [record_date, '-record_date', begin_date, '-begin_date', end_date, '-end_date', member, '-member', type, '-type', amount, '-amount', payment_type, '-payment_type', id, '-id']
       responses:
         '200':
           description: A page of contributions
@@ -350,6 +440,7 @@ paths:
       summary: Get a contribution
       parameters:
         - $ref: '#/components/parameters/id'
+        - $ref: '#/components/parameters/fields'
       responses:
         '200':
           description: Contribution
@@ -362,6 +453,8 @@ paths:
                 properties:
                   data:
                     $ref: '#/components/schemas/Contribution'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -383,6 +476,15 @@ paths:
         - $ref: '#/components/parameters/page'
         - $ref: '#/components/parameters/per_page'
         - $ref: '#/components/parameters/member'
+        - $ref: '#/components/parameters/fields'
+        - name: sort
+          in: query
+          description: |
+            What the list is sorted on, with a leading `-` for the descending order.
+            Without it, the latest transaction comes first.
+          schema:
+            type: string
+            enum: [date, '-date', member, '-member', amount, '-amount', payment_type, '-payment_type', id, '-id']
       responses:
         '200':
           description: A page of transactions
@@ -417,6 +519,7 @@ paths:
       summary: Get a transaction
       parameters:
         - $ref: '#/components/parameters/id'
+        - $ref: '#/components/parameters/fields'
       responses:
         '200':
           description: Transaction
@@ -429,6 +532,8 @@ paths:
                 properties:
                   data:
                     $ref: '#/components/schemas/Transaction'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -447,6 +552,7 @@ paths:
       parameters:
         - $ref: '#/components/parameters/page'
         - $ref: '#/components/parameters/per_page'
+        - $ref: '#/components/parameters/fields'
       responses:
         '200':
           description: A page of groups
@@ -481,6 +587,7 @@ paths:
       summary: Get a group
       parameters:
         - $ref: '#/components/parameters/id'
+        - $ref: '#/components/parameters/fields'
       responses:
         '200':
           description: Group
@@ -493,6 +600,8 @@ paths:
                 properties:
                   data:
                     $ref: '#/components/schemas/Group'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -834,6 +943,17 @@ components:
         minimum: 1
         maximum: 100
         default: 20
+    fields:
+      name: fields
+      in: query
+      description: |
+        Names of the fields to send, separated by commas: `family_name,given_name,email`.
+        Other ones are left out, even those marked as required; the identifier is always sent.
+        Only names of the first level are known: `address` is asked as a whole. An unknown name
+        leads to a 400 answer; a field the token owner is not allowed to see is not sent,
+        without any error.
+      schema:
+        type: string
     member:
       name: member
       in: query
@@ -1029,7 +1149,7 @@ components:
 
     Token:
       type: object
-      required: [id, name, scopes, expiration_date]
+      required: [id, name, scopes, expires_at]
       additionalProperties: false
       properties:
         id:
@@ -1042,10 +1162,47 @@ components:
             type: string
             enum: [read, openid, profile, email, phone, address, groups, roles, membership, personal, socials]
           description: What the token gives. Only `read` is about the API, others are for signing in.
-        expiration_date:
+        expires_at:
           type: [string, 'null']
           format: date-time
           description: Last moment the token is valid, null when it never expires.
+
+    Permission:
+      type: object
+      required: [name, scope]
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          example: member:read
+        scope:
+          description: Granted for every member (`all`), or for the ones of some groups only (`groups`)
+          type: string
+          enum: [all, groups]
+
+    MemberField:
+      type: object
+      required: [name, label, translated_label, type, category]
+      additionalProperties: false
+      properties:
+        name:
+          description: Name of the field in a member; a path for the parts of the address
+          type: string
+          example: address.locality
+        label:
+          description: Label in English
+          type: string
+        translated_label:
+          description: Label in the language the token owner has chosen in Galette
+          type: string
+        type:
+          description: |
+            Kind of value: `label` is an identifier with its label, `members` a list of members
+            identifiers, `text` a string of several lines.
+          type: string
+          enum: [string, text, integer, boolean, date, email, phone, label, members]
+        category:
+          $ref: '#/components/schemas/Label'
 
     Label:
       type: object
@@ -1072,13 +1229,38 @@ components:
       properties:
         id:
           type: integer
-        name:
+        family_name:
           type: [string, 'null']
-        surname:
+        given_name:
           type: [string, 'null']
         company_name:
           type: [string, 'null']
         email:
+          type: [string, 'null']
+
+    Address:
+      type: object
+      description: |
+        Postal address, as the OpenID Connect `address` claim. Only parts the token owner
+        is allowed to see are sent.
+      required: [formatted]
+      additionalProperties: false
+      properties:
+        formatted:
+          type: [string, 'null']
+          description: |
+            Address as written on a mailing label, lines separated by a line feed. It is made
+            of the parts that are sent only; null when they are all empty.
+        street_address:
+          type: [string, 'null']
+        locality:
+          type: [string, 'null']
+          description: City
+        region:
+          type: [string, 'null']
+        postal_code:
+          type: [string, 'null']
+        country:
           type: [string, 'null']
 
     Member:
@@ -1102,10 +1284,10 @@ components:
           oneOf:
             - $ref: '#/components/schemas/Label'
             - type: 'null'
-        name:
+        family_name:
           type: [string, 'null']
           description: Last name
-        surname:
+        given_name:
           type: [string, 'null']
           description: First name
         company_name:
@@ -1115,53 +1297,51 @@ components:
         birthdate:
           type: [string, 'null']
           format: date
-        birth_place:
+        birthplace:
           type: [string, 'null']
         gender:
-          type: [integer, 'null']
           description: 0 unspecified, 1 man, 2 woman
+          oneOf:
+            - $ref: '#/components/schemas/Label'
+            - type: 'null'
         job:
           type: [string, 'null']
         address:
+          $ref: '#/components/schemas/Address'
+        phone_number:
           type: [string, 'null']
-        zipcode:
-          type: [string, 'null']
-        town:
-          type: [string, 'null']
-        region:
-          type: [string, 'null']
-        country:
-          type: [string, 'null']
-        phone:
-          type: [string, 'null']
-        gsm:
+        mobile_phone_number:
           type: [string, 'null']
         email:
           type: [string, 'null']
-        gnupgid:
+        gpg_id:
           type: [string, 'null']
-        fingerprint:
+          description: Identifier of the GnuPG key
+        gpg_fingerprint:
           type: [string, 'null']
-        language:
+          description: Fingerprint of the GnuPG key
+        locale:
           type: [string, 'null']
-          example: fr_FR
-        login:
+          description: Language, as a BCP 47 tag
+          example: fr-FR
+        username:
           type: [string, 'null']
-        others_infos:
+          description: What the member signs in with
+        other_info:
           type: [string, 'null']
           description: Other information, shown to the member
-        others_infos_admin:
+        other_info_admin:
           type: [string, 'null']
           description: Other information, for staff members only
         active:
-          type: [boolean, 'null']
+          type: boolean
         admin:
-          type: [boolean, 'null']
-        due_free:
-          type: [boolean, 'null']
+          type: boolean
+        dues_exempt:
+          type: boolean
           description: Exempt from membership fees
-        appears_in_list:
-          type: [boolean, 'null']
+        publicly_listed:
+          type: boolean
           description: Shown on the public members list
         creation_date:
           type: [string, 'null']
@@ -1194,7 +1374,7 @@ components:
 
     Contribution:
       type: object
-      required: [id, kind, type, amount, currency, payment_type, date, begin_date, end_date, transaction_id, member]
+      required: [id, kind, type, amount, currency, payment_type, record_date, begin_date, end_date, transaction_id, member]
       additionalProperties: false
       properties:
         id:
@@ -1214,7 +1394,7 @@ components:
           example: EUR
         payment_type:
           $ref: '#/components/schemas/Label'
-        date:
+        record_date:
           type: [string, 'null']
           format: date
           description: Recording date
@@ -1265,7 +1445,7 @@ components:
 
     Group:
       type: object
-      required: [id, name, parent_id, creation_date]
+      required: [id, name, parent_id, created_at]
       additionalProperties: false
       properties:
         id:
@@ -1274,9 +1454,10 @@ components:
           type: string
         parent_id:
           type: [integer, 'null']
-        creation_date:
+        created_at:
           type: string
-          example: '2026-12-17 10:00:00'
+          format: date-time
+          example: '2026-12-17T10:00:00+01:00'
 
     Plugin:
       type: object

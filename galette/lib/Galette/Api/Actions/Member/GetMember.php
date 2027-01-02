@@ -56,6 +56,11 @@ class GetMember extends AbstractAction
     #[Route(name: 'api.member', pattern: '/members/{id:' . self::ID_PATTERN . '}', methods: ['GET'])]
     public function __invoke(Request $request, Response $response, int $id): Response
     {
+        $fields = $this->getFields($request, $this->normalizer->getFields());
+        if ($fields === false) {
+            return $this->invalidFields($response, $this->normalizer->getFields());
+        }
+
         //looked up first: loading a member that does not exist logs an error,
         //which clients must not be able to fill logs with
         $data = $this->normalizer->normalizeById($id, $this->login->getAccessLevel());
@@ -64,6 +69,6 @@ class GetMember extends AbstractAction
             return $this->problem($response, 404, 'Member not found.');
         }
 
-        return $this->json($response, ['data' => $data]);
+        return $this->json($response, ['data' => $this->only($data, $fields)]);
     }
 }

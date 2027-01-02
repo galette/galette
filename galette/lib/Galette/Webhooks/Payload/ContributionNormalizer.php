@@ -22,6 +22,12 @@ use InvalidArgumentException;
  */
 class ContributionNormalizer implements Normalizer
 {
+    /** Names of the fields, whoever they are sent to */
+    public const array FIELDS = [
+        'id', 'kind', 'type', 'amount', 'currency', 'payment_type', 'record_date', 'begin_date', 'end_date',
+        'transaction_id', 'member', 'info'
+    ];
+
     /**
      * Constructor
      *
@@ -73,7 +79,7 @@ class ContributionNormalizer implements Normalizer
                 'id' => $subject->getPaymentTypeId(),
                 'label' => $subject->getPaymentType(translated: false),
             ],
-            'date' => $subject->getDate('date', translated: false),
+            'record_date' => $subject->getDate('date', translated: false),
             'begin_date' => $subject->getDate('begin_date', translated: false),
             //a donation end date is not stored, but kept on the object
             'end_date' => $subject->isFee() ? $subject->getDate('end_date', translated: false) : null,

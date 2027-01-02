@@ -34,6 +34,17 @@ use Psr\Http\Message\ServerRequestInterface as Request;
  */
 class ListContributions extends AbstractAction
 {
+    private const array SORTS = [
+        'record_date' => ContributionsList::ORDERBY_DATE,
+        'begin_date' => ContributionsList::ORDERBY_BEGIN_DATE,
+        'end_date' => ContributionsList::ORDERBY_END_DATE,
+        'member' => ContributionsList::ORDERBY_MEMBER,
+        'type' => ContributionsList::ORDERBY_TYPE,
+        'amount' => ContributionsList::ORDERBY_AMOUNT,
+        'payment_type' => ContributionsList::ORDERBY_PAYMENT_TYPE,
+        'id' => ContributionsList::ORDERBY_ID
+    ];
+
     /**
      * Constructor
      *
@@ -71,6 +82,10 @@ class ListContributions extends AbstractAction
             return $this->invalidPagination($response);
         }
         [$page, $per_page] = $pagination;
+        $fields = $this->getFields($request, ContributionNormalizer::FIELDS);
+        if ($fields === false) {
+            return $this->invalidFields($response, ContributionNormalizer::FIELDS);
+        }
 
         $member = $this->getMemberFilter($request);
         if ($member === false) {
@@ -79,6 +94,9 @@ class ListContributions extends AbstractAction
 
         $filters = new ContributionsList($this->preferences);
         $this->paginate($filters, $page, $per_page);
+        if (!$this->sort($request, $filters, self::SORTS)) {
+            return $this->invalidSort($response, self::SORTS);
+        }
         $scope = new MembersScope(
             $this->zdb,
             $this->login,
@@ -98,7 +116,10 @@ class ListContributions extends AbstractAction
         $contributions = $this->factory->make(Contributions::class, ['filters' => $filters]);
         $data = [];
         foreach ($contributions->getList(as_contrib: true) as $contribution) {
-            $data[] = $this->normalizer->normalize($contribution, $this->login->getAccessLevel());
+            $data[] = $this->only(
+                $this->normalizer->normalize($contribution, $this->login->getAccessLevel()),
+                $fields
+            );
         }
 
         return $this->listPage(

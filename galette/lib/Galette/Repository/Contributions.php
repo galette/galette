@@ -270,7 +270,7 @@ class Contributions
                 $order[] = 'prenom_adh ' . $this->filters->getDirection();
                 break;
             case ContributionsList::ORDERBY_TYPE:
-                $order[] = ContributionsTypes::PK;
+                $order[] = ContributionsTypes::PK . ' ' . $this->filters->getDirection();
                 break;
             case ContributionsList::ORDERBY_AMOUNT:
                 $order[] = 'montant_cotis ' . $this->filters->getDirection();

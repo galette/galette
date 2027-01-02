@@ -14,6 +14,7 @@ use Galette\Api\Middleware\TokenAuthentication;
 use Galette\Api\Problem;
 use Galette\Core\Pagination;
 use Galette\Entity\ApiToken;
+use Galette\Enums\SQLOrder;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use RuntimeException;
@@ -185,6 +186,106 @@ abstract class AbstractAction
                 ]
             ]
         );
+    }
+
+    /**
+     * Get the fields asked for
+     *
+     * @param Request       $request Request
+     * @param array<string> $known   Names of the fields of the object
+     *
+     * @return array<string>|false|null Null when all fields are wanted, false on an invalid value
+     */
+    protected function getFields(Request $request, array $known): array|false|null
+    {
+        $fields = $request->getQueryParams()['fields'] ?? null;
+        if ($fields === null) {
+            return null;
+        }
+        if (!is_string($fields)) {
+            return false;
+        }
+        $names = array_map(trim(...), explode(',', $fields));
+        if (array_diff($names, $known) !== []) {
+            return false;
+        }
+        //one has to know which object it is
+        return array_values(array_unique(['id', ...$names]));
+    }
+
+    /**
+     * Refuse the fields asked for
+     *
+     * @param Response      $response Response
+     * @param array<string> $known    Names of the fields of the object
+     */
+    protected function invalidFields(Response $response, array $known): Response
+    {
+        return $this->problem(
+            $response,
+            400,
+            sprintf('fields must be a comma separated list of: %s.', implode(', ', $known))
+        );
+    }
+
+    /**
+     * Keep the fields asked for
+     *
+     * Fields the token owner is not allowed to see are not in data: asking for them changes nothing.
+     *
+     * @param array<string, mixed> $data   Normalized object
+     * @param ?array<string>       $fields Fields asked for, null for all of them
+     *
+     * @return array<string, mixed>
+     */
+    protected function only(array $data, ?array $fields): array
+    {
+        return $fields === null ? $data : array_intersect_key($data, array_flip($fields));
+    }
+
+    /**
+     * Sort a list as asked for
+     *
+     * @param Request                   $request Request
+     * @param Pagination                $filters List filters
+     * @param array<string, int|string> $sorts   What the list can be sorted on, with the value filters know
+     *
+     * @return bool False on an invalid value
+     */
+    protected function sort(Request $request, Pagination $filters, array $sorts): bool
+    {
+        $sort = $request->getQueryParams()['sort'] ?? null;
+        if ($sort === null) {
+            return true;
+        }
+        if (!is_string($sort)) {
+            return false;
+        }
+        $descending = str_starts_with($sort, '-');
+        $name = $descending ? substr($sort, 1) : $sort;
+        if (!isset($sorts[$name])) {
+            return false;
+        }
+        $filters->orderby = $sorts[$name];
+        //set last: changing the order resets the direction, and asking again for the current one inverts it
+        $filters->setDirection($descending ? SQLOrder::DESC : SQLOrder::ASC);
+        return true;
+    }
+
+    /**
+     * Refuse the sort asked for
+     *
+     * @param Response                  $response Response
+     * @param array<string, int|string> $sorts    What the list can be sorted on
+     */
+    protected function invalidSort(Response $response, array $sorts): Response
+    {
+        $values = [];
+        foreach (array_keys($sorts) as $name) {
+            //descending order
+            array_push($values, $name, '-' . $name);
+        }
+        return $this->problem($response, 400, sprintf('sort must be one of: %s.', implode(', ', $values)));
     }
 
     /**

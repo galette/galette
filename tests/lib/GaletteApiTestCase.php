@@ -19,6 +19,7 @@ use Galette\Entity\ApiToken;
 use Psr\Http\Message\ResponseInterface;
 
 use function Safe\json_decode;
+use function Safe\preg_match;
 use function Safe\preg_replace;
 
 /**
@@ -138,7 +139,12 @@ abstract class GaletteApiTestCase extends GaletteTestCase
             $request = $request->withHeader($name, $value);
         }
         $response = $this->api->handle($request);
-        $this->assertDocumented($method, $path, $response);
+        $this->assertDocumented(
+            method: $method,
+            path: $path,
+            response: $response,
+            partial: isset($query['fields'])
+        );
         return $response;
     }
 
@@ -150,9 +156,14 @@ abstract class GaletteApiTestCase extends GaletteTestCase
      * @param string            $method   HTTP method
      * @param string            $path     Path, after /api/v1
      * @param ResponseInterface $response Response
+     * @param bool              $partial  Only some fields have been asked for: required ones may miss
      */
-    protected function assertDocumented(string $method, string $path, ResponseInterface $response): void
-    {
+    protected function assertDocumented(
+        string $method,
+        string $path,
+        ResponseInterface $response,
+        bool $partial = false
+    ): void {
         $operation = OpenApiSpecification::findOperation($method, $path);
         if ($operation === null) {
             //requests to unknown routes; known ones are all documented, see Api\Specification tests
@@ -169,9 +180,16 @@ abstract class GaletteApiTestCase extends GaletteTestCase
 
         //objects are kept as such: an empty one is not an empty list
         $body = json_decode((string)$response->getBody());
+        $errors = OpenApiSpecification::validate($body, $schema);
+        if ($partial) {
+            $errors = array_values(array_filter(
+                $errors,
+                static fn(string $error): bool => preg_match('/^\$\.data(\[\d+\])?\.\w+ is missing$/', $error) !== 1
+            ));
+        }
         $this->assertSame(
             [],
-            OpenApiSpecification::validate($body, $schema),
+            $errors,
             sprintf('%d answer of %s %s does not match its description', $status, $method, $path)
         );
     }

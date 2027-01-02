@@ -210,6 +210,8 @@ class ListMembers extends GaletteApiTestCase
             ['membership' => ''],
             ['email' => 'yes'],
             ['field' => 'password'],
+            //former name
+            ['field' => 'infos'],
             ['group' => 'abc'],
             ['group' => '0'],
             ['group' => '99999999999'],
@@ -249,7 +251,7 @@ class ListMembers extends GaletteApiTestCase
                 $problem['detail']
             );
         }
-        $this->assertSame(['field', 'membership', 'account', 'email'], $checked);
+        $this->assertSame(['sort', 'field', 'membership', 'account', 'email'], $checked);
     }
 
     /**

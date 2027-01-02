@@ -53,6 +53,11 @@ class GetTransaction extends AbstractAction
     #[Route(name: 'api.transaction', pattern: '/transactions/{id:' . self::ID_PATTERN . '}', methods: ['GET'])]
     public function __invoke(Request $request, Response $response, int $id): Response
     {
+        $fields = $this->getFields($request, TransactionNormalizer::FIELDS);
+        if ($fields === false) {
+            return $this->invalidFields($response, TransactionNormalizer::FIELDS);
+        }
+
         $transaction = $this->factory->make(Transaction::class);
         //quiet: clients must not be able to fill logs with errors
         if (!$transaction->load($id, quiet: true) || !$transaction->canShow($this->login)) {
@@ -61,7 +66,7 @@ class GetTransaction extends AbstractAction
 
         return $this->json(
             $response,
-            ['data' => $this->normalizer->normalize($transaction, $this->login->getAccessLevel())]
+            ['data' => $this->only($this->normalizer->normalize($transaction, $this->login->getAccessLevel()), $fields)]
         );
     }
 }

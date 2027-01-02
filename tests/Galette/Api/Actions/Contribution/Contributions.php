@@ -70,6 +70,9 @@ class Contributions extends GaletteApiTestCase
         $this->assertSame(['total' => 1, 'page' => 1, 'per_page' => 20], $body['meta']);
         $this->assertSame((int)$one->id, $body['data'][0]['member']['id']);
         $this->assertSame(92.0, (float)$body['data'][0]['amount']);
+        //days are named after what they are, and sent as such
+        $this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}$/', $body['data'][0]['record_date']);
+        $this->assertArrayNotHasKey('date', $body['data'][0]);
         $this->assertArrayNotHasKey('info', $body['data'][0]);
 
         $body = $this->decode($this->apiRequest('/contributions', $token, query: ['member' => (string)$one->id]));

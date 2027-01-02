@@ -34,6 +34,14 @@ use Psr\Http\Message\ServerRequestInterface as Request;
  */
 class ListTransactions extends AbstractAction
 {
+    private const array SORTS = [
+        'date' => TransactionsList::ORDERBY_DATE,
+        'member' => TransactionsList::ORDERBY_MEMBER,
+        'amount' => TransactionsList::ORDERBY_AMOUNT,
+        'payment_type' => TransactionsList::ORDERBY_PAYMENT_TYPE,
+        'id' => TransactionsList::ORDERBY_ID
+    ];
+
     /**
      * Constructor
      *
@@ -71,6 +79,10 @@ class ListTransactions extends AbstractAction
             return $this->invalidPagination($response);
         }
         [$page, $per_page] = $pagination;
+        $fields = $this->getFields($request, TransactionNormalizer::FIELDS);
+        if ($fields === false) {
+            return $this->invalidFields($response, TransactionNormalizer::FIELDS);
+        }
 
         $member = $this->getMemberFilter($request);
         if ($member === false) {
@@ -79,6 +91,9 @@ class ListTransactions extends AbstractAction
 
         $filters = new TransactionsList($this->preferences);
         $this->paginate($filters, $page, $per_page);
+        if (!$this->sort($request, $filters, self::SORTS)) {
+            return $this->invalidSort($response, self::SORTS);
+        }
         $scope = new MembersScope(
             $this->zdb,
             $this->login,
@@ -98,7 +113,10 @@ class ListTransactions extends AbstractAction
         $transactions = $this->factory->make(Transactions::class, ['filters' => $filters]);
         $data = [];
         foreach ($transactions->getList(as_trans: true) as $transaction) {
-            $data[] = $this->normalizer->normalize($transaction, $this->login->getAccessLevel());
+            $data[] = $this->only(
+                $this->normalizer->normalize($transaction, $this->login->getAccessLevel()),
+                $fields
+            );
         }
 
         return $this->listPage(

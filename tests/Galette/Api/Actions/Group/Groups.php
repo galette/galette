@@ -81,6 +81,12 @@ class Groups extends GaletteApiTestCase
             ['id' => $child->getId(), 'name' => 'Treasury', 'parent_id' => $parent->getId()],
             array_intersect_key($body['data'], ['id' => 1, 'name' => 1, 'parent_id' => 1])
         );
+        //a point in time comes with its time zone
+        $this->assertMatchesRegularExpression(
+            '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/',
+            $body['data']['created_at']
+        );
+        $this->assertArrayNotHasKey('creation_date', $body['data']);
         $this->assertProblem($this->apiRequest('/groups/999999', $token), 404);
         $this->assertProblem($this->apiRequest('/groups/99999999999', $token), 404);
     }

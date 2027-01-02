@@ -23,6 +23,9 @@ use LogicException;
  */
 class TransactionNormalizer implements Normalizer
 {
+    /** Names of the fields, whoever they are sent to */
+    public const array FIELDS = ['id', 'date', 'amount', 'currency', 'payment_type', 'member', 'description'];
+
     /**
      * Constructor
      *

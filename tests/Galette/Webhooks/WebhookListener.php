@@ -108,7 +108,7 @@ class WebhookListener extends GaletteTestCase
         $admin_payload = json_decode($second['payload'], associative: true);
         $this->assertSame('member.created', $staff_payload['type']);
         $this->assertSame($member->id, $staff_payload['data']['id']);
-        $this->assertArrayHasKey('others_infos_admin', $staff_payload['data']);
+        $this->assertArrayHasKey('other_info_admin', $staff_payload['data']);
         //administrator flag is for administrators only
         $this->assertArrayNotHasKey('admin', $staff_payload['data']);
         $this->assertArrayHasKey('admin', $admin_payload['data']);

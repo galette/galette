@@ -59,13 +59,17 @@ class ListGroups extends AbstractAction
             return $this->invalidPagination($response);
         }
         [$page, $per_page] = $pagination;
+        $fields = $this->getFields($request, GroupNormalizer::FIELDS);
+        if ($fields === false) {
+            return $this->invalidFields($response, GroupNormalizer::FIELDS);
+        }
 
         //full names are built from parents: the list is sorted once read, it
         //cannot be split by the database
         $groups = $this->factory->make(Groups::class)->getList();
         $data = [];
         foreach (array_chunk($groups, $per_page)[$page - 1] ?? [] as $group) {
-            $data[] = $this->normalizer->normalize($group, $this->login->getAccessLevel());
+            $data[] = $this->only($this->normalizer->normalize($group, $this->login->getAccessLevel()), $fields);
         }
 
         return $this->json(

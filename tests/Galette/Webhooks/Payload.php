@@ -61,16 +61,23 @@ class Payload extends GaletteTestCase
 
         $data = $builder->build(WebhookEvent::MemberCreated, $member, Authentication::ACCESS_STAFF)->data;
         $this->assertSame($member->id, $data['id']);
-        $this->assertSame('Durand', $data['name']);
-        $this->assertSame('René', $data['surname']);
-        $this->assertSame('Martel', $data['town']);
+        $this->assertSame('Durand', $data['family_name']);
+        $this->assertSame('René', $data['given_name']);
+        $this->assertSame('Martel', $data['address']['locality']);
+        $this->assertSame(
+            "66, boulevard De Oliveira\n39 069 Martel\nCaribbean\nAntarctique",
+            $data['address']['formatted']
+        );
+        $this->assertSame('en-US', $data['locale']);
+        $this->assertSame(['id' => Adherent::NC, 'label' => 'Unspecified'], $data['gender']);
         $this->assertSame('2020-06-10', $data['creation_date']);
         $this->assertTrue($data['active']);
+        $this->assertFalse($data['dues_exempt']);
         //administrator flag is for administrators only
         $this->assertArrayNotHasKey('admin', $data);
         $this->assertSame(['id' => 9, 'label' => 'Non-member'], $data['status']);
         $this->assertNull($data['title']);
-        $this->assertArrayHasKey('others_infos_admin', $data);
+        $this->assertArrayHasKey('other_info_admin', $data);
         $this->assertArrayNotHasKey('password', $data);
         $this->assertArrayNotHasKey('mdp_adh', $data);
         //parents are always sent, the one attached first comes first
@@ -97,8 +104,8 @@ class Payload extends GaletteTestCase
         //group managers do not see staff only fields
         $data = $builder->build(WebhookEvent::MemberUpdated, $member, Authentication::ACCESS_MANAGER)->data;
         $this->assertSame($member->id, $data['id']);
-        $this->assertSame('Durand', $data['name']);
-        $this->assertArrayNotHasKey('others_infos_admin', $data);
+        $this->assertSame('Durand', $data['family_name']);
+        $this->assertArrayNotHasKey('other_info_admin', $data);
         $this->assertArrayNotHasKey('status', $data);
         $this->assertArrayNotHasKey('password', $data);
     }
@@ -120,7 +127,7 @@ class Payload extends GaletteTestCase
         );
         $data = $this->getBuilder()->build(WebhookEvent::MemberDeleted, $row, Authentication::ACCESS_STAFF)->data;
         $this->assertSame(
-            ['id' => 42, 'name' => 'Durand', 'surname' => 'René', 'email' => 'rene@example.com'],
+            ['id' => 42, 'family_name' => 'Durand', 'given_name' => 'René', 'email' => 'rene@example.com'],
             $data
         );
     }
@@ -150,8 +157,8 @@ class Payload extends GaletteTestCase
         $this->assertSame(
             [
                 'id' => $this->adh->id,
-                'name' => 'Durand',
-                'surname' => 'René',
+                'family_name' => 'Durand',
+                'given_name' => 'René',
                 'company_name' => null,
                 'email' => 'meunier.josephine' . $this->seed . '@ledoux.com',
             ],
@@ -274,7 +281,7 @@ class Payload extends GaletteTestCase
         $this->assertSame($group->getId(), $data['id']);
         $this->assertSame('Payload child', $data['name']);
         $this->assertSame($parent->getId(), $data['parent_id']);
-        $this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}/', $data['creation_date']);
+        $this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/', $data['created_at']);
     }
 
     /**
