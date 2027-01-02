@@ -504,8 +504,10 @@ bin/console dev:seed-fixtures --clean transactions
 
 Two datasets are available. `tests`, the default one, is what the tests look
 for. `--dataset=demo` creates a plausible association instead, for
-demonstrations, screenshots and videos: no test relies on it. Only one of them
-is in the database at a time, seeding everything from one removes the other.
+demonstrations, screenshots and videos: no test relies on it. It also describes
+the association in the preferences, where they still have their default value.
+Only one of them is in the database at a time, seeding everything from one
+removes the other.
 
 Seeding a set removes it first, with the sets depending on it: `members` plays
 everything again, a plugin id only that plugin. A required set missing from the

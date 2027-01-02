@@ -18,6 +18,8 @@ use Galette\DynamicFields\DynamicField;
 use Galette\Entity\Adherent;
 use Galette\Entity\Contribution;
 use Galette\Entity\Group;
+use Galette\Entity\Social;
+use Galette\Entity\Title;
 use Galette\Entity\Transaction;
 use Galette\Fixtures\DemoDataset;
 use Galette\Fixtures\Dataset;
@@ -489,6 +491,7 @@ class SeedFixtures extends GaletteTestCase
         $display = $tester->getDisplay();
         foreach (
             [
+                'association',
                 'members',
                 'photos',
                 'dynamic-fields',
@@ -640,6 +643,73 @@ class SeedFixtures extends GaletteTestCase
         $select = $this->zdb->select(Group::TABLE);
         $select->where->in('group_name', array_column($dataset->getGroupDefinitions(), 'name'));
         $this->assertCount(0, $this->zdb->execute($select));
+    }
+
+    /**
+     * Get stored label of a title
+     *
+     * @param int $id Title identifier
+     */
+    private function getTitleLabel(int $id): string
+    {
+        $select = $this->zdb->select(Title::TABLE);
+        $select->where([Title::PK => $id]);
+        return (string)$this->zdb->executeRow($select)->short_label;
+    }
+
+    /**
+     * Get stored value of a preference
+     *
+     * @param string $name Preference name
+     */
+    private function getStoredPreference(string $name): string
+    {
+        $select = $this->zdb->select(\Galette\Core\Preferences::TABLE);
+        $select->where(['nom_pref' => $name]);
+        return (string)$this->zdb->executeRow($select)->val_pref;
+    }
+
+    /**
+     * Test the demonstration association is described, without changing what the user has set
+     */
+    public function testDemoAssociation(): void
+    {
+        $initial = [];
+        $names = array_keys((new DemoDataset())->getPreferences());
+        foreach ($names as $name) {
+            $initial[$name] = $this->getStoredPreference($name);
+        }
+        $title = $this->getTitleLabel(Title::MR);
+
+        $this->logSuperAdmin();
+        $this->assertTrue($this->preferences->setValue('pref_slogan', 'Mine', $this->login));
+
+        $tester = $this->runSeed(['--dataset' => 'demo']);
+        $this->assertStringNotContainsString('[ERROR]', $tester->getDisplay());
+        $this->assertSame('Les Cigales du Dimanche', $this->getStoredPreference('pref_nom'));
+        $this->assertSame('Avignon', $this->getStoredPreference('pref_ville'));
+        $this->assertSame('Mine', $this->getStoredPreference('pref_slogan'));
+        $this->assertCount(3, Social::getListForMember($this->zdb));
+        if ($title === 'Mr.') {
+            $this->assertSame('M.', $this->getTitleLabel(Title::MR));
+        }
+
+        //changed by the user since, not a fixture anymore
+        $this->assertTrue($this->preferences->setValue('pref_ville', 'Orange', $this->login));
+
+        $this->runSeed(['--clean' => true]);
+        $this->assertSame('Mine', $this->getStoredPreference('pref_slogan'));
+        $this->assertSame('Orange', $this->getStoredPreference('pref_ville'));
+        $this->assertSame([], Social::getListForMember($this->zdb));
+        $this->assertSame($title, $this->getTitleLabel(Title::MR));
+
+        $this->assertTrue($this->preferences->setValues(
+            ['pref_slogan' => $initial['pref_slogan'], 'pref_ville' => $initial['pref_ville']],
+            $this->login
+        ));
+        foreach ($names as $name) {
+            $this->assertSame($initial[$name], $this->getStoredPreference($name), $name);
+        }
     }
 
     /**

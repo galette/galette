@@ -29,6 +29,7 @@ use Galette\Entity\Adherent;
 use Galette\Entity\Contribution;
 use Galette\Entity\DynamicFieldsHandle;
 use Galette\Entity\Group;
+use Galette\Entity\Social;
 use Galette\Entity\Title;
 use Galette\Entity\Transaction;
 use Galette\Fixtures\DemoDataset;
@@ -302,6 +303,15 @@ class SeedFixtures extends AbstractCommand
     private function getFixtureDefinitions(): array
     {
         $definitions = [
+            'association' => [
+                'description' => 'Contact details and social networks of the association, labels of titles',
+                'requires' => [],
+                'seed' => function (SymfonyStyle $io): void {
+                    $io->section('Describing the association');
+                    $this->describeAssociation($io);
+                },
+                'clean' => $this->cleanAssociation(...),
+            ],
             'members' => [
                 'description' => 'Titles, members and their children',
                 'requires' => [],
@@ -810,8 +820,79 @@ class SeedFixtures extends AbstractCommand
             history: $this->history,
             plugins: $this->plugins,
             members: $members,
-            groups: $this->getFixtureGroupIds()
+            groups: $this->getFixtureGroupIds(),
+            dataset: (string)array_search($this->dataset::class, self::DATASETS, strict: true)
         );
+    }
+
+    /**
+     * Describe the association: preferences, social networks and labels of titles
+     *
+     * Only what still has its default value changes, the settings of a real
+     * association are left alone.
+     */
+    private function describeAssociation(SymfonyStyle $io): void
+    {
+        $defaults = $this->preferences->getDefaults();
+        $values = array_filter(
+            $this->dataset->getPreferences(),
+            fn(string $name): bool => (string)$this->preferences->$name === (string)$defaults[$name],
+            ARRAY_FILTER_USE_KEY
+        );
+        if (!$this->preferences->setValues($values, $this->login)) {
+            $io->error('Failed to store preferences: ' . implode(', ', $this->preferences->getErrors()));
+        }
+
+        $socials = Social::getListForMember($this->zdb) === [] ? $this->dataset->getSocials() : [];
+        foreach ($socials as $type => $url) {
+            (new Social($this->zdb))->setType($type)->setUrl($url)->setLinkedMember()->store();
+        }
+
+        foreach ($this->dataset->getTitleLabels() as $id => $label) {
+            $this->renameTitle(id: $id, from: $label['from'], to: $label['to']);
+        }
+
+        $io->text(sprintf('  Set %d preferences and %d social networks.', count($values), count($socials)));
+    }
+
+    /**
+     * Give back their default values to what describes the association, unless changed since
+     */
+    private function cleanAssociation(): void
+    {
+        $defaults = $this->preferences->getDefaults();
+        $values = [];
+        foreach ($this->dataset->getPreferences() as $name => $value) {
+            if ((string)$this->preferences->$name === $value) {
+                $values[$name] = $defaults[$name];
+            }
+        }
+        $this->preferences->setValues($values, $this->login);
+
+        $socials = $this->dataset->getSocials();
+        foreach (Social::getListForMember($this->zdb) as $social) {
+            if (($socials[$social->type] ?? null) === $social->url) {
+                $social->remove();
+            }
+        }
+
+        foreach ($this->dataset->getTitleLabels() as $id => $label) {
+            $this->renameTitle(id: $id, from: $label['to'], to: $label['from']);
+        }
+    }
+
+    /**
+     * Change the label of a title, if it is the expected one
+     *
+     * @param int    $id   Title identifier
+     * @param string $from Expected label
+     * @param string $to   New label
+     */
+    private function renameTitle(int $id, string $from, string $to): void
+    {
+        $update = $this->zdb->update(Title::TABLE);
+        $update->set(['short_label' => $to])->where([Title::PK => $id, 'short_label' => $from]);
+        $this->zdb->execute($update);
     }
 
     /**
