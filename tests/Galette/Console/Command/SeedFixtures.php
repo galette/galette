@@ -19,8 +19,12 @@ use Galette\Entity\Adherent;
 use Galette\Entity\Contribution;
 use Galette\Entity\Group;
 use Galette\Entity\Transaction;
+use Galette\Fixtures\DemoDataset;
+use Galette\Fixtures\Dataset;
+use Galette\Fixtures\TestsDataset;
 use Galette\Maps\Coordinates;
 use Galette\Tests\GaletteTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Safe\DateTime;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -593,5 +597,110 @@ class SeedFixtures extends GaletteTestCase
         //not required, not seeded
         $this->assertSame(0, $this->countForMembers(Transaction::TABLE));
         $this->assertSame(0, $this->countForMembers(MailingHistory::TABLE, 'mailing_sender'));
+    }
+
+    /**
+     * Count members of a dataset
+     *
+     * @param string $fingerprint Fingerprint of the dataset
+     */
+    private function countDatasetMembers(string $fingerprint): int
+    {
+        $select = $this->zdb->select(Adherent::TABLE);
+        $select->where(['fingerprint' => $fingerprint]);
+        return $this->zdb->execute($select)->count();
+    }
+
+    /**
+     * Test that a dataset replaces the other one, and that cleaning removes any of them
+     */
+    public function testDatasetsReplaceEachOther(): void
+    {
+        $this->runSeed();
+        $this->assertGreaterThan(0, $this->countDatasetMembers(TestsDataset::FINGERPRINT));
+
+        $tester = $this->runSeed(['--dataset' => 'demo']);
+        $this->assertSame(Command::SUCCESS, $tester->getStatusCode());
+        $this->assertStringNotContainsString('[ERROR]', $tester->getDisplay());
+        $this->assertSame(0, $this->countDatasetMembers(TestsDataset::FINGERPRINT));
+
+        $dataset = new DemoDataset();
+        $this->assertSame(
+            count($dataset->getParentMemberData()) + count($dataset->getChildMemberData()),
+            $this->countDatasetMembers(DemoDataset::FINGERPRINT)
+        );
+
+        //seeding a part of a dataset over another one would mix them
+        $tester = $this->runSeed(['fixtures' => ['groups']]);
+        $this->assertSame(Command::INVALID, $tester->getStatusCode());
+        $this->assertStringContainsString('--dataset=demo', $tester->getDisplay());
+
+        $this->runSeed(['--clean' => true]);
+        $this->assertSame(0, $this->countDatasetMembers(DemoDataset::FINGERPRINT));
+        $select = $this->zdb->select(Group::TABLE);
+        $select->where->in('group_name', array_column($dataset->getGroupDefinitions(), 'name'));
+        $this->assertCount(0, $this->zdb->execute($select));
+    }
+
+    /**
+     * Test an unknown dataset
+     */
+    public function testUnknownDataset(): void
+    {
+        $tester = $this->runSeed(['--dataset' => 'nope']);
+        $this->assertSame(Command::INVALID, $tester->getStatusCode());
+        $this->assertStringContainsString('Unknown dataset: nope', $tester->getDisplay());
+    }
+
+    /**
+     * Datasets
+     *
+     * @return array<string, array{Dataset}>
+     */
+    public static function datasetsProvider(): array
+    {
+        return [
+            'tests' => [new TestsDataset()],
+            'demo' => [new DemoDataset()],
+        ];
+    }
+
+    /**
+     * Test that data only refer to what the dataset contains: the command skips unknown names silently
+     *
+     * @param Dataset $dataset Dataset
+     */
+    #[DataProvider('datasetsProvider')]
+    public function testDatasetReferences(Dataset $dataset): void
+    {
+        $parents = array_column($dataset->getParentMemberData(), 'login_adh');
+        $logins = [...$parents, ...array_column($dataset->getChildMemberData(), 'login_adh')];
+        $this->assertSame(array_unique($logins), $logins);
+        $transactions = array_column($dataset->getTransactionData(), 'trans_desc');
+        $groups = array_column($dataset->getGroupDefinitions(), 'name');
+
+        $used = array_keys($dataset->getMemberDynamicValues());
+        foreach ($dataset->getGroupDefinitions() as $group) {
+            $used = [...$used, ...$group['managers'], ...$group['members']];
+            if (isset($group['parent'])) {
+                $this->assertContains($group['parent'], $groups);
+            }
+        }
+        foreach ($dataset->getRoleDefinitions() as $role) {
+            $used = [...$used, ...array_keys($role['members'])];
+            $this->assertSame([], array_diff(array_filter($role['members']), $groups));
+        }
+        foreach ([...$dataset->getTransactionData(), ...$dataset->getContributionData()] as $row) {
+            $used[] = $row['member_login'];
+        }
+        foreach ($dataset->getMailingData() as $mailing) {
+            $used = [...$used, $mailing['sender_login'], ...$mailing['recipients']];
+        }
+        $this->assertSame([], array_values(array_diff($used, $logins)));
+
+        foreach ($dataset->getChildMemberData() as $child) {
+            $this->assertSame([], array_diff((array)$child['parent_login'], $parents));
+        }
+        $this->assertSame([], array_diff(array_column($dataset->getContributionData(), 'trans_desc'), $transactions));
     }
 }

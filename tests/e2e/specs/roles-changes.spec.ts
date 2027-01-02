@@ -17,7 +17,7 @@ import { test, expect } from '../fixtures/auth.fixture';
 import { AclHelper, SYSTEM_ROLES } from '../helpers/acl';
 import { DropdownHelper } from '../helpers/dropdown';
 
-/** Fixture roles, see SeedFixtures::getRoleDefinitions() */
+/** Fixture roles, see Galette\Fixtures\TestsDataset::getRoleDefinitions() */
 const TREASURY = 'Trésorerie';
 const GROUP_SECRETARIAT = 'Secrétariat de groupe';
 const LOST_SOULS = 'Les Âmes Errantes';

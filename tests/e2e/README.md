@@ -502,6 +502,11 @@ bin/console dev:seed-fixtures plugin-events mailings
 bin/console dev:seed-fixtures --clean transactions
 ```
 
+Two datasets are available. `tests`, the default one, is what the tests look
+for. `--dataset=demo` creates a plausible association instead, for
+demonstrations, screenshots and videos: no test relies on it. Only one of them
+is in the database at a time, seeding everything from one removes the other.
+
 Seeding a set removes it first, with the sets depending on it: `members` plays
 everything again, a plugin id only that plugin. A required set missing from the
 database is seeded as well, so `groups` on an empty database also creates
