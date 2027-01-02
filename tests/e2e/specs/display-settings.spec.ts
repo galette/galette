@@ -95,6 +95,38 @@ test.describe('Display settings', () => {
     await expect(page.locator('html')).toHaveCSS('font-size', '16.1px');
   });
 
+  test('Display - The menu scrolls on low screens, and keeps its arrow', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 320 });
+    await page.goto('/login');
+    await openMenu(page);
+    // the arrow is drawn out of the menu: it must not be the one that scrolls
+    await expect(page.locator('.display-settings.visible')).toHaveCSS('overflow-y', 'visible');
+    const scrolls = await page.locator('.display-settings.visible .display-settings-groups')
+      .evaluate(groups => groups.scrollHeight > groups.clientHeight && groups.clientHeight <= window.innerHeight);
+    expect(scrolls).toBe(true);
+  });
+
+  test('Display - Dates of the filters are not cut', async ({ page }) => {
+    await logIn(page, 'superadmin');
+    for (const size of ['', '130']) {
+      await page.context().addCookies([{
+        name: 'galette_display',
+        value: `text-size=${size}`,
+        url: page.url(),
+      }]);
+      for (const url of ['/contributions', '/mailings', '/history']) {
+        for (const width of [1280, 1024, 800]) {
+          await page.setViewportSize({ width, height: 800 });
+          await page.goto(url);
+          const date = page.locator('form.filters .fields .fields .ui.calendar input').first();
+          await date.fill('2027-12-28');
+          const cut = await date.evaluate((input: HTMLInputElement) => input.scrollWidth - input.clientWidth);
+          expect(cut, `${url} at ${width}px, text size "${size}"`).toBeLessThanOrEqual(0);
+        }
+      }
+    }
+  });
+
   test('Display - Pages remain accessible with the largest texts', async ({ page }) => {
     await logIn(page, 'superadmin');
     await page.context().addCookies([{

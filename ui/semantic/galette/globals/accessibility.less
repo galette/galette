@@ -23,6 +23,24 @@ html[data-text-size="130"] {
 body {
   font-size: 1rem;
 }
+/* filters of the lists: both dates of a period remain readable, whatever the
+   text size; other fields go to the next line when there is no room left */
+@media only screen and (min-width: 768px) {
+  body form.ui.form.filters .fields:has(> .fields .ui.calendar) {
+    flex-wrap: wrap;
+    row-gap: 1em;
+    /* a label may take two lines */
+    align-items: flex-end;
+    & > .field {
+      flex: 1 1 8.5rem;
+      width: auto;
+    }
+    & > .fields {
+      flex: 1 1 21.5rem;
+      width: auto;
+    }
+  }
+}
 
 /*---------------
    Animations
@@ -75,9 +93,11 @@ html[data-links="underline"] a[href]:not(.ui, .item, .title, .brand, .skiptocont
 ----------------*/
 /* the menu; its entries are styled by the themes */
 body .ui.popup.display-settings {
-  /* may be higher than the screen, with large texts */
-  max-height: calc(100vh - 2rem);
-  overflow-y: auto;
+  .display-settings-groups {
+    /* may be higher than the screen, with large texts */
+    max-height: calc(100vh - 2rem);
+    overflow-y: auto;
+  }
   .group-title {
     padding: .6rem .75rem .2rem;
     font-size: .85rem;
