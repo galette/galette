@@ -84,6 +84,22 @@ body {
     outline-offset: 2px;
   }
 
+  /* current page and tab are told by a background; an opened dropdown is
+     active too, but is not the current item */
+  body .ui.menu .active.item:not(.dropdown) {
+    &,
+    & > .title,
+    & > .title > i.icon {
+      forced-color-adjust: none;
+      background: Highlight !important;
+      color: HighlightText !important;
+    }
+  }
+  /* transparent borders become visible: all tabs would look selected */
+  body .ui.tabbed.menu .item {
+    border-color: Canvas !important;
+  }
+
   /* checked radio buttons and toggles are filled */
   .ui.radio.checkbox input:checked ~ label::after {
     forced-color-adjust: none;
@@ -102,10 +118,12 @@ body {
     input:checked ~ label::before {
       forced-color-adjust: none;
       background-color: Highlight !important;
-      outline-color: Highlight;
     }
     input:checked ~ label::after {
       background: HighlightText !important;
+      /* this may be the color of the page */
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
     }
   }
 }
