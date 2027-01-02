@@ -10,7 +10,7 @@
 {% set first_launch_opens = first_launch_modal and (first_launch_reopened is not null or (cur_route == 'dashboard' and first_launch_assistant.opensItself())) %}
 <!DOCTYPE html>
 
-<html lang="{{ i18n.getWebID() }}"{% if i18n.isRtl() %} dir="rtl"{% endif %}>
+<html lang="{{ i18n.getWebID() }}"{% if i18n.isRtl() %} dir="rtl"{% endif %}{% for name, value in display_settings.getAttributes() %} {{ name }}="{{ value }}"{% endfor %}>
     <head>
         {% include 'elements/header.html.twig' %}
     </head>

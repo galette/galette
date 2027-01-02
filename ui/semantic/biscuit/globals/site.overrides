@@ -2750,7 +2750,7 @@ body .menu-button[aria-expanded="true"] {
     display: none !important;
   }
 }
-body .color-schemes {
+body .display-choices {
   display: flex;
   gap: .5rem;
   padding: .75rem 0 0;

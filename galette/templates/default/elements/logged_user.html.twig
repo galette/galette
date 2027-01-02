@@ -18,7 +18,6 @@
             <div class="ui basic center aligned fitted segment">
                 <span class="ui tiny header">{{ login.loggedInAs()|raw }}</span>
             </div>
-            {% include "elements/color_scheme.html.twig" with {ui: 'buttons'} %}
     {% if debugbar_toggle %}
             <button
                 type="button"
@@ -59,7 +58,7 @@
                 <div class="right menu">
                     <div class="item">
                         <div class="ui icon buttons">
-                            {% include "elements/color_scheme.html.twig" with {ui: 'menu', button_class: 'ui icon button'} %}
+                            {% include "elements/display_settings.html.twig" with {ui: 'menu', button_class: 'ui icon button'} %}
         {% if debugbar_toggle %}
                             <button
                                 type="button"
@@ -130,7 +129,7 @@
                         </div>
                     </div>
                 </div>
-                {% include "elements/color_scheme.html.twig" with {ui: 'menu', button_class: 'ui item button', tips_position: 'right center'} %}
+                {% include "elements/display_settings.html.twig" with {ui: 'menu', button_class: 'ui item button', tips_position: 'right center'} %}
             {% if debugbar_toggle %}
                 <button
                     type="button"
