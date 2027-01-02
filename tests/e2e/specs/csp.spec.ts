@@ -101,7 +101,6 @@ test.describe('Content Security Policy', () => {
       '/import',
       '/import/model',
       '/preferences',
-      '/preferences?tab=rights',
       '/fields/core/configure',
       '/fields/dynamic/configure',
       '/lists/adherents/configure',

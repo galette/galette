@@ -581,7 +581,8 @@ class MainMenu
                     ['role:manage', new MenuEntry(
                         label: _T("Roles"),
                         route: new RouteTarget('roles', aliases: ['editRole']),
-                        title: _T("Manage roles and their permissions")
+                        title: _T("Manage roles and their permissions"),
+                        keywords: [_T("Rights")]
                     )],
                     ['webhook:manage', new MenuEntry(
                         label: _T("Webhooks"),
@@ -625,7 +626,6 @@ class MainMenu
             'general' => [_T("General"), []],
             'social' => [_T("Social networks"), []],
             'parameters' => [_T("Parameters"), []],
-            'rights' => [_T("Rights"), []],
             //"e-mail" is understood in most languages, even when the tab is named otherwise
             'mail' => [_T("E-Mail"), ['SMTP', 'e-mail', _T("Mail")]],
             'labels' => [_T("Labels"), []],

@@ -16,7 +16,6 @@
             <a href="{{ url_for('preferences') }}?tab=social" class="item{{ tab == 'social' ? ' active' }}" data-tab="social">{{ _T("Social networks") }}</a>
             <a href="{{ url_for('preferences') }}?tab=parameters" class="item{{ tab == 'parameters' ? ' active' }}" data-tab="parameters">{{ _T("Parameters") }}</a>
             <a href="{{ url_for('preferences') }}?tab=appearance" class="item{{ tab == 'appearance' ? ' active' }}" data-tab="appearance">{{ _T("Appearance") }}</a>
-            <a href="{{ url_for('preferences') }}?tab=rights" class="item{{ tab == 'rights' ? ' active' }}" data-tab="rights">{{ _T("Rights") }}</a>
             <a href="{{ url_for('preferences') }}?tab=mail" class="item{{ tab == 'mail' ? ' active' }}" data-tab="mail">{{ _T("E-Mail") }}</a>
             <a href="{{ url_for('preferences') }}?tab=labels" class="item{{ tab == 'labels' ? ' active' }}" data-tab="labels">{{ _T("Labels") }}</a>
             <a href="{{ url_for('preferences') }}?tab=cards" class="item{{ tab == 'cards' ? ' active' }}" data-tab="cards">{{ _T("Cards") }}</a>
@@ -277,15 +276,6 @@
                     </div>
                 </div>{# /column #}
             </div>{# /column grid #}
-        </div>{# /tab segment #}
-        <div class="ui{{ tab == 'rights' ? ' active' }} tab segment" data-tab="rights">
-            <div class="ui icon info visible message">
-                <i class="info circle blue icon" aria-hidden="true"></i>
-                <div class="content">
-                    <p>{{ _T("Rights are managed with roles.") }}</p>
-                    <a href="{{ url_for('roles') }}" class="ui small labeled icon button"><i class="user shield icon" aria-hidden="true"></i> {{ _T("Manage roles") }}</a>
-                </div>
-            </div>
         </div>{# /tab segment #}
         <div class="ui{{ tab == 'mail' ? ' active' }} tab segment" data-tab="mail">
     {% include "elements/preferences/mail.html.twig" %}
