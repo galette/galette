@@ -74,6 +74,7 @@ class SeedFixturesPlugins extends GaletteTestCase
 
         $context = Fixtures::$calls[1]['context'];
         $this->assertTrue($context->login->isSuperAdmin());
+        $this->assertSame('tests', $context->dataset);
 
         $select = $this->zdb->select(Adherent::TABLE);
         $select->columns([Adherent::PK]);
@@ -98,6 +99,19 @@ class SeedFixturesPlugins extends GaletteTestCase
         $calls = array_slice(Fixtures::$calls, $seed_calls);
         $this->assertSame(['clean'], array_column($calls, 'method'));
         $this->assertSame($member_ids, array_values($calls[0]['context']->members));
+    }
+
+    /**
+     * Test plugins know which dataset they are seeded with, and cleaned from
+     */
+    public function testPluginsKnowDataset(): void
+    {
+        $this->runSeed(['--dataset' => 'demo']);
+        $this->runSeed(['--clean' => true]);
+        $this->assertSame(
+            [['clean', 'demo'], ['seed', 'demo'], ['clean', 'demo']],
+            array_map(static fn(array $call): array => [$call['method'], $call['context']->dataset], Fixtures::$calls)
+        );
     }
 
     /**

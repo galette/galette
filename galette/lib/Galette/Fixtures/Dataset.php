@@ -29,6 +29,36 @@ abstract class Dataset
     abstract public function getFingerprint(): string;
 
     /**
+     * Get preferences of the association, only stored over default values
+     *
+     * @return array<string, string>
+     */
+    public function getPreferences(): array
+    {
+        return [];
+    }
+
+    /**
+     * Get social networks of the association: type, then URL
+     *
+     * @return array<string, string>
+     */
+    public function getSocials(): array
+    {
+        return [];
+    }
+
+    /**
+     * Get labels replacing those of the titles Galette installs, by title identifier
+     *
+     * @return array<int, array{from: string, to: string}>
+     */
+    public function getTitleLabels(): array
+    {
+        return [];
+    }
+
+    /**
      * Get title definitions for fixture data
      *
      * @return array<int, array{id: int, short: string, long: string}>

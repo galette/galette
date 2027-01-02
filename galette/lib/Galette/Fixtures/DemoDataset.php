@@ -14,14 +14,16 @@ use Galette\Access\Roles;
 use Galette\DynamicFields\DynamicField;
 use Galette\Entity\Adherent;
 use Galette\Entity\PaymentType;
+use Galette\Entity\Social;
+use Galette\Entity\Title;
 use Override;
 use Safe\DateTime;
 
 /**
  * Plausible data, for demonstrations, screenshots and videos
  *
- * A leisure association near Nantes: choir, theater, hiking, baking, shared
- * garden. Everybody is made up. Addresses use example.org, and phone numbers
+ * A leisure association in Avignon: choir, theater, hiking, baking, shared
+ * garden, petanque. Everybody is made up. Addresses use example.org, and phone numbers
  * the ranges kept for fiction in France. All dates are relative to the current
  * day, and no test relies on this dataset: it can be changed freely.
  *
@@ -31,6 +33,9 @@ class DemoDataset extends Dataset
 {
     /** Marks members of this dataset */
     public const string FINGERPRINT = 'DEMO_FIXTURE';
+
+    /** Name of the association; no word of it can be in the password of members, they would be refused */
+    private const string NAME = 'Les Cigales du Dimanche';
 
     private const int ANNUAL_FEE = 1;
     private const int REDUCED_FEE = 2;
@@ -47,14 +52,15 @@ class DemoDataset extends Dataset
 
     /** Towns: zip code, latitude and longitude */
     private const array TOWNS = [
-        'Nantes' => ['44000', 47.218371, -1.553621],
-        'Rezé' => ['44400', 47.183300, -1.550000],
-        'Saint-Herblain' => ['44800', 47.211700, -1.649700],
-        'Orvault' => ['44700', 47.271000, -1.623600],
-        'Vertou' => ['44120', 47.168700, -1.469600],
-        'Carquefou' => ['44470', 47.297500, -1.491200],
-        'Couëron' => ['44220', 47.215600, -1.721900],
-        'Bouguenais' => ['44340', 47.177200, -1.621900],
+        'Avignon' => ['84000', 43.949300, 4.805500],
+        'Villeneuve-lès-Avignon' => ['30400', 43.966700, 4.795800],
+        'Le Pontet' => ['84130', 43.961100, 4.860000],
+        'Vedène' => ['84270', 43.977500, 4.903400],
+        'Les Angles' => ['30133', 43.958300, 4.763900],
+        'L\'Isle-sur-la-Sorgue' => ['84800', 43.919700, 5.051400],
+        'Sorgues' => ['84700', 44.010000, 4.872500],
+        'Châteaurenard' => ['13160', 43.881700, 4.854700],
+        'Morières-lès-Avignon' => ['84310', 43.943300, 4.905000],
     ];
 
     /**
@@ -62,52 +68,99 @@ class DemoDataset extends Dataset
      * job, months since they joined, fee, months left (negative when late)
      */
     private const array ADULTS = [
-        ['Moreau', 'Claire', Adherent::WOMAN, '1971-04-12', 'Nantes', '8 rue des Tilleuls', 1, 'Bibliothécaire', 74, self::ANNUAL_FEE, 8],
-        ['Le Goff', 'Yann', Adherent::MAN, '1979-09-03', 'Rezé', '21 allée du Verger', 10, 'Menuisier', 52, self::ANNUAL_FEE, 7],
-        ['Benali', 'Samia', Adherent::WOMAN, '1984-01-27', 'Nantes', '3 quai des Mariniers', 2, 'Comptable', 45, self::ANNUAL_FEE, 9],
-        ['Dubreuil', 'Thomas', Adherent::MAN, '1990-06-18', 'Saint-Herblain', '14 rue du Moulin', 3, 'Professeur des écoles', 33, self::ANNUAL_FEE, 8],
-        ['Fontaine', 'Jeanne', Adherent::WOMAN, '1948-11-08', 'Nantes', '2 passage des Glycines', 6, 'Retraitée', 118, self::REDUCED_FEE, 10],
-        ['Marchand', 'Paul', Adherent::MAN, '1951-02-22', 'Vertou', '37 chemin des Vignes', 6, 'Retraité', 118, self::REDUCED_FEE, 6],
-        ['Aubert', 'Sophie', Adherent::WOMAN, '1982-07-15', 'Rezé', '5 rue de la Fontaine', 4, 'Infirmière', 40, self::ANNUAL_FEE, 5],
-        ['Barbier', 'Nicolas', Adherent::MAN, '1976-12-30', 'Orvault', '18 avenue des Chênes', 4, 'Chauffeur de bus', 28, self::ANNUAL_FEE, 9],
-        ['Caradec', 'Maëlle', Adherent::WOMAN, '1995-05-09', 'Nantes', '11 rue du Four', 4, 'Graphiste', 16, self::ANNUAL_FEE, 8],
-        ['Chevalier', 'Antoine', Adherent::MAN, '1968-03-04', 'Carquefou', '6 impasse des Merles', 4, 'Jardinier', 61, self::ANNUAL_FEE, 11],
-        ['Da Silva', 'Inês', Adherent::WOMAN, '1987-10-21', 'Saint-Herblain', '42 rue des Peupliers', 4, 'Cheffe de projet', 22, self::ANNUAL_FEE, 2],
-        ['Delaunay', 'Marc', Adherent::MAN, '1963-08-17', 'Couëron', '9 rue du Port', 5, 'Artisan', 84, self::ANNUAL_FEE, 7],
-        ['Diallo', 'Aminata', Adherent::WOMAN, '1992-02-11', 'Nantes', '27 rue de la Rivière', 4, 'Sage-femme', 19, self::ANNUAL_FEE, 5],
-        ['Évrard', 'Lucie', Adherent::WOMAN, '2001-06-25', 'Nantes', '15 rue des Écoles', 4, 'Étudiante', 8, self::REDUCED_FEE, 4],
-        ['Garnier', 'Hélène', Adherent::WOMAN, '1974-09-19', 'Vertou', '4 rue des Lavandes', 4, 'Pharmacienne', 37, self::ANNUAL_FEE, 11],
-        ['Guérin', 'Olivier', Adherent::MAN, '1981-01-06', 'Bouguenais', '30 rue des Acacias', 4, 'Mécanicien', 26, self::ANNUAL_FEE, -2],
-        ['Hamon', 'Gwenaël', Adherent::MAN, '1988-04-28', 'Rezé', '12 rue du Lavoir', 4, 'Cuisinier', 14, self::ANNUAL_FEE, 10],
-        ['Jacquet', 'Martine', Adherent::WOMAN, '1955-07-02', 'Orvault', '23 allée des Roses', 4, 'Retraitée', 66, self::REDUCED_FEE, 8],
-        ['Kervella', 'Loïc', Adherent::MAN, '1970-10-13', 'Nantes', '7 rue des Cordiers', 4, 'Luthier', 48, self::ANNUAL_FEE, 1],
-        ['Lambert', 'Camille', Adherent::WOMAN, '1998-12-05', 'Nantes', '19 place du Marché', 4, 'Libraire', 11, self::ANNUAL_FEE, 1],
-        ['Laurent', 'Hugo', Adherent::MAN, '2003-03-29', 'Saint-Herblain', '1 rue des Érables', 4, 'Étudiant', 5, self::REDUCED_FEE, 7],
-        ['Lefèvre', 'Isabelle', Adherent::WOMAN, '1966-05-31', 'Carquefou', '16 rue du Lac', 4, 'Architecte', 55, self::ANNUAL_FEE, 6],
-        ['Martinez', 'Diego', Adherent::MAN, '1985-08-08', 'Nantes', '33 rue des Orfèvres', 4, 'Développeur', 20, self::ANNUAL_FEE, 9],
-        ['Mercier', 'Élodie', Adherent::WOMAN, '1989-11-23', 'Couëron', '10 rue des Mouettes', 4, 'Fleuriste', 31, self::ANNUAL_FEE, 5],
-        ['Nguyen', 'Linh', Adherent::WOMAN, '1993-09-14', 'Nantes', '25 rue de la Lune', 4, 'Ingénieure', 9, self::ANNUAL_FEE, 3],
-        ['Noël', 'François', Adherent::MAN, '1959-12-24', 'Vertou', '8 rue de la Cale', 7, 'Retraité', 96, self::REDUCED_FEE, -7],
-        ['Perrot', 'Julie', Adherent::WOMAN, '1986-02-16', 'Rezé', '20 rue des Jardins', 4, 'Vétérinaire', 24, self::ANNUAL_FEE, 11],
-        ['Petit', 'Romain', Adherent::MAN, '1983-06-07', 'Rezé', '20 rue des Jardins', 4, 'Journaliste', 24, self::ANNUAL_FEE, 11],
-        ['Quéré', 'Annick', Adherent::WOMAN, '1961-01-19', 'Bouguenais', '5 rue des Genêts', 5, 'Opticienne', 70, self::ANNUAL_FEE, 9],
-        ['Renaud', 'Karim', Adherent::MAN, '1977-07-26', 'Nantes', '13 rue des Ponts', 4, 'Éducateur', 42, self::ANNUAL_FEE, 6],
-        ['Rousseau', 'Émilie', Adherent::WOMAN, '1991-10-02', 'Orvault', '29 rue du Soleil', 4, 'Kinésithérapeute', 13, self::ANNUAL_FEE, 10],
-        ['Tessier', 'Bruno', Adherent::MAN, '1972-04-20', 'Saint-Herblain', '17 rue des Sources', 4, 'Électricien', 35, self::ANNUAL_FEE, 2],
-        ['Vasseur', 'Nadia', Adherent::WOMAN, '1980-03-11', 'Nantes', '6 rue des Hirondelles', 4, 'Traductrice', 29, self::ANNUAL_FEE, 8],
-        ['Yilmaz', 'Deniz', Adherent::MAN, '1996-08-30', 'Nantes', '40 rue de l’Horloge', 4, 'Boulanger', 7, self::ANNUAL_FEE, 5],
+        ['Moreau', 'Claire', Adherent::WOMAN, '1971-04-12', 'Avignon', '8 rue des Tilleuls', 1, 'Bibliothécaire', 74, self::ANNUAL_FEE, 8],
+        ['Fabre', 'Julien', Adherent::MAN, '1979-09-03', 'Villeneuve-lès-Avignon', '21 allée du Verger', 10, 'Menuisier', 52, self::ANNUAL_FEE, 7],
+        ['Benali', 'Samia', Adherent::WOMAN, '1984-01-27', 'Avignon', '3 rue des Mariniers', 2, 'Comptable', 45, self::ANNUAL_FEE, 9],
+        ['Dubreuil', 'Thomas', Adherent::MAN, '1990-06-18', 'Le Pontet', '14 rue du Moulin', 3, 'Professeur des écoles', 33, self::ANNUAL_FEE, 8],
+        ['Fontaine', 'Jeanne', Adherent::WOMAN, '1948-11-08', 'Avignon', '2 passage des Glycines', 6, 'Retraitée', 118, self::REDUCED_FEE, 10],
+        ['Marchand', 'Paul', Adherent::MAN, '1951-02-22', 'Les Angles', '37 chemin des Vignes', 6, 'Retraité', 118, self::REDUCED_FEE, 6],
+        ['Aubert', 'Sophie', Adherent::WOMAN, '1982-07-15', 'Villeneuve-lès-Avignon', '5 rue de la Fontaine', 4, 'Infirmière', 40, self::ANNUAL_FEE, 5],
+        ['Barbier', 'Nicolas', Adherent::MAN, '1976-12-30', 'Vedène', '18 avenue des Chênes', 4, 'Chauffeur de bus', 28, self::ANNUAL_FEE, 9],
+        ['Roux', 'Maëlle', Adherent::WOMAN, '1995-05-09', 'Avignon', '11 rue du Four', 4, 'Graphiste', 16, self::ANNUAL_FEE, 8],
+        ['Chevalier', 'Antoine', Adherent::MAN, '1968-03-04', 'L\'Isle-sur-la-Sorgue', '6 impasse des Merles', 4, 'Jardinier', 61, self::ANNUAL_FEE, 11],
+        ['Da Silva', 'Inês', Adherent::WOMAN, '1987-10-21', 'Le Pontet', '42 rue des Peupliers', 4, 'Cheffe de projet', 22, self::ANNUAL_FEE, 2],
+        ['Delaunay', 'Marc', Adherent::MAN, '1963-08-17', 'Sorgues', '9 chemin des Canaux', 5, 'Artisan', 84, self::ANNUAL_FEE, 7],
+        ['Diallo', 'Aminata', Adherent::WOMAN, '1992-02-11', 'Avignon', '27 rue de la Rivière', 4, 'Sage-femme', 19, self::ANNUAL_FEE, 5],
+        ['Évrard', 'Lucie', Adherent::WOMAN, '2001-06-25', 'Avignon', '15 rue des Écoles', 4, 'Étudiante', 8, self::REDUCED_FEE, 4],
+        ['Garnier', 'Hélène', Adherent::WOMAN, '1974-09-19', 'Les Angles', '4 rue des Lavandes', 4, 'Pharmacienne', 37, self::ANNUAL_FEE, 11],
+        ['Guérin', 'Olivier', Adherent::MAN, '1981-01-06', 'Châteaurenard', '30 rue des Acacias', 4, 'Mécanicien', 26, self::ANNUAL_FEE, -2],
+        ['Reynaud', 'Mathieu', Adherent::MAN, '1988-04-28', 'Villeneuve-lès-Avignon', '12 rue du Lavoir', 4, 'Cuisinier', 14, self::ANNUAL_FEE, 10],
+        ['Jacquet', 'Martine', Adherent::WOMAN, '1955-07-02', 'Vedène', '23 allée des Roses', 4, 'Retraitée', 66, self::REDUCED_FEE, 8],
+        ['Arnaud', 'Vincent', Adherent::MAN, '1970-10-13', 'Avignon', '7 rue des Cordiers', 4, 'Luthier', 48, self::ANNUAL_FEE, 1],
+        ['Lambert', 'Camille', Adherent::WOMAN, '1998-12-05', 'Avignon', '19 place du Marché', 4, 'Libraire', 11, self::ANNUAL_FEE, 1],
+        ['Laurent', 'Hugo', Adherent::MAN, '2003-03-29', 'Le Pontet', '1 rue des Érables', 4, 'Étudiant', 5, self::REDUCED_FEE, 7],
+        ['Lefèvre', 'Isabelle', Adherent::WOMAN, '1966-05-31', 'L\'Isle-sur-la-Sorgue', '16 rue du Lac', 4, 'Architecte', 55, self::ANNUAL_FEE, 6],
+        ['Martinez', 'Diego', Adherent::MAN, '1985-08-08', 'Avignon', '33 rue des Orfèvres', 4, 'Développeur', 20, self::ANNUAL_FEE, 9],
+        ['Mercier', 'Élodie', Adherent::WOMAN, '1989-11-23', 'Sorgues', '10 rue des Cigales', 4, 'Fleuriste', 31, self::ANNUAL_FEE, 5],
+        ['Nguyen', 'Linh', Adherent::WOMAN, '1993-09-14', 'Avignon', '25 rue de la Lune', 4, 'Ingénieure', 9, self::ANNUAL_FEE, 3],
+        ['Noël', 'François', Adherent::MAN, '1959-12-24', 'Les Angles', '8 rue des Oliviers', 7, 'Retraité', 96, self::REDUCED_FEE, -7],
+        ['Perrot', 'Julie', Adherent::WOMAN, '1986-02-16', 'Villeneuve-lès-Avignon', '20 rue des Jardins', 4, 'Vétérinaire', 24, self::ANNUAL_FEE, 11],
+        ['Petit', 'Romain', Adherent::MAN, '1983-06-07', 'Villeneuve-lès-Avignon', '20 rue des Jardins', 4, 'Journaliste', 24, self::ANNUAL_FEE, 11],
+        ['Blanc', 'Annick', Adherent::WOMAN, '1961-01-19', 'Châteaurenard', '5 rue des Genêts', 5, 'Opticienne', 70, self::ANNUAL_FEE, 9],
+        ['Renaud', 'Karim', Adherent::MAN, '1977-07-26', 'Avignon', '13 rue des Ponts', 4, 'Éducateur', 42, self::ANNUAL_FEE, 6],
+        ['Rousseau', 'Émilie', Adherent::WOMAN, '1991-10-02', 'Vedène', '29 rue du Soleil', 4, 'Kinésithérapeute', 13, self::ANNUAL_FEE, 10],
+        ['Tessier', 'Bruno', Adherent::MAN, '1972-04-20', 'Le Pontet', '17 rue des Sources', 4, 'Électricien', 35, self::ANNUAL_FEE, 2],
+        ['Vasseur', 'Nadia', Adherent::WOMAN, '1980-03-11', 'Avignon', '6 rue des Hirondelles', 4, 'Traductrice', 29, self::ANNUAL_FEE, 8],
+        ['Yilmaz', 'Deniz', Adherent::MAN, '1996-08-30', 'Avignon', '40 rue de l’Horloge', 4, 'Boulanger', 7, self::ANNUAL_FEE, 5],
+        ['Allard', 'Simon', Adherent::MAN, '1994-03-17', 'Avignon', '22 rue des Teinturiers', 4, 'Infographiste', 3, self::ANNUAL_FEE, 9],
+        ['André', 'Bernadette', Adherent::WOMAN, '1950-08-25', 'Les Angles', '14 rue des Micocouliers', 6, 'Retraitée', 118, self::REDUCED_FEE, 7],
+        ['Audibert', 'Marius', Adherent::MAN, '1946-10-10', 'Avignon', '3 rue du Puits', 4, 'Retraité', 92, self::REDUCED_FEE, 5],
+        ['Ayache', 'Myriam', Adherent::WOMAN, '1978-05-04', 'Le Pontet', '18 rue des Amandiers', 4, 'Avocate', 17, self::ANNUAL_FEE, 7],
+        ['Bertrand', 'Gilles', Adherent::MAN, '1965-01-30', 'Morières-lès-Avignon', '7 chemin des Garrigues', 5, 'Viticulteur', 58, self::ANNUAL_FEE, 10],
+        ['Bonnet', 'Charlotte', Adherent::WOMAN, '1999-07-21', 'Avignon', '31 rue des Lices', 4, 'Comédienne', 6, self::REDUCED_FEE, 6],
+        ['Carrère', 'Philippe', Adherent::MAN, '1957-04-06', 'Vedène', '11 rue des Santons', 4, 'Retraité', 44, self::REDUCED_FEE, 3],
+        ['Chauvin', 'Léa', Adherent::WOMAN, '2004-09-12', 'Avignon', '9 rue des Écoliers', 4, 'Étudiante', 2, self::REDUCED_FEE, 10],
+        ['Costa', 'Ricardo', Adherent::MAN, '1975-11-16', 'Châteaurenard', '26 avenue des Platanes', 4, 'Maçon', 21, self::ANNUAL_FEE, 3],
+        ['Dumas', 'Véronique', Adherent::WOMAN, '1969-02-08', 'Sorgues', '2 impasse du Moulin', 4, 'Secrétaire médicale', 36, self::ANNUAL_FEE, 12],
+        ['Faure', 'Christian', Adherent::MAN, '1953-06-27', 'Avignon', '44 rue des Remparts', 4, 'Retraité', 80, self::REDUCED_FEE, 8],
+        ['Gauthier', 'Anaïs', Adherent::WOMAN, '1990-12-19', 'Villeneuve-lès-Avignon', '6 montée des Cyprès', 4, 'Orthophoniste', 15, self::ANNUAL_FEE, 9],
+        ['Giraud', 'Stéphane', Adherent::MAN, '1973-08-02', 'L\'Isle-sur-la-Sorgue', '13 quai des Roues', 4, 'Brocanteur', 27, self::ANNUAL_FEE, 9],
+        ['Haddad', 'Yasmine', Adherent::WOMAN, '1985-03-23', 'Avignon', '17 rue des Jasmins', 4, 'Dentiste', 10, self::ANNUAL_FEE, 2],
+        ['Imbert', 'Colette', Adherent::WOMAN, '1944-05-13', 'Villeneuve-lès-Avignon', '1 rue du Belvédère', 4, 'Retraitée', 104, self::REDUCED_FEE, 8],
+        ['Jourdan', 'Mathilde', Adherent::WOMAN, '1997-10-07', 'Avignon', '28 rue de la Citadelle', 4, 'Journaliste', 4, self::ANNUAL_FEE, 8],
+        ['Khelifi', 'Sofiane', Adherent::MAN, '1988-06-15', 'Le Pontet', '5 allée des Lauriers', 4, 'Ambulancier', 12, self::ANNUAL_FEE, 12],
+        ['Lacroix', 'Patrick', Adherent::MAN, '1962-09-28', 'Vedène', '35 chemin du Canal', 4, 'Conducteur de train', 47, self::ANNUAL_FEE, -1],
+        ['Meyer', 'Sandrine', Adherent::WOMAN, '1976-04-11', 'Morières-lès-Avignon', '20 rue des Figuiers', 4, 'Assistante sociale', 32, self::ANNUAL_FEE, 4],
+        ['Michel', 'Denis', Adherent::MAN, '1960-12-02', 'Sorgues', '8 rue des Papetiers', 4, 'Retraité', 50, self::REDUCED_FEE, 10],
+        ['Olivier', 'Sylvie', Adherent::WOMAN, '1967-07-09', 'Les Angles', '12 chemin des Romarins', 4, 'Professeure de musique', 63, self::ANNUAL_FEE, 9],
+        ['Pascal', 'Théo', Adherent::MAN, '2002-02-20', 'Avignon', '10 rue des Étudiants', 4, 'Étudiant', 3, self::REDUCED_FEE, 9],
+        ['Pons', 'Marie-Laure', Adherent::WOMAN, '1983-09-05', 'Châteaurenard', '4 rue des Maraîchers', 4, 'Maraîchère', 18, self::ANNUAL_FEE, 6],
+        ['Ravel', 'Jérôme', Adherent::MAN, '1980-05-18', 'Avignon', '39 rue de la République', 4, 'Photographe', 23, self::ANNUAL_FEE, 1],
+        ['Richard', 'Nathalie', Adherent::WOMAN, '1971-11-26', 'L\'Isle-sur-la-Sorgue', '15 rue des Antiquaires', 4, 'Agente immobilière', 25, self::ANNUAL_FEE, 11],
+        ['Sanchez', 'Elena', Adherent::WOMAN, '1994-08-14', 'Le Pontet', '21 rue des Mûriers', 4, 'Aide-soignante', 7, self::ANNUAL_FEE, 5],
+        ['Sauvage', 'Benoît', Adherent::MAN, '1987-01-22', 'Avignon', '16 rue du Théâtre', 4, 'Régisseur', 30, self::ANNUAL_FEE, 6],
+        ['Traoré', 'Fatou', Adherent::WOMAN, '1982-04-03', 'Avignon', '50 avenue des Sources', 4, 'Ingénieure', 14, self::ANNUAL_FEE, 10],
     ];
 
     /**
      * Children: last name, first name, gender, age, logins of parents, logins of those who can only see them
      */
     private const array CHILDREN = [
-        ['Le Goff', 'Nolwenn', Adherent::WOMAN, 11, ['yann.le-goff', 'sophie.aubert'], []],
-        ['Le Goff', 'Malo', Adherent::MAN, 8, ['yann.le-goff', 'sophie.aubert'], []],
+        ['Fabre', 'Manon', Adherent::WOMAN, 11, ['julien.fabre', 'sophie.aubert'], []],
+        ['Fabre', 'Léo', Adherent::MAN, 8, ['julien.fabre', 'sophie.aubert'], []],
         ['Petit', 'Zoé', Adherent::WOMAN, 9, ['julie.perrot', 'romain.petit'], []],
         ['Petit', 'Gabin', Adherent::MAN, 13, ['julie.perrot', 'romain.petit'], []],
         ['Renaud', 'Inès', Adherent::WOMAN, 10, ['karim.renaud', 'nadia.vasseur'], ['karim.renaud']],
         ['Diallo', 'Issa', Adherent::MAN, 7, ['aminata.diallo'], []],
+        ['Diallo', 'Awa', Adherent::WOMAN, 12, ['aminata.diallo'], []],
+        ['Gauthier', 'Louise', Adherent::WOMAN, 6, ['anais.gauthier', 'simon.allard'], []],
+        ['Khelifi', 'Adam', Adherent::MAN, 9, ['sofiane.khelifi'], []],
+        ['Meyer', 'Clara', Adherent::WOMAN, 14, ['sandrine.meyer'], []],
+        ['Meyer', 'Hugo', Adherent::MAN, 11, ['sandrine.meyer'], []],
+        ['Pons', 'Jules', Adherent::MAN, 8, ['marie-laure.pons'], []],
+        ['Pons', 'Rose', Adherent::WOMAN, 10, ['marie-laure.pons'], []],
+        ['Ravel', 'Alice', Adherent::WOMAN, 13, ['jerome.ravel', 'yasmine.haddad'], []],
+        ['Traoré', 'Moussa', Adherent::MAN, 9, ['fatou.traore'], []],
+        ['Costa', 'Lina', Adherent::WOMAN, 12, ['ricardo.costa'], []],
+    ];
+
+    /**
+     * Companies: company name, login, contact last name, first name, gender, address, phone, months since
+     * they joined, months left
+     */
+    private const array COMPANIES = [
+        ['Boulangerie du Marché', 'boulangerie', 'Yilmaz', 'Elif', Adherent::WOMAN, '1 place du Marché', '04 65 71 12 34', 18, 6],
+        ['Librairie des Remparts', 'librairie', 'Vidal', 'Marcel', Adherent::MAN, '5 rue des Remparts', '04 65 71 45 67', 30, 9],
     ];
 
     /**
@@ -117,6 +170,63 @@ class DemoDataset extends Dataset
     public function getFingerprint(): string
     {
         return self::FINGERPRINT;
+    }
+
+    /**
+     * Get preferences, with the identity and the contact details of the association
+     *
+     * @return array<string, string>
+     */
+    #[Override]
+    public function getPreferences(): array
+    {
+        return [
+            'pref_nom' => self::NAME,
+            'pref_slogan' => 'Chanter, jouer, marcher, jardiner : à chacun son dimanche',
+            'pref_adresse' => '12 place des Platanes',
+            'pref_adresse2' => 'Maison de quartier',
+            'pref_cp' => self::TOWNS['Avignon'][0],
+            'pref_ville' => 'Avignon',
+            'pref_region' => 'Provence-Alpes-Côte d\'Azur',
+            'pref_pays' => 'France',
+            'pref_org_phone_number' => '04 65 71 20 27',
+            'pref_org_email' => 'contact@cigales.example.org',
+            'pref_website' => 'https://cigales.example.org',
+            'pref_email_nom' => self::NAME,
+            'pref_email' => 'contact@cigales.example.org',
+            'pref_email_newadh' => 'adhesions@cigales.example.org',
+            'pref_card_abrev' => 'CIGALES',
+            'pref_card_strip' => self::NAME,
+        ];
+    }
+
+    /**
+     * Get social networks of the association: type, then URL
+     *
+     * @return array<string, string>
+     */
+    #[Override]
+    public function getSocials(): array
+    {
+        return [
+            Social::FACEBOOK => 'https://facebook.example.org/les-cigales-du-dimanche',
+            Social::MASTODON => 'https://mastodon.example.org/@cigales',
+            Social::BLOG => 'https://blog.cigales.example.org',
+        ];
+    }
+
+    /**
+     * Get labels replacing those of the titles Galette installs, in English from the command line
+     *
+     * @return array<int, array{from: string, to: string}>
+     */
+    #[Override]
+    public function getTitleLabels(): array
+    {
+        return [
+            Title::MR => ['from' => 'Mr.', 'to' => 'M.'],
+            Title::MRS => ['from' => 'Mrs.', 'to' => 'Mme'],
+        ];
     }
 
     /**
@@ -203,7 +313,7 @@ class DemoDataset extends Dataset
                 'login_adh' => $login,
                 'email_adh' => $login . '@example.org',
                 'sexe_adh' => $gender,
-                'titre_adh' => $gender === Adherent::WOMAN ? 2 : 1,
+                'titre_adh' => $gender === Adherent::WOMAN ? Title::MRS : Title::MR,
                 'id_statut' => $status,
                 'date_crea_adh' => $this->getDate(-$joined),
                 'ddn_adh' => $birth,
@@ -214,19 +324,21 @@ class DemoDataset extends Dataset
             ]);
         }
 
-        $members[] = array_merge($this->getCommonData('Nantes', '1 place du Marché'), [
-            'nom_adh' => 'Yilmaz',
-            'prenom_adh' => 'Elif',
-            'is_company' => 1,
-            'societe_adh' => 'Boulangerie du Marché',
-            'login_adh' => 'boulangerie',
-            'email_adh' => 'boulangerie@example.org',
-            'sexe_adh' => Adherent::WOMAN,
-            'titre_adh' => 2,
-            'id_statut' => 8,
-            'date_crea_adh' => $this->getDate(-18),
-            'tel_adh' => '01 99 00 12 34',
-        ]);
+        foreach (self::COMPANIES as [$company, $login, $name, $surname, $gender, $address, $phone, $joined]) {
+            $members[] = array_merge($this->getCommonData('Avignon', $address), [
+                'nom_adh' => $name,
+                'prenom_adh' => $surname,
+                'is_company' => 1,
+                'societe_adh' => $company,
+                'login_adh' => $login,
+                'email_adh' => $login . '@example.org',
+                'sexe_adh' => $gender,
+                'titre_adh' => $gender === Adherent::WOMAN ? Title::MRS : Title::MR,
+                'id_statut' => 8,
+                'date_crea_adh' => $this->getDate(-$joined),
+                'tel_adh' => $phone,
+            ]);
+        }
 
         return $members;
     }
@@ -276,15 +388,16 @@ class DemoDataset extends Dataset
             [
                 'name' => 'Bureau',
                 'managers' => ['claire.moreau'],
-                'members' => ['claire.moreau', 'yann.le-goff', 'samia.benali', 'thomas.dubreuil'],
+                'members' => ['claire.moreau', 'julien.fabre', 'samia.benali', 'thomas.dubreuil'],
             ],
             [
                 'name' => 'Chorale',
-                'managers' => ['loic.kervella'],
+                'managers' => ['vincent.arnaud'],
                 'members' => [
-                    'claire.moreau', 'jeanne.fontaine', 'maelle.caradec', 'helene.garnier', 'martine.jacquet',
-                    'camille.lambert', 'isabelle.lefevre', 'linh.nguyen', 'annick.quere', 'bruno.tessier',
-                    'nadia.vasseur', 'diego.martinez',
+                    'claire.moreau', 'jeanne.fontaine', 'maelle.roux', 'helene.garnier', 'martine.jacquet',
+                    'camille.lambert', 'isabelle.lefevre', 'linh.nguyen', 'annick.blanc', 'bruno.tessier',
+                    'nadia.vasseur', 'diego.martinez', 'sylvie.olivier', 'bernadette.andre', 'veronique.dumas',
+                    'christian.faure', 'fatou.traore', 'mathilde.jourdan', 'denis.michel', 'colette.imbert',
                 ],
             ],
             [
@@ -296,13 +409,19 @@ class DemoDataset extends Dataset
                 'name' => 'Théâtre enfants',
                 'parent' => 'Théâtre',
                 'managers' => ['thomas.dubreuil'],
-                'members' => ['nolwenn.le-goff', 'malo.le-goff', 'zoe.petit', 'gabin.petit', 'ines.renaud', 'issa.diallo'],
+                'members' => [
+                    'manon.fabre', 'leo.fabre', 'zoe.petit', 'gabin.petit', 'ines.renaud', 'issa.diallo',
+                    'awa.diallo', 'clara.meyer', 'rose.pons', 'alice.ravel', 'moussa.traore', 'lina.costa',
+                ],
             ],
             [
                 'name' => 'Théâtre adultes',
                 'parent' => 'Théâtre',
                 'managers' => ['sophie.aubert'],
-                'members' => ['lucie.evrard', 'hugo.laurent', 'karim.renaud', 'emilie.rousseau', 'romain.petit', 'ines.da-silva'],
+                'members' => [
+                    'lucie.evrard', 'hugo.laurent', 'karim.renaud', 'emilie.rousseau', 'romain.petit', 'ines.da-silva',
+                    'charlotte.bonnet', 'theo.pascal', 'benoit.sauvage', 'myriam.ayache', 'simon.allard',
+                ],
             ],
             [
                 'name' => 'Randonnée',
@@ -310,17 +429,33 @@ class DemoDataset extends Dataset
                 'members' => [
                     'nicolas.barbier', 'antoine.chevalier', 'marc.delaunay', 'aminata.diallo', 'olivier.guerin',
                     'julie.perrot', 'romain.petit', 'francois.noel', 'bruno.tessier', 'emilie.rousseau',
+                    'gilles.bertrand', 'anais.gauthier', 'sofiane.khelifi', 'patrick.lacroix', 'nathalie.richard',
+                    'jerome.ravel', 'sandrine.meyer', 'philippe.carrere',
                 ],
             ],
             [
                 'name' => 'Atelier pâtisserie',
-                'managers' => ['gwenael.hamon'],
-                'members' => ['deniz.yilmaz', 'samia.benali', 'elodie.mercier', 'camille.lambert', 'martine.jacquet', 'lucie.evrard'],
+                'managers' => ['mathieu.reynaud'],
+                'members' => [
+                    'deniz.yilmaz', 'samia.benali', 'elodie.mercier', 'camille.lambert', 'martine.jacquet', 'lucie.evrard',
+                    'yasmine.haddad', 'elena.sanchez', 'lea.chauvin',
+                ],
             ],
             [
                 'name' => 'Jardin partagé',
                 'managers' => ['antoine.chevalier'],
-                'members' => ['elodie.mercier', 'jeanne.fontaine', 'paul.marchand', 'ines.da-silva', 'yann.le-goff'],
+                'members' => [
+                    'elodie.mercier', 'jeanne.fontaine', 'paul.marchand', 'ines.da-silva', 'julien.fabre',
+                    'marie-laure.pons', 'jules.pons', 'sylvie.olivier', 'linh.nguyen',
+                ],
+            ],
+            [
+                'name' => 'Pétanque',
+                'managers' => ['marius.audibert'],
+                'members' => [
+                    'marius.audibert', 'stephane.giraud', 'ricardo.costa', 'christian.faure', 'gilles.bertrand',
+                    'marc.delaunay', 'bernadette.andre', 'philippe.carrere', 'vincent.arnaud', 'denis.michel',
+                ],
             ],
         ];
     }
@@ -375,9 +510,9 @@ class DemoDataset extends Dataset
     {
         return [
             [
-                'member_login' => 'yann.le-goff',
+                'member_login' => 'julien.fabre',
                 'trans_amount' => 60.00,
-                'trans_desc' => 'Adhésions de la famille Le Goff',
+                'trans_desc' => 'Adhésions de la famille Fabre',
                 'trans_date' => $this->getDate(-5),
                 'type_paiement_trans' => PaymentType::CHECK,
             ],
@@ -400,9 +535,9 @@ class DemoDataset extends Dataset
     public function getContributionData(): array
     {
         $families = [
-            'yann.le-goff' => 'Adhésions de la famille Le Goff',
-            'nolwenn.le-goff' => 'Adhésions de la famille Le Goff',
-            'malo.le-goff' => 'Adhésions de la famille Le Goff',
+            'julien.fabre' => 'Adhésions de la famille Fabre',
+            'manon.fabre' => 'Adhésions de la famille Fabre',
+            'leo.fabre' => 'Adhésions de la famille Fabre',
             'julie.perrot' => 'Adhésions de la famille Perrot-Petit',
             'romain.petit' => 'Adhésions de la famille Perrot-Petit',
             'zoe.petit' => 'Adhésions de la famille Perrot-Petit',
@@ -418,7 +553,9 @@ class DemoDataset extends Dataset
             //same period as the parent
             $fees[$this->getLogin($surname, $name)] = [self::REDUCED_FEE, $fees[$parents[0]][1], 0];
         }
-        $fees['boulangerie'] = [self::COMPANY_FEE, 6, 18];
+        foreach (self::COMPANIES as [, $login, , , , , , $joined, $left]) {
+            $fees[$login] = [self::COMPANY_FEE, $left, $joined];
+        }
 
         $contributions = [];
         $position = 0;
@@ -446,12 +583,14 @@ class DemoDataset extends Dataset
         }
 
         $donations = [
-            ['annick.quere', self::DONATION_IN_MONEY, 150, 3],
+            ['annick.blanc', self::DONATION_IN_MONEY, 150, 3],
             ['marc.delaunay', self::DONATION_IN_MONEY, 80, 4],
             ['jeanne.fontaine', self::DONATION_IN_MONEY, 50, 1],
             ['boulangerie', self::DONATION_IN_KIND, 60, 2],
             ['claire.moreau', self::DONATION_IN_MONEY, 40, 9],
             ['isabelle.lefevre', self::DONATION_IN_MONEY, 100, 14],
+            ['librairie', self::DONATION_IN_KIND, 90, 5],
+            ['gilles.bertrand', self::DONATION_IN_MONEY, 200, 7],
         ];
         foreach ($donations as [$login, $type, $amount, $ago]) {
             $contributions[] = [
@@ -501,7 +640,7 @@ class DemoDataset extends Dataset
             [
                 'sender_login' => 'thomas.dubreuil',
                 'subject' => 'La lettre de la rentrée',
-                'body' => '<h3>Les activités reprennent</h3><ul><li>Chorale : le mardi à 20 h</li><li>Théâtre enfants : le mercredi à 14 h</li><li>Théâtre adultes : le jeudi à 20 h</li><li>Randonnée : un dimanche sur deux</li><li>Atelier pâtisserie : le premier samedi du mois</li></ul>',
+                'body' => '<h3>Les activités reprennent</h3><ul><li>Chorale : le mardi à 20 h</li><li>Théâtre enfants : le mercredi à 14 h</li><li>Théâtre adultes : le jeudi à 20 h</li><li>Randonnée : un dimanche sur deux</li><li>Atelier pâtisserie : le premier samedi du mois</li><li>Pétanque : le vendredi à 18 h</li></ul>',
                 'date' => $this->getDate(-4) . ' 09:00:00',
                 'sent' => true,
                 'public' => true,
@@ -509,8 +648,8 @@ class DemoDataset extends Dataset
             ],
             [
                 'sender_login' => 'paul.marchand',
-                'subject' => 'Randonnée de dimanche : le long de l\'Erdre',
-                'body' => '<p>Rendez-vous à 9 h devant la maison de quartier. Douze kilomètres sans difficulté ; prévoyez le pique-nique.</p>',
+                'subject' => 'Randonnée de dimanche : l\'île de la Barthelasse',
+                'body' => '<p>Rendez-vous à 9 h devant la maison de quartier. Dix kilomètres sans difficulté ; prévoyez le pique-nique.</p>',
                 'date' => $this->getDate(-1) . ' 11:45:00',
                 'sent' => true,
                 'recipients' => ['nicolas.barbier', 'antoine.chevalier', 'marc.delaunay', 'aminata.diallo', 'julie.perrot', 'bruno.tessier'],
@@ -595,7 +734,7 @@ class DemoDataset extends Dataset
     }
 
     /**
-     * Get a login from a name: "Yann", "Le Goff" gives "yann.le-goff"
+     * Get a login from a name: "Inês", "Da Silva" gives "ines.da-silva"
      *
      * @param string $surname First name
      * @param string $name    Last name
@@ -604,7 +743,7 @@ class DemoDataset extends Dataset
     {
         $login = strtr(
             mb_strtolower($surname . '.' . $name),
-            ['à' => 'a', 'â' => 'a', 'ç' => 'c', 'é' => 'e', 'è' => 'e', 'ê' => 'e', 'ë' => 'e', 'ï' => 'i', 'ô' => 'o', 'û' => 'u']
+            ['à' => 'a', 'â' => 'a', 'ç' => 'c', 'é' => 'e', 'è' => 'e', 'ê' => 'e', 'ë' => 'e', 'ï' => 'i', 'î' => 'i', 'ô' => 'o', 'û' => 'u']
         );
         return str_replace(' ', '-', $login);
     }

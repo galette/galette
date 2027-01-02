@@ -45,8 +45,8 @@ interface FixturesProviderInterface
      * Remove plugin fixtures
      *
      * Called before core fixtures (members, groups) are removed. It must only
-     * remove what seedFixtures() creates, and work when nothing has been
-     * seeded yet.
+     * remove what seedFixtures() creates, whatever the dataset was, and work
+     * when nothing has been seeded yet.
      *
      * @param FixturesContext $context Fixtures context
      */

@@ -21,7 +21,8 @@ use Galette\Core\Preferences;
  *
  * Login is the superadmin one. Members and groups are those core fixtures
  * created, in creation order: pick them by position rather than by name, core
- * fixtures may change.
+ * fixtures may change. The dataset tells what they are: "demo" one is shown to
+ * people, and expects data that fit its association.
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
@@ -37,6 +38,7 @@ final readonly class FixturesContext
      * @param Plugins            $plugins     Plugins instance
      * @param array<string, int> $members     Fixture members identifiers, indexed by login
      * @param array<string, int> $groups      Fixture groups identifiers, indexed by name
+     * @param string             $dataset     Dataset in use, "tests" or "demo"
      */
     public function __construct(
         public Db $zdb,
@@ -46,6 +48,7 @@ final readonly class FixturesContext
         public Plugins $plugins,
         public array $members = [],
         public array $groups = [],
+        public string $dataset = 'tests',
     ) {
     }
 
