@@ -1,0 +1,48 @@
+#
+# This file is part of Galette (https://galette.eu).
+# SPDX-FileCopyrightText: Copyright © 2003-2027 The Galette Team
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+
+tags:
+  - name: things
+    description: Things of plugin one
+
+paths:
+  /things:
+    get:
+      operationId: listThings
+      tags: [things]
+      summary: List things
+      responses:
+        '200':
+          description: Things the token owner can see
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                additionalProperties: false
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Thing'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+components:
+  schemas:
+    Thing:
+      type: object
+      required: [id]
+      additionalProperties: false
+      properties:
+        id:
+          type: integer

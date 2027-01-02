@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Galette\Api\Actions;
 
+use Galette\Api\PluginsSpecification;
 use Galette\Controllers\Attributes\Route;
 use Galette\Core\SlimApp;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -27,9 +28,19 @@ class Specification extends AbstractAction
     private const string PATH = '/openapi.json';
 
     /**
+     * Constructor
+     *
+     * @param PluginsSpecification $plugins What plugins describe
+     */
+    public function __construct(private readonly PluginsSpecification $plugins)
+    {
+    }
+
+    /**
      * Get the OpenAPI description
      *
-     * It describes nothing of the instance but its URL, a token is not needed.
+     * It describes nothing of the instance but its URL and the endpoints of
+     * its plugins, a token is not needed.
      *
      * @param Request  $request  Request
      * @param Response $response Response
@@ -37,7 +48,7 @@ class Specification extends AbstractAction
     #[Route(name: 'api.specification', pattern: self::PATH, methods: ['GET'], requiresAuth: false)]
     public function __invoke(Request $request, Response $response): Response
     {
-        $specification = Yaml::parseFile(self::FILE);
+        $specification = $this->plugins->addTo(Yaml::parseFile(self::FILE));
         //the path the API is served at depends on the instance one
         $api_path = substr($request->getUri()->getPath(), 0, -strlen(self::PATH));
         $specification['servers'] = [['url' => $api_path]];

@@ -589,6 +589,11 @@ not by the main class.
 - `cleanFixtures(FixturesContext $context): void` removes only what
   `seedFixtures()` creates, and works when nothing has been seeded.
 
+### ApiProviderInterface
+
+Since Galette 2.0.0, adds endpoints of the plugin to the REST API; see
+[REST API](@ref plugins_api).
+
 ## Routes {#plugins_routes}
 
 Since Galette 2.0.0, routes are declared with
@@ -882,6 +887,165 @@ built with the `Galette\Core\ObjectFactory`, available in controllers as
 ```php
 $member = $this->factory->make(Adherent::class, ['args' => $id]);
 ```
+
+## REST API {#plugins_api}
+
+Since Galette 2.0.0, a plugin can add endpoints to the REST API of Galette,
+so that applications read its data the way they read members or
+contributions. The API is experimental, and only reads for now.
+
+The main class implements `Galette\Core\Plugins\ApiProviderInterface`:
+
+```php
+use Galette\Core\Plugins\ApiProviderInterface;
+
+class PluginGaletteMyPlugin extends GalettePlugin implements ApiProviderInterface
+{
+    public function getApiVersion(): int
+    {
+        return 1;
+    }
+}
+```
+
+`getApiVersion()` is the version of the plugin answers. Raise it when they
+change in a way existing applications cannot cope with (a property removed
+or renamed, another meaning); a new endpoint or a new property does not
+need it. Applications read it, with the plugin version, from
+`/api/v1/plugins`, which only lists the installed plugins that implement the
+interface: that is how they know what they can ask for.
+
+Endpoints are actions: one class each, extending
+`Galette\Api\Actions\AbstractAction`, with its route declared on
+`__invoke()`. Actions of `lib/{Namespace}/Api/Actions/` are scanned;
+patterns are relative to the plugin group, `/api/v1/plugins/<route>`.
+
+```php
+namespace GaletteMyPlugin\Api\Actions;
+
+use Galette\Api\Actions\AbstractAction;
+use Galette\Controllers\Attributes\Route;
+use Galette\Core\Login;
+use Psr\Http\Message\ResponseInterface as Response;
+use Psr\Http\Message\ServerRequestInterface as Request;
+
+class ListItems extends AbstractAction
+{
+    public function __construct(private readonly Login $login)
+    {
+    }
+
+    //served at /api/v1/plugins/myplugin/items
+    #[Route(name: 'api.myplugin.items', pattern: '/items', methods: ['GET'])]
+    public function __invoke(Request $request, Response $response): Response
+    {
+        // ...
+        return $this->json($response, ['data' => $data]);
+    }
+}
+```
+
+- Route names start with `api.<route>.`, and routes all need a token:
+  Galette refuses to load anything else.
+- Requests are authenticated with the token before the action is called,
+  and the injected `Login` is its owner. A `GET` request needs the `read`
+  scope of the token, which the core checks.
+- **Nothing else is checked for you**: [ACLs](@ref plugins_acls) of web
+  routes do not apply. Each action checks what the token owner may read,
+  with `AccessControl` and the plugin [permissions](@ref plugins_permissions),
+  as the web pages do, and answers `404` for an object the owner cannot
+  see, as for a missing one.
+- `AbstractAction` gives `json()`, `problem()` for errors
+  (`application/problem+json`), and `getPagination()`, `paginate()` and
+  `listPage()` for lists; `Galette\Api\Actions\Contribution\ListContributions`
+  is a good model. An `{id, label}` object found in the data gets a
+  `translated_label`, in the language of the token owner.
+- No session, no flash message, no template and no web route exist while
+  the API answers: do not rely on `urlFor()` of a web route.
+- Send only what the token owner may see on the web interface, and keep
+  answers stable: applications cannot be updated along with the plugin.
+
+### Description of the endpoints {#plugins_api_description}
+
+Galette serves an OpenAPI description of its API at `/api/v1/openapi.json`,
+which `/api/v1/explorer` displays. A plugin describes its endpoints in
+`lib/{Namespace}/Api/openapi.yaml`, a fragment of such a description, merged
+into the one of the instance while the plugin is installed:
+
+```yaml
+tags:
+  - name: items
+    description: Items of my plugin
+
+paths:
+  /items:                    # relative to /plugins/myplugin
+    get:
+      operationId: listItems
+      tags: [items]
+      summary: List items
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/per_page'
+      responses:
+        '200':
+          description: A page of items
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                additionalProperties: false
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Item'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+components:
+  schemas:
+    Item:
+      type: object
+      required: [id, name]
+      additionalProperties: false
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+```
+
+- Only `tags`, `paths` and `components.schemas` are read.
+- Paths are relative to the plugin group. Schemas and `operationId` are
+  named after the plugin once merged (`myplugin.Item`,
+  `myplugin.listItems`), so they cannot clash with others.
+- A reference to a schema the fragment defines follows it; any other
+  reference is left as it is, and reaches the core description:
+  `Problem`, `PageMeta`, `Label`, the `id`, `page` and `per_page`
+  parameters, and the `BadRequest`, `Unauthorized`, `Forbidden`, `NotFound`
+  and `TooManyRequests` answers. Every operation documents the last four:
+  any endpoint answers 401 or 429 for a token that is refused, 403 while
+  the API is disabled, and 404 while the plugin is.
+- A fragment that cannot be read is ignored, and logged.
+
+Tests extending `Galette\Tests\GaletteApiTestCase` check each answer
+`apiRequest()` gets against the description, the fragment included: an
+answer that does not match it, or a status it does not document, fails the
+test. `assertPluginDocumented('plugin-myplugin')` checks every endpoint of
+the plugin is described, and nothing else is. Only the part of JSON Schema
+the core description uses is supported there: `type`, `enum`, `properties`,
+`required`, `additionalProperties`, `items`, `oneOf` and local `$ref`.
 
 ## Templates {#plugins_templates}
 

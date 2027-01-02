@@ -19,6 +19,7 @@ use Galette\Core\Login;
 use Galette\Core\ObjectFactory;
 use Galette\Core\PreferencesSchema;
 use Galette\Interfaces\DynamicsInterface;
+use Galette\Core\Plugins\ApiProviderInterface;
 use Galette\Core\Plugins\DynamicFormsProviderInterface;
 use Galette\Core\Plugins\PermissionsProviderInterface;
 use Galette\Core\Plugins\PreferencesProviderInterface;
@@ -26,9 +27,9 @@ use Galette\Core\Plugins\PublicPagesProviderInterface;
 use Slim\Routing\RouteParser;
 
 /**
- * This fixture also declares preferences, a public page, permissions and a
- * dynamic fields form, so that the registration path is exercised by every
- * test that loads plugins.
+ * This fixture also declares preferences, a public page, permissions, a
+ * dynamic fields form and REST API endpoints, so that the registration path
+ * is exercised by every test that loads plugins.
  * It gets access control injected, as plugins checking permissions do.
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
@@ -37,7 +38,8 @@ class PluginGalettePlugin1 extends GalettePlugin implements
     PreferencesProviderInterface,
     PublicPagesProviderInterface,
     PermissionsProviderInterface,
-    DynamicFormsProviderInterface
+    DynamicFormsProviderInterface,
+    ApiProviderInterface
 {
     #[Inject]
     protected AccessControl $accessControl;
@@ -159,6 +161,14 @@ class PluginGalettePlugin1 extends GalettePlugin implements
     public function getDynamicFormReturnUrl(string $form, int $id, RouteParser $routeparser): string
     {
         return $routeparser->urlFor('plugin1_public_page');
+    }
+
+    /**
+     * Get the version of the plugin endpoints
+     */
+    public function getApiVersion(): int
+    {
+        return 2;
     }
 
     /**
