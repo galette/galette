@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Galette\Twig;
 
+use Galette\Core\DisplaySettings;
 use Galette\Core\FirstLaunch;
 use Galette\Core\Galette;
 use Galette\Core\I18n;
@@ -87,6 +88,7 @@ class ViewFactory
         $env = $view->getEnvironment();
         $env->addGlobal('flash', $c->get(Messages::class));
         $env->addGlobal('login', $login);
+        $env->addGlobal('display_settings', DisplaySettings::fromCookies());
         $env->addGlobal('logo', $c->get(Logo::class));
         $env->addGlobal('plugin_headers', $plugins->getTplHeaders($view->getLoader()));
         $env->addGlobal('plugin_scripts', $plugins->getTplScripts($view->getLoader()));

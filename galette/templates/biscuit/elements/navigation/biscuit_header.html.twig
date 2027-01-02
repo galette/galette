@@ -34,7 +34,7 @@
             {% include "elements/modes.html.twig" %}
         </span>
         <span class="sep" aria-hidden="true"></span>
-        {% include "elements/color_scheme.html.twig" with {ui: 'menu', button_class: 'scheme'} %}
+        {% include "elements/display_settings.html.twig" with {ui: 'menu', button_class: 'scheme'} %}
 {% if debugbar_available and login.isSuperAdmin() %}
         <button
             type="button"

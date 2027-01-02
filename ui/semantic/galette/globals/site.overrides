@@ -1206,7 +1206,7 @@ body table .actions_row > .ui.tertiary.icon.button.row-actions {
     display: none !important;
   }
 }
-body .color-schemes {
+body .display-choices {
   display: flex;
   gap: .25rem;
   margin: .5rem 0;

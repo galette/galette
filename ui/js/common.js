@@ -7,9 +7,11 @@
 /**
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
-/* Whether animations are to be avoided, as asked on the device */
+/* Whether animations are to be avoided, as asked on the device or from the
+ * display settings */
 var _prefersReducedMotion = function() {
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    return document.documentElement.dataset.motion === 'reduce'
+        || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
 /* Fomantic UI components */
@@ -147,8 +149,8 @@ var _bindFomanticComponents = function() {
                 $button.attr('aria-expanded', 'true');
             },
             onVisible: function() {
-                /* the current choice, in a menu of choices */
-                const $checked = $menu.find('.item[aria-checked="true"]');
+                /* the current choice, in a menu of choices; there may be several groups of them */
+                const $checked = $menu.find('.item[aria-checked="true"]').first();
                 ($checked.length ? $checked : $menu.find('.item').first()).trigger('focus');
             },
             onHide: function() {
@@ -159,6 +161,10 @@ var _bindFomanticComponents = function() {
             }
         });
         $menu.on('click', '.item', function() {
+            /* applied at once: others may be changed next */
+            if (this.dataset.displaySetting !== undefined) {
+                return;
+            }
             $button.popup('hide');
             /* the menu is gone: give the focus back to its button, as Escape does;
                a modal opened by the entry takes it next, and gives it back when closed */
@@ -761,6 +767,54 @@ var _bindFullImages = function() {
     });
 }
 
+/* Display settings (elements/display_settings.html.twig): attributes of the
+ * html element, which style sheets follow, kept in a cookie the server reads to
+ * write them in next pages (Galette\Core\DisplaySettings). */
+var _bindDisplaySettings = function() {
+    const root = document.documentElement,
+        names = ['text-size', 'motion', 'links'];
+    $(document).on('click', '[data-display-setting]', function() {
+        const name = this.dataset.displaySetting,
+            attribute = `data-${name}`,
+            value = this.dataset.displayValue,
+            current = root.getAttribute(attribute) ?? '',
+            /* choosing a switch again turns it off */
+            chosen = 'displaySwitch' in this.dataset && current === value ? '' : value;
+        if (chosen === '') {
+            root.removeAttribute(attribute);
+        } else {
+            root.setAttribute(attribute, chosen);
+        }
+
+        const settings = new URLSearchParams();
+        names.forEach(key => {
+            if (root.hasAttribute(`data-${key}`)) {
+                settings.set(key, root.getAttribute(`data-${key}`));
+            }
+        });
+        if (settings.toString() !== '') {
+            Cookies.set('galette_display', settings.toString(), {expires: 365, path: '/'});
+        } else {
+            Cookies.remove('galette_display', {path: '/'});
+        }
+
+        /* the same settings may be there several times, in menus and side menu */
+        document.querySelectorAll(`[data-display-setting="${name}"]`).forEach(item => {
+            const checked = item.dataset.displayValue === chosen;
+            if (item.hasAttribute('aria-checked')) {
+                item.setAttribute('aria-checked', checked);
+            } else {
+                item.setAttribute('aria-pressed', checked);
+                item.classList.toggle('active', checked);
+            }
+        });
+
+        $.fx.off = _prefersReducedMotion();
+        /* what depends on the width of texts is measured again; Fomantic moves opened menus */
+        window.dispatchEvent(new Event('resize'));
+    });
+}
+
 $(function() {
     /* Style sheets shorten CSS animations; this is for the ones jQuery runs,
      * as when an accordion opens. */
@@ -772,6 +826,7 @@ $(function() {
     _whenToastsAllowed(_bind_messages);
 
     _bindFomanticComponents();
+    _bindDisplaySettings();
 
     _fitTopbar();
 

@@ -33,6 +33,9 @@
     {% include "elements/language.html.twig" with {
             ui: "item"
     } %}
+    {% include "elements/display_settings.html.twig" with {
+            ui: "item"
+    } %}
 {% if login.isLogged() and ext_auth is not defined %}
         {% include "elements/logged_user.html.twig" with {
                 ui: "item"

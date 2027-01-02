@@ -37,6 +37,7 @@ Improvements
 - Safer passwords: weak or common ones are refused, and members see how long it would take to guess theirs
 - Better support of screen readers and keyboard
 - Text follows the default size set in the browser; animations are reduced, and controls stay visible in high contrast modes, when the device asks for it
+- Larger texts, reduced animations and underlined links can be chosen from the same menu as the light and dark modes; each device keeps its own choices
 - Pages are served faster, with fewer database queries
 - Browsers load scripts and stylesheets again once they have changed: no need to empty their cache after an update
 - PDF are generated with tc-lib-pdf instead of TCPDF; default PDF models use standard HTML

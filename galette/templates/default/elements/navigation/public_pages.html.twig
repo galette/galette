@@ -17,7 +17,6 @@
     {% endif %}
 
     {% set public_items = [] %}
-    <div class="{% if sign_in_side is defined and sign_in_side is not empty %}right {% endif %}item">
     {% if preferences.pref_bool_selfsubscribe == true and not is_current_url("subscribe") and ext_auth is not defined %}
         {% set public_items = public_items|merge([{
             'label': _Tx("self registration", "Register"),
@@ -43,11 +42,17 @@
         }]) %}
     {% endif %}
 
+    {# the side menu has its own entry for display settings #}
+    {% if public_items is not empty or mode != 'sidebar' %}
+    <div class="{% if sign_in_side is defined and sign_in_side is not empty %}right {% endif %}item">
     {% if ext_auth is not defined %}
         {% for public_item in public_items %}
             {{ menus_macros.renderMenuItem(public_item.label, public_item.title ?? null, public_item.route, public_item.icon, public_item.class, tips_position, mode) }}
         {% endfor %}
     {% endif %}
-        {% include "elements/color_scheme.html.twig" with {ui: mode == 'sidebar' ? 'buttons' : 'menu', button_class: 'ui icon button'} %}
+        {% if mode != 'sidebar' %}
+            {% include "elements/display_settings.html.twig" with {ui: 'menu', button_class: 'ui icon button'} %}
+        {% endif %}
     </div>
+    {% endif %}
 {% endif %}

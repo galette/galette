@@ -1,5 +1,6 @@
 /*******************************
-   Settings of the device
+   Settings of the device,
+   and display settings
 *******************************/
 /* Shared by all themes: imported at the end of their site.overrides.
    Nothing here names a color, palettes do not have to know about it. */
@@ -11,6 +12,13 @@
    of the browser. This is the same 14px when it is left to 16px. */
 html {
   font-size: 87.5%;
+}
+/* display settings: larger than what the browser asks for */
+html[data-text-size="115"] {
+  font-size: 100.625%;
+}
+html[data-text-size="130"] {
+  font-size: 113.75%;
 }
 body {
   font-size: 1rem;
@@ -48,6 +56,58 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .reducedMotion();
+}
+html[data-motion="reduce"] {
+  .reducedMotion();
+}
+
+/*---------------
+      Links
+----------------*/
+/* links in texts and tables; menus, buttons and labels do not look like text,
+   and links made of an icon have a hidden text */
+html[data-links="underline"] a[href]:not(.ui, .item, .title, .brand, .skiptocontent):not(:has(> .visually-hidden)) {
+  text-decoration: underline !important;
+}
+
+/*---------------
+ Display settings
+----------------*/
+/* the menu; its entries are styled by the themes */
+body .ui.popup.display-settings {
+  /* may be higher than the screen, with large texts */
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  .group-title {
+    padding: .6rem .75rem .2rem;
+    font-size: .85rem;
+    font-weight: bold;
+  }
+  .item[aria-checked="false"] > .check.icon {
+    visibility: hidden;
+  }
+}
+/* the same settings, unfolded in the side menu */
+.display-choices-title {
+  margin-top: .75rem;
+  font-size: .85rem;
+  font-weight: bold;
+}
+.text-size-sample {
+  flex: none;
+  /* as icons */
+  width: 1.18rem;
+  /* sizes of the samples do not change with the setting they stand for */
+  font-size: 14px;
+  font-weight: bold;
+  line-height: 1;
+  text-align: center;
+  &[data-sample="115"] {
+    font-size: 17px;
+  }
+  &[data-sample="130"] {
+    font-size: 20px;
+  }
 }
 
 /*---------------

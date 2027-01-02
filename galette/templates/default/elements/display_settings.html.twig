@@ -1,0 +1,162 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2027 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+
+{#
+ # Display settings of the device: color scheme, text size, animations and links.
+ # Choosing a color scheme reloads the page; others apply at once (see
+ # _bindDisplaySettings in ui/js/common.js).
+ #
+ # - ui: "menu" (default), a button opening a menu; "item", an entry of the side
+ #   menu of small screens, which unfolds the choices;
+ # - button_class: classes of the button, with ui "menu";
+ # - tips_position: where the menu and the tooltip of the button show, with ui "menu".
+ #}
+{% set color_scheme = login.getColorScheme() %}
+{% set color_schemes = {
+    'auto': {'label': _T("Automatic"), 'short': _T("Auto"), 'icon': 'adjust', 'help': _T("Same as my device")},
+    'light': {'label': _T("Light"), 'short': _T("Light"), 'icon': 'sun', 'help': null},
+    'dark': {'label': _T("Dark"), 'short': _T("Dark"), 'icon': 'moon', 'help': null}
+} %}
+{# an empty value is the default one: nothing is stored #}
+{% set text_size = display_settings.get('text-size') ?? '' %}
+{% set text_sizes = [
+    {'value': '', 'label': _T("Normal size")},
+    {'value': '115', 'label': _T("Large size")},
+    {'value': '130', 'label': _T("Very large size")}
+] %}
+{% set switches = [
+    {'name': 'motion', 'value': 'reduce', 'icon': 'pause', 'label': _T("Reduce animations"), 'help': _T("Even if my device does not ask for it")},
+    {'name': 'links', 'value': 'underline', 'icon': 'underline', 'label': _T("Underline links"), 'help': null}
+] %}
+{% if ui|default('menu') == 'item' %}
+<div class="focus-visible item">
+    <button type="button" class="image header title" data-fold="fold-display" aria-expanded="false">
+        <i class="icon sliders horizontal" aria-hidden="true"></i>
+        <span>{{ _T("Display settings") }}</span>
+        <i class="dropdown icon" aria-hidden="true"></i>
+    </button>
+    <div class="content">
+        <div class="display-choices-title" aria-hidden="true">{{ _T("Color scheme") }}</div>
+        <div class="display-choices" role="group" aria-label="{{ _T("Color scheme") }}">
+            {% for scheme, entry in color_schemes %}
+            <button
+                type="button"
+                class="ui basic button{% if scheme == color_scheme %} active{% endif %}"
+                data-color-scheme="{{ scheme }}"
+                aria-pressed="{{ scheme == color_scheme ? 'true' : 'false' }}"
+            >
+                <i class="{{ entry.icon }} icon" aria-hidden="true"></i>
+                {{ entry.short }}
+            </button>
+            {% endfor %}
+        </div>
+        <div class="display-choices-title" aria-hidden="true">{{ _T("Text size") }}</div>
+        <div class="display-choices" role="group" aria-label="{{ _T("Text size") }}">
+            {% for entry in text_sizes %}
+            <button
+                type="button"
+                class="ui basic button{% if entry.value == text_size %} active{% endif %}"
+                data-display-setting="text-size"
+                data-display-value="{{ entry.value }}"
+                aria-pressed="{{ entry.value == text_size ? 'true' : 'false' }}"
+                aria-label="{{ entry.label }}"
+            >
+                <span class="text-size-sample" data-sample="{{ entry.value }}" aria-hidden="true">A</span>
+            </button>
+            {% endfor %}
+        </div>
+        <div class="display-choices-title" aria-hidden="true">{{ _T("Reading comfort") }}</div>
+        <div class="display-choices" role="group" aria-label="{{ _T("Reading comfort") }}">
+            {% for entry in switches %}
+            {% set checked = display_settings.get(entry.name) == entry.value %}
+            <button
+                type="button"
+                class="ui basic button{% if checked %} active{% endif %}"
+                data-display-setting="{{ entry.name }}"
+                data-display-value="{{ entry.value }}"
+                data-display-switch
+                aria-pressed="{{ checked ? 'true' : 'false' }}"
+            >
+                <i class="{{ entry.icon }} icon" aria-hidden="true"></i>
+                {{ entry.label }}
+            </button>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% else %}
+<button
+    type="button"
+    class="{{ button_class|default('ui icon button') }} darkmode menu-button"
+    aria-haspopup="menu"
+    aria-expanded="false"
+    aria-label="{{ _T("Display settings") }}"
+    data-tooltip="{{ _T("Display settings") }}"
+    data-inverted=""
+    data-position="{{ tips_position|default('bottom right') }}"
+>
+    <i class="sliders horizontal icon" aria-hidden="true"></i>
+</button>
+<div class="ui popup row-actions-menu display-settings" role="menu" aria-label="{{ _T("Display settings") }}">
+    <div class="ui vertical fluid menu" role="group" aria-label="{{ _T("Color scheme") }}">
+        <div class="group-title" aria-hidden="true">{{ _T("Color scheme") }}</div>
+    {% for scheme, entry in color_schemes %}
+        <button
+            type="button"
+            class="item"
+            role="menuitemradio"
+            aria-checked="{{ scheme == color_scheme ? 'true' : 'false' }}"
+            data-color-scheme="{{ scheme }}"
+        >
+            <i class="{{ entry.icon }} icon" aria-hidden="true"></i>
+            <span class="text">
+                {{ entry.label }}
+                {% if entry.help %}<small>{{ entry.help }}</small>{% endif %}
+            </span>
+            <i class="check icon" aria-hidden="true"></i>
+        </button>
+    {% endfor %}
+    </div>
+    <div class="ui vertical fluid menu" role="group" aria-label="{{ _T("Text size") }}">
+        <div class="group-title" aria-hidden="true">{{ _T("Text size") }}</div>
+    {% for entry in text_sizes %}
+        <button
+            type="button"
+            class="item"
+            role="menuitemradio"
+            aria-checked="{{ entry.value == text_size ? 'true' : 'false' }}"
+            data-display-setting="text-size"
+            data-display-value="{{ entry.value }}"
+        >
+            <span class="text-size-sample" data-sample="{{ entry.value }}" aria-hidden="true">A</span>
+            <span class="text">{{ entry.label }}</span>
+            <i class="check icon" aria-hidden="true"></i>
+        </button>
+    {% endfor %}
+    </div>
+    <div class="ui vertical fluid menu" role="group" aria-label="{{ _T("Reading comfort") }}">
+        <div class="group-title" aria-hidden="true">{{ _T("Reading comfort") }}</div>
+    {% for entry in switches %}
+        <button
+            type="button"
+            class="item"
+            role="menuitemcheckbox"
+            aria-checked="{{ display_settings.get(entry.name) == entry.value ? 'true' : 'false' }}"
+            data-display-setting="{{ entry.name }}"
+            data-display-value="{{ entry.value }}"
+            data-display-switch
+        >
+            <i class="{{ entry.icon }} icon" aria-hidden="true"></i>
+            <span class="text">
+                {{ entry.label }}
+                {% if entry.help %}<small>{{ entry.help }}</small>{% endif %}
+            </span>
+            <i class="check icon" aria-hidden="true"></i>
+        </button>
+    {% endfor %}
+    </div>
+</div>
+{% endif %}
