@@ -212,9 +212,6 @@ test.describe.serial('Roles changes', () => {
     ]);
     await expect(admin.locator('.ui.toast.error')).toHaveCount(0);
     await expect(admin.locator('.ui.toast.success')).toBeVisible();
-
-    await admin.goto('/preferences?tab=rights');
-    await expect(admin.locator('.tab[data-tab="rights"] input')).toHaveCount(0);
   });
 });
 

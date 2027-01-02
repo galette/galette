@@ -54,13 +54,12 @@ function batchAction(page: Page, name: string) {
 
 test.describe('ACL - Preferences', () => {
 
-  test('ACL - Rights tab only links to roles', async ({ loggedInAs }) => {
+  test('ACL - Settings have no rights tab', async ({ loggedInAs }) => {
     const page = await loggedInAs('admin');
-    await page.goto('/preferences?tab=rights');
+    await page.goto('/preferences');
 
-    const tab = page.locator('.tab[data-tab="rights"]');
-    await expect(tab.locator('a[href="/roles"]')).toBeVisible();
-    await expect(tab.locator('input')).toHaveCount(0);
+    await expect(page.locator('.item[data-tab="general"]')).toBeVisible();
+    await expect(page.locator('[data-tab="rights"]')).toHaveCount(0);
   });
 });
 

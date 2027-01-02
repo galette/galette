@@ -464,6 +464,10 @@ class MainMenuTest extends GaletteTestCase
         $this->assertSame('Manage contributions types', $types['description']);
         $this->assertSame(['Membership fee', 'Donation'], $types['keywords']);
 
+        //rights were a tab of the settings page
+        $this->assertSame(['Rights'], $by_path['Configuration › Access and integrations / Roles']['keywords']);
+        $this->assertArrayNotHasKey('Configuration › Settings / Rights', $by_path);
+
         //entries outside of sections
         $this->assertArrayHasKey('Management / Groups', $by_path);
         $this->assertArrayHasKey('Management › Data / Exports', $by_path);
