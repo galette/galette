@@ -17,7 +17,7 @@ import { test, expect } from '../fixtures/auth.fixture';
 import { AclHelper, SYSTEM_ROLES } from '../helpers/acl';
 import { enableDarkMode, expectContrasted } from '../fixtures/a11y.fixture';
 
-/** Fixture roles, see SeedFixtures::getRoleDefinitions() */
+/** Fixture roles, see Galette\Fixtures\TestsDataset::getRoleDefinitions() */
 const TREASURY = 'Trésorerie';
 const GROUP_SECRETARIAT = 'Secrétariat de groupe';
 /** Permissions domain of the test plugin, loaded by tests/router_e2e.php */
