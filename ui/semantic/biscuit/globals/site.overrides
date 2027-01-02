@@ -2444,7 +2444,7 @@ body .ui.popup.row-actions-menu {
   border-color: @biscuitLine;
   min-width: 13rem;
   max-width: min(22rem, 90vw);
-  & > .ui.vertical.menu {
+  & .ui.vertical.menu {
     margin: 0;
     border: 0;
     box-shadow: none;
@@ -2734,7 +2734,7 @@ body .ui.accordion .active.title .experimental {
 /*-------------------------
      Color scheme choice
 --------------------------*/
-body .ui.popup.row-actions-menu > .ui.vertical.menu > .item {
+body .ui.popup.row-actions-menu .ui.vertical.menu > .item {
   & > .text > small {
     display: block;
     opacity: .85;

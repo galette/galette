@@ -1132,7 +1132,7 @@ body table .actions_row > .ui.tertiary.icon.button.row-actions {
   padding: 4px;
   min-width: 13rem;
   max-width: min(22rem, 90vw);
-  & > .ui.vertical.menu {
+  & .ui.vertical.menu {
     margin: 0;
     border: 0;
     box-shadow: none;
@@ -1190,7 +1190,7 @@ body table .actions_row > .ui.tertiary.icon.button.row-actions {
 /*-------------------------
      Color scheme choice
 --------------------------*/
-.ui.popup.row-actions-menu > .ui.vertical.menu > .item {
+.ui.popup.row-actions-menu .ui.vertical.menu > .item {
   & > .text > small {
     display: block;
     opacity: .85;
